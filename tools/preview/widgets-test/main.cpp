@@ -1,6 +1,6 @@
 // Shows Qt Widgets the way Kvantum draws them, so slider and menu changes can be checked in the
 // isolated session without clicking anything.
-//   widgets-test sliders [out.png]   sliders in several states (one held down), saved with grab()
+//   widgets-test sliders [out.png]   sliders at rest, held and disabled, saved with grab()
 //   widgets-test menu                a popup menu over the desktop (screenshot it with spectacle)
 //   widgets-test tip                 a tooltip over the desktop
 #include <QApplication>
@@ -16,15 +16,20 @@
 #include <QPixmap>
 #include <QWidget>
 
-static QSlider *slider(Qt::Orientation o, int value, QSlider::TickPosition ticks, bool enabled = true)
+static void hold(QSlider *s)
 {
-    auto *s = new QSlider(o);
-    s->setRange(0, 100);
-    s->setValue(value);
-    s->setTickPosition(ticks);
-    s->setTickInterval(10);
-    s->setEnabled(enabled);
-    return s;
+    QStyleOptionSlider o;
+    o.initFrom(s);
+    o.orientation = s->orientation();
+    o.minimum = 0; o.maximum = 100;
+    o.sliderPosition = o.sliderValue = s->value();
+    o.tickPosition = s->tickPosition();
+    o.tickInterval = s->tickInterval();
+    o.upsideDown = s->orientation() == Qt::Vertical;
+    o.subControls = QStyle::SC_All;
+    const QPoint p = s->style()->subControlRect(QStyle::CC_Slider, &o, QStyle::SC_SliderHandle, s).center();
+    QMouseEvent e(QEvent::MouseButtonPress, p, s->mapToGlobal(p), Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+    QApplication::sendEvent(s, &e);
 }
 
 int main(int argc, char **argv)
@@ -94,46 +99,42 @@ int main(int argc, char **argv)
         return app.exec();
     }
 
+    // Every tick position, horizontal and vertical: Kvantum turns the handle differently for each (DEV-12)
     QWidget w;
     w.setWindowTitle("widgets-test");
     auto *g = new QGridLayout(&w);
-    g->setContentsMargins(28, 24, 28, 24);
-    g->setVerticalSpacing(14);
-    g->addWidget(new QLabel("Icon size:"), 0, 0, 1, 2);
-    g->addWidget(slider(Qt::Horizontal, 40, QSlider::TicksBelow), 1, 0);
-    g->addWidget(new QLabel("40 px"), 1, 1);
-    g->addWidget(new QLabel("No ticks:"), 2, 0, 1, 2);
-    g->addWidget(slider(Qt::Horizontal, 65, QSlider::NoTicks), 3, 0);
-    g->addWidget(new QLabel("Held down:"), 4, 0, 1, 2);
-    QSlider *held = slider(Qt::Horizontal, 50, QSlider::NoTicks);
-    g->addWidget(held, 5, 0);
-    g->addWidget(new QLabel("Disabled:"), 6, 0, 1, 2);
-    g->addWidget(slider(Qt::Horizontal, 30, QSlider::TicksBelow, false), 7, 0);
-    auto *v1 = slider(Qt::Vertical, 60, QSlider::NoTicks);
-    auto *v2 = slider(Qt::Vertical, 35, QSlider::TicksRight);
-    v1->setMinimumHeight(170);
-    v2->setMinimumHeight(170);
-    g->addWidget(v1, 0, 2, 8, 1);
-    g->addWidget(v2, 0, 3, 8, 1);
-    w.resize(560, 380);
+    g->setContentsMargins(20, 14, 20, 14);
+    QList<QSlider *> held;
+    const QList<std::pair<QString, QSlider::TickPosition>> ticks = {
+        {"No ticks", QSlider::NoTicks}, {"Ticks below / right", QSlider::TicksBelow},
+        {"Ticks above / left", QSlider::TicksAbove}, {"Both", QSlider::TicksBothSides}};
+    const QStringList states = {"Rest", "Held", "Disabled"};
+    auto make = [&](Qt::Orientation o, QSlider::TickPosition p, int state) {
+        auto *s = new QSlider(o);
+        s->setRange(0, 100);
+        s->setValue(55);
+        s->setTickInterval(10);
+        s->setTickPosition(p);
+        o == Qt::Horizontal ? s->setMinimumWidth(190) : s->setMinimumHeight(150);
+        if (state == 1) held << s;
+        s->setEnabled(state != 2);
+        return s;
+    };
+    for (int c = 0; c < 3; c++) g->addWidget(new QLabel(states[c]), 0, 1 + c);
+    for (int i = 0; i < ticks.size(); i++) {
+        g->addWidget(new QLabel(ticks[i].first), 1 + i, 0);
+        for (int c = 0; c < 3; c++) g->addWidget(make(Qt::Horizontal, ticks[i].second, c), 1 + i, 1 + c);
+        for (int c = 0; c < 2; c++) g->addWidget(make(Qt::Vertical, ticks[i].second, c), 0, 4 + i * 2 + c, 5, 1);
+    }
     w.show();
-    QTimer::singleShot(800, [&] {
-        // press the handle of the "held down" slider and keep it pressed
-        QStyleOptionSlider opt;
-        opt.initFrom(held);
-        opt.orientation = Qt::Horizontal;
-        opt.minimum = 0; opt.maximum = 100; opt.sliderPosition = opt.sliderValue = 50;
-        opt.subControls = QStyle::SC_All;
-        QRect r = held->style()->subControlRect(QStyle::CC_Slider, &opt, QStyle::SC_SliderHandle, held);
-        QMouseEvent ev(QEvent::MouseButtonPress, r.center(), held->mapToGlobal(r.center()),
-                       Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
-        QApplication::sendEvent(held, &ev);
-    });
-    QTimer::singleShot(1800, [&] {
-        if (argc > 2) {
-            w.grab().save(argv[2]);
-            QApplication::quit();
-        }
+    QTimer::singleShot(300, [&] {
+        for (auto *s : held) hold(s);
+        QTimer::singleShot(300, [&] {
+            if (argc > 2) {
+                w.grab().save(argv[2]);
+                QApplication::quit();
+            }
+        });
     });
     return app.exec();
 }

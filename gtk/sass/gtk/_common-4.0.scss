@@ -3473,40 +3473,60 @@ scale {
     }
   }
 
-  &.horizontal:not(.marks-before):not(.marks-after) {
-    > trough > slider {
-      margin: -8px;
-      min-width: 30px;
-      min-height: 20px;
+  // One handle for every slider, with or without marks: a white knob that turns into a clear glass lens while
+  // it is held. The image is only the track bending into the glass, recoloured to the accent, on the side the
+  // fill comes from (none if the slider has no fill); it is written by tools/make-slider-handles.py. GTK 3
+  // recolours it only because its name ends in -symbolic. The glass tint lies over it and softens the track.
+  $_glass: linear-gradient(to bottom, rgba(white, if($variant == 'light', 0.25, 0.07)), rgba(white, if($variant == 'light', 0.6, 0.20)));
 
-      &:active {
-        margin: -11px -13px;
-        min-width: 40px;
-        min-height: 26px;
-        background-image: -gtk-recolor(url('assets/scalable/slider-glass.svg'));
-        background-repeat: no-repeat;
-        background-size: 40px 26px;
-        color: $selected_bg_color;
-      }
-    }
+  @mixin glass-bend($side) {
+    background-image: $_glass, -gtk-recolor(url('assets/scalable/slider-glass-#{$side}-symbolic.svg'));
   }
 
-  &.vertical:not(.marks-before):not(.marks-after) {
+  > trough > slider:active {
+    background-color: transparent;
+    background-image: $_glass;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    background-origin: border-box;
+    background-clip: border-box;
+    color: $selected_bg_color;
+    border-color: rgba($selected_bg_color, 0.75);
+    box-shadow: inset 0 -1px 0 0 rgba(white, 0.5), 0 1px 3px rgba(black, 0.18);
+  }
+
+  &.horizontal {
     > trough > slider {
-      margin: -8px;
-      min-width: 20px;
-      min-height: 30px;
+      margin: -6px -8px;
+      min-width: 26px;
+      min-height: 16px;
 
       &:active {
-        margin: -13px -11px;
-        min-width: 26px;
-        min-height: 40px;
-        background-image: -gtk-recolor(url('assets/scalable/slider-glass-vertical.svg'));
-        background-repeat: no-repeat;
-        background-size: 26px 40px;  
-        color: $selected_bg_color;
+        margin: -10px -13px;
+        min-width: 36px;
+        min-height: 24px;
       }
     }
+
+    > trough > highlight.top ~ slider:active { @include glass-bend('left'); }
+    > trough > highlight.bottom ~ slider:active { @include glass-bend('right'); }
+  }
+
+  &.vertical {
+    > trough > slider {
+      margin: -8px -6px;
+      min-width: 16px;
+      min-height: 26px;
+
+      &:active {
+        margin: -13px -10px;
+        min-width: 24px;
+        min-height: 36px;
+      }
+    }
+
+    > trough > highlight.top ~ slider:active { @include glass-bend('top'); }
+    > trough > highlight.bottom ~ slider:active { @include glass-bend('bottom'); }
   }
 
   // Trough
@@ -3617,81 +3637,6 @@ scale {
     }
 
     &.fine-tune indicator { min-width: ($_marks_length - 1px); }
-  }
-
-  // *WARNING* scale with marks madness following
-
-  // FIXME: OSD and selected list rows missing, I don't feel like adding the other 144 assets needed for those...
-  // $suffix: if($variant == 'light', '', '-dark');
-
-  @each $dir_class, $dir_infix in ('horizontal', 'horz'),
-                                  ('vertical', 'vert') {
-    @each $marks_infix, $marks_class in ('scale-has-marks-above', 'marks-before:not(.marks-after)'),
-                                        ('scale-has-marks-below', 'marks-after:not(.marks-before)') {
-      @each $state, $state_infix in ('', ''),
-                                    (':hover', '-hover'),
-                                    (':active', '-active'),
-                                    (':disabled', '-insensitive') {
-        &.#{$dir_class}.#{$marks_class} {
-          slider {
-            transform: none;
-
-            &#{$state} {
-              // an asymmetric slider asset is used here, so the margins are uneven, the smaller
-              // margin is set on the point side.
-              margin: -10px;
-              $_scale_asset: 'assets/slider-#{$dir_infix}-#{$marks_infix}#{$state_infix}';
-              border-style: none;
-              border-radius: 0;
-
-              background-color: transparent;
-              background-image: -gtk-scaled(url('#{$_scale_asset}.png'), url('#{$_scale_asset}@2.png'));
-
-              $_scale_slider_bg_pos: bottom;
-
-              @if $dir_class == 'horizontal' {
-                min-height: 26px;
-                min-width: 24px;
-
-                @if $marks_infix == 'scale-has-marks-above' {
-                  margin-top: -14px;
-
-                  $_scale_slider_bg_pos: top;
-                } @else { margin-bottom: -14px; }
-              } @else {
-                min-height: 24px;
-                min-width: 26px;
-
-                @if $marks_infix == 'scale-has-marks-above' {
-                  margin-left: -14px;
-
-                  $_scale_slider_bg_pos: left bottom;
-                } @else {
-                  margin-right: -14px;
-
-                  $_scale_slider_bg_pos: right bottom;
-                }
-              }
-
-              background-position: $_scale_slider_bg_pos;
-              background-repeat: no-repeat;
-              box-shadow: none;
-            }
-          }
-
-          &.fine-tune slider {
-            // bigger negative margins to make the trough grow here as well
-            margin: -7px;
-
-            @if $dir_class == 'horizontal' {
-              @if $marks_infix == 'scale-has-marks-above' { margin-top: -11px; } @else { margin-bottom: -11px; }
-            } @else {
-              @if $marks_infix == 'scale-has-marks-above' { margin-left: -11px; } @else { margin-right: -11px; }
-            }
-          }
-        }
-      }
-    }
   }
 }
 

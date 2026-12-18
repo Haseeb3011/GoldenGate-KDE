@@ -114,15 +114,23 @@ GitHub fork, under the GNU LGPL v3 that the original uses, with the original aut
 **Why.** The history is the attribution. It is a new repository because the theme has diverged from the
 original's structure and goals.
 
-## D-15 Slider handles are glass capsules; held sliders show a lens (user request, 2026-12-18)
+## D-15 Slider handles follow Apple's: a white squircle that turns into clear glass while held (user decision, 2026-12-18)
 
-**Decided.** Every slider handle is a white glass capsule (36x26, circle 26x26 when tickless) with a soft
-shadow and hairline edge. While held, the handle grows into a brighter, translucent lens with an accent tint.
-Kvantum and the Plasma style get the same design, from generator scripts in `tools/` so Dark and Light
-stay in step. GTK already had a lens on `:active`.
-**Why.** It is the macOS look the user asked for ("a liquid glass thing whenever you slide a slider"), and it
-removes the squashed oval ([GG-029](issues.md#gg-029)). **Alternatives:** hand-editing each of the 16 SVG
-elements (error prone), or leaving the accent out of the lens (it would not follow the wallpaper).
+**Decided.** One handle for every slider in Kvantum, the Plasma style and GTK: a white "narrow lozenge" that
+turns into a larger, clear glass lens while it is held. The track stays visible through the glass, softened, and
+bends a little where it enters it; the rim has the accent and turns white along the bottom.
+**Why.** The first version (2026-12-18, a capsule, a circle without ticks, and a bright tinted lens) did not look
+like Golden Gate: the glass hid the track and the handles read as ellipses. The user saw MacTahoe's original lens, a
+refined pill and a refined squircle next to each other and asked for whichever is closest to Apple's.
+**Sources.** Apple describes the thumb as ["a narrow lozenge shape"](https://developer.apple.com/design/human-interface-guidelines/sliders)
+and says that the knob ["transforms into Liquid Glass during interaction"](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass).
+The shape was measured from Apple's own material: a superellipse with exponent about 2.3 (a pill is 2.0). Nothing of
+Apple's is in the repository; the handles are drawn by our script.
+**How.** `tools/make-slider-handles.py` writes all three toolkits from one design, so they stay in step.
+**Limits,** all from the toolkits: the Plasma handle cannot grow or bend the track, and a disabled Plasma slider shows
+a faint empty lens, because held and disabled share one element; a held vertical Kvantum slider bends the track at the
+top although it fills from the bottom; GTK 3 has no bend on vertical sliders, and has it on the wrong side of an
+inverted horizontal one. GTK corners are round (CSS has no superellipse).
 
 ## D-16 One tint for every glass surface, menus and tooltips included (2026-12-18)
 

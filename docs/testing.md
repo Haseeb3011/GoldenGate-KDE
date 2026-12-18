@@ -31,9 +31,11 @@ Widget checks that need no session, only a Kvantum theme in the scratch home (bu
 `tools/preview/widgets-test/build.sh`; see [DEV-12](issues.md#dev-12) for why these exist):
 
 ```sh
-tools/preview/env.sh bash -c 'widgets-test sliders out.png'        # Qt Widgets sliders, one held down
+tools/preview/env.sh bash -c 'QT_QPA_PLATFORM=offscreen QT_STYLE_OVERRIDE=kvantum-dark "$PREV/bin/widgets-test" sliders /tmp/kv.png'
+                                                                    # Qt Widgets sliders: rest, held, disabled
 tools/preview/env.sh tools/preview/render.sh Dark out/dark menu    # a menu next to the dock, and a tooltip
-tools/preview/env.sh tools/preview/plasma-slider.sh Dark out.png   # Plasma components sliders
+tools/preview/env.sh tools/preview/plasma-slider.sh Dark /tmp/pl.png   # Plasma sliders, one really held down
+tools/preview/env.sh tools/preview/gtk-slider.sh /tmp/gtk 168,84,141   # GTK 3 and 4 sliders, with an accent
 ```
 
 The `menugrab` mode paints a Kvantum menu onto a transparent pixmap for compositing over a blurred
@@ -46,7 +48,7 @@ Check these in **both Dark and Light** after any visual change:
 - the panel (menu bar) and dock: same tint and outline as popups, no dark outlines;
 - Dolphin: glass sidebar and toolbar over an opaque file area, rounded on all four corners, buttons on the
   right and about 28 px;
-- sliders (handle shape, tickless circle, held lens, disabled) and right-click menus and tooltips next to
+- sliders (same handle shape everywhere, clear lens when held, disabled) and right-click menus and tooltips next to
   the dock (same tint and edge, [GG-030](issues.md#gg-030));
 - System Settings: switches, sliders, checkboxes and progress bars match the Kvantum ones;
 - the system-tray popup: built-in icons present (see [DEV-11](issues.md#dev-11) for opening it);
@@ -60,12 +62,13 @@ meant to be invisible must produce an identical image.
 
 | File | Size | How |
 | --- | --- | --- |
-| `contents/previews/fullscreenpreview.jpg` | 3840x2160, JPEG q90 | `render.sh ... full` at the default size |
-| `contents/previews/preview.png` | 688x420 | `render.sh` with `OW=3200 OH=1953 PLACE=place-small`, resized |
+| `contents/previews/fullscreenpreview.jpg` | 3840x2160, JPEG q90 | `PAGE=kcm_animations render.sh ... full` at the default size |
+| `contents/previews/preview.png` | 688x420 | `render.sh` with `OW=3200 OH=1953 PLACE=place-small PAGE=kcm_animations`, resized to 688x420 |
 | `contents/previews/splash.png` | 688x420 | `splash.sh`, the frame at 3 s, resized |
 | `panel_settings.jpg` | 3840x2160 | a full render with two Panel Settings dialog crops and captions |
 
-The previews show the **MacTahoe icon theme** on purpose (the intended look). Install it only into the
+The previews use the Animations page because its speed slider is enabled; the Mouse page's sliders are disabled in
+the nested session (no mouse device), so they would not show the handle. They show the **MacTahoe icon theme** on purpose (the intended look). Install it only into the
 scratch home, never your real one:
 `env.sh bash -c 'cd /path/to/MacTahoe-icon-theme && ./install.sh -d $HOME/.local/share/icons -t default'`,
 then render with `ICONS=MacTahoe-dark` or `MacTahoe-light`. The previews also override the menu-bar launcher

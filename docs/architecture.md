@@ -30,8 +30,7 @@ sddm/                      login theme for SDDM 5 and 6 (its own install.sh, nee
 gtk/                       sources of the GTK 3/4 theme (sass + assets), built on the user's machine
 qml/                       the Qt Quick style org.goldengate.controls and a login-time probe
 bin/goldengate-sync        the accent/GTK/button sync script (extras)
-tools/make-slider-handles.py       writes the Kvantum slider handle elements into a Kvantum SVG (re-runnable)
-tools/make-plasma-slider-handles.py  writes widgets/slider.svgz for a Plasma style (re-runnable)
+tools/make-slider-handles.py       draws the slider handles for Kvantum, the Plasma style and GTK (re-runnable)
 tools/preview/             screenshot harness for checking changes (dev only, never installed)
 docs/                      this documentation
 ```

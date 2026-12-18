@@ -24,7 +24,7 @@ apps look like one system.
   with a glass sidebar and toolbar over an opaque file area.
 - **Consistent controls.** Switches, progress bars, sliders, checkboxes and radio buttons share one
   design in Plasma popups, Kvantum apps and System Settings. MacTahoe had three different switches. Slider
-  handles are glass capsules that grow into a translucent lens while you drag them, and right-click menus
+  handles are white squircles that turn into a clear glass lens while you drag them, and right-click menus
   and tooltips use the same glass tint as the dock.
 - **Optional extras.** The theme itself is plain files. If you want, the accent can follow your wallpaper
   in Plasma, Kvantum and GTK, and a GTK 3 / GTK 4 theme (built from the MacTahoe GTK theme, including

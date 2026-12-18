@@ -12,8 +12,9 @@ Everything runs in a scratch folder (default `${TMPDIR:-/tmp}/goldengate-preview
 | `setup.sh` | Installs GoldenGate with extras into the scratch home |
 | `render.sh <Dark\|Light> <prefix> [mode]` | Starts `kwin_wayland --virtual` and `plasmashell`, takes screenshots |
 | `splash.sh <Dark\|Light> <prefix>` | Shows the login splash with `ksplashqml --test` and takes frames at 1, 3, 5 and 7 s (the splash fades out near 7 s) |
-| `plasma-slider.sh <Dark\|Light> <out.png>` | Shows Plasma components sliders (`plasma-slider.qml`) with `qml6` and takes a screenshot |
-| `widgets-test/` | Small Qt Widgets app (`build.sh` builds it): `sliders` (saved with `grab()`), `menu`, `menugrab` (offscreen menu on a transparent pixmap), `tip` |
+| `plasma-slider.sh <Dark\|Light> <out.png>` | Draws Plasma components sliders (`plasma-slider.qml`), one really held down; needs `widgets-test/build.sh` |
+| `gtk-slider.sh <out prefix> [r,g,b]` | Builds the GTK themes from this tree and draws GTK 3 and 4 sliders (`gtk-slider.py`), held ones included; needs `sassc` and PyGObject |
+| `widgets-test/` | Small Qt Widgets app (`build.sh` builds it and `plasma-slider.cpp`): `sliders` (saved with `grab()`), `menu`, `menugrab` (offscreen menu on a transparent pixmap), `tip` |
 | `blur.ini` | The force-blur effect settings (Better Blur DX) copied into the session's `kwinrc` |
 | `place.js`, `place-small.js` | KWin scripts that put Dolphin and System Settings where the previews have them |
 
