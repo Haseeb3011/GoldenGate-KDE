@@ -1451,7 +1451,7 @@
      d="m 198,640 h 30 v 30 h -30 z" />
   <path
      inkscape:connector-curvature="0"
-     style="opacity:0.6;fill:#ffffff;fill-opacity:1;fill-rule:evenodd;stroke:none"
+     style="opacity:0.55;fill:#ffffff;fill-opacity:1;fill-rule:evenodd;stroke:none"
      id="menu-normal"
      d="m 126.99999,365.99998 h 48 v 48.00004 h -48 z" />
   <g
@@ -1460,9 +1460,10 @@
      transform="matrix(1.499999,0,0,1,-56.385384,-337.753)">
     <path
        inkscape:connector-curvature="0"
-       style="opacity:0.6;fill:#ffffff;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
+       style="opacity:0.55;fill:#ffffff;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
        id="menu-normal-left0"
        d="m 116.257,703.753 h 6 v 48 h -6 z" />
+    <rect x="116.257" y="703.753" width="0.667" height="48" style="opacity:0.35;fill:#ffffff;stroke:none" id="menu-edge-left" />
   </g>
   <g
      style="opacity:1;stroke:none;stroke-width:1"
@@ -1471,8 +1472,9 @@
     <path
        id="path3597"
        d="m 122.25573,698.75378 c -3.32289,10e-4 -5.99768,2.6768 -5.99768,6.00001 h 6.00002 z"
-       style="opacity:0.6;fill:#ffffff;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
+       style="opacity:0.55;fill:#ffffff;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
        inkscape:connector-curvature="0" />
+    <path d="m 122.25573,698.75378 c -3.32289,10e-4 -5.99768,2.6768 -5.99768,6.00001 h 0.667 c 0,-2.95 2.38,-5.334 5.331,-5.334 z" style="opacity:0.35;fill:#ffffff;stroke:none" id="menu-edge-topleft" />
   </g>
   <use
      width="450"
@@ -3085,7 +3087,7 @@
        inkscape:connector-curvature="0" />
   </g>
   <path
-     style="opacity:1;fill:#f5f5f5;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1"
+     style="opacity:0.55;fill:#ffffff;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1"
      id="tooltip-normal"
      d="m 487.00003,425.99995 h 48 v 48.00004 h -48 z" />
   <g
@@ -3094,7 +3096,7 @@
      transform="translate(364.74303,-277.75299)">
     <path
        inkscape:connector-curvature="0"
-       style="opacity:1;fill:#f5f5f5;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
+       style="opacity:0.55;fill:#ffffff;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
        id="tooltip-normal-left0"
        d="m 116.257,703.753 h 6 v 48 h -6 z" />
   </g>
@@ -3105,7 +3107,7 @@
     <path
        id="path3597-5"
        d="m 122.25573,698.75378 c -3.32289,10e-4 -5.99768,2.6768 -5.99768,6.00001 h 6.00002 z"
-       style="opacity:1;fill:#f5f5f5;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
+       style="opacity:0.55;fill:#ffffff;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -3115,7 +3117,7 @@
     <path
        d="m 116.257,703.753 h 6 v 48 h -6 z"
        id="path4216"
-       style="opacity:1;fill:#f5f5f5;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
+       style="opacity:0.55;fill:#ffffff;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -3124,7 +3126,7 @@
      style="opacity:1;stroke:none;stroke-width:1">
     <path
        inkscape:connector-curvature="0"
-       style="opacity:1;fill:#f5f5f5;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
+       style="opacity:0.55;fill:#ffffff;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
        d="m 122.25573,698.75378 c -3.32289,10e-4 -5.99768,2.6768 -5.99768,6.00001 h 6.00002 z"
        id="path4212" />
   </g>
@@ -3135,7 +3137,7 @@
     <path
        d="m 116.257,703.753 h 6 v 48 h -6 z"
        id="path4208"
-       style="opacity:1;fill:#f5f5f5;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
+       style="opacity:0.55;fill:#ffffff;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -3144,7 +3146,7 @@
      style="opacity:1;stroke:none;stroke-width:1">
     <path
        inkscape:connector-curvature="0"
-       style="opacity:1;fill:#f5f5f5;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
+       style="opacity:0.55;fill:#ffffff;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
        d="m 122.25573,698.75378 c -3.32289,10e-4 -5.99768,2.6768 -5.99768,6.00001 h 6.00002 z"
        id="path4204" />
   </g>
@@ -3155,7 +3157,7 @@
     <path
        d="m 116.257,703.753 h 6 v 48 h -6 z"
        id="path4200"
-       style="opacity:1;fill:#f5f5f5;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
+       style="opacity:0.55;fill:#ffffff;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
        inkscape:connector-curvature="0" />
   </g>
   <g
@@ -3164,7 +3166,7 @@
      style="opacity:1;stroke:none;stroke-width:1">
     <path
        inkscape:connector-curvature="0"
-       style="opacity:1;fill:#f5f5f5;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
+       style="opacity:0.55;fill:#ffffff;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
        d="m 122.25573,698.75378 c -3.32289,10e-4 -5.99768,2.6768 -5.99768,6.00001 h 6.00002 z"
        id="path4196" />
   </g>
@@ -6530,14 +6532,14 @@
        id="path256"
        style="opacity:0.45;fill:#195edc;fill-opacity:1;stroke-width:0.998029" />
   </g>
-  <g id="slidercursor-tickless-normal" style="opacity:1"><rect x="1000" y="-200" width="28" height="20" style="fill:#000000;fill-opacity:0"/><rect x="1001.5" y="-198" width="25" height="17" rx="8.5" ry="8.5" style="fill:#000000;fill-opacity:0.14"/><rect x="1001.5" y="-198.5" width="25" height="17" rx="8.5" ry="8.5" style="fill:#000000;fill-opacity:0.12"/><rect x="1002" y="-198" width="24" height="16" rx="8" ry="8" style="fill:#ffffff"/></g>
-  <g id="slidercursor-tickless-focused" style="opacity:1"><rect x="1040" y="-200" width="28" height="20" style="fill:#000000;fill-opacity:0"/><rect x="1041.5" y="-198" width="25" height="17" rx="8.5" ry="8.5" style="fill:#000000;fill-opacity:0.14"/><rect x="1041.5" y="-198.5" width="25" height="17" rx="8.5" ry="8.5" style="fill:#000000;fill-opacity:0.12"/><rect x="1042" y="-198" width="24" height="16" rx="8" ry="8" style="fill:#ffffff"/></g>
-  <g id="slidercursor-tickless-pressed" style="opacity:1"><rect x="1080" y="-200" width="28" height="20" style="fill:#000000;fill-opacity:0"/><rect x="1081.5" y="-198" width="25" height="17" rx="8.5" ry="8.5" style="fill:#000000;fill-opacity:0.14"/><rect x="1081.5" y="-198.5" width="25" height="17" rx="8.5" ry="8.5" style="fill:#000000;fill-opacity:0.12"/><rect x="1082" y="-198" width="24" height="16" rx="8" ry="8" style="fill:#e8e8e8"/></g>
-  <g id="slidercursor-tickless-disabled" style="opacity:0.55"><rect x="1120" y="-200" width="28" height="20" style="fill:#000000;fill-opacity:0"/><rect x="1121.5" y="-198" width="25" height="17" rx="8.5" ry="8.5" style="fill:#000000;fill-opacity:0.14"/><rect x="1121.5" y="-198.5" width="25" height="17" rx="8.5" ry="8.5" style="fill:#000000;fill-opacity:0.12"/><rect x="1122" y="-198" width="24" height="16" rx="8" ry="8" style="fill:#ffffff"/></g>
-  <g id="slidercursor-normal" style="opacity:1"><rect x="1160" y="-200" width="28" height="20" style="fill:#000000;fill-opacity:0"/><rect x="1161.5" y="-198" width="25" height="17" rx="8.5" ry="8.5" style="fill:#000000;fill-opacity:0.14"/><rect x="1161.5" y="-198.5" width="25" height="17" rx="8.5" ry="8.5" style="fill:#000000;fill-opacity:0.12"/><rect x="1162" y="-198" width="24" height="16" rx="8" ry="8" style="fill:#ffffff"/></g>
-  <g id="slidercursor-focused" style="opacity:1"><rect x="1200" y="-200" width="28" height="20" style="fill:#000000;fill-opacity:0"/><rect x="1201.5" y="-198" width="25" height="17" rx="8.5" ry="8.5" style="fill:#000000;fill-opacity:0.14"/><rect x="1201.5" y="-198.5" width="25" height="17" rx="8.5" ry="8.5" style="fill:#000000;fill-opacity:0.12"/><rect x="1202" y="-198" width="24" height="16" rx="8" ry="8" style="fill:#ffffff"/></g>
-  <g id="slidercursor-disabled" style="opacity:0.55"><rect x="1240" y="-200" width="28" height="20" style="fill:#000000;fill-opacity:0"/><rect x="1241.5" y="-198" width="25" height="17" rx="8.5" ry="8.5" style="fill:#000000;fill-opacity:0.14"/><rect x="1241.5" y="-198.5" width="25" height="17" rx="8.5" ry="8.5" style="fill:#000000;fill-opacity:0.12"/><rect x="1242" y="-198" width="24" height="16" rx="8" ry="8" style="fill:#ffffff"/></g>
-  <g id="slidercursor-pressed" style="opacity:1"><rect x="1280" y="-200" width="28" height="20" style="fill:#000000;fill-opacity:0"/><rect x="1281.5" y="-198" width="25" height="17" rx="8.5" ry="8.5" style="fill:#000000;fill-opacity:0.14"/><rect x="1281.5" y="-198.5" width="25" height="17" rx="8.5" ry="8.5" style="fill:#000000;fill-opacity:0.12"/><rect x="1282" y="-198" width="24" height="16" rx="8" ry="8" style="fill:#e8e8e8"/></g>
+  
+  
+  
+  
+  
+  
+  
+  
   <g
      id="lineedit-normal-top"
      transform="matrix(0.500001,0,0,0.501976,347.4995,75.187856)">
@@ -7480,4 +7482,92 @@
      xlink:href="#spin-down-disabled"
      id="spin-minus-disabled"
      transform="translate(0,26)" />
+
+  <!-- gg-slider-handles -->
+  <defs>
+    <linearGradient id="gg-knob-fill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eceef4"/>
+    </linearGradient>
+    <linearGradient id="gg-knob-gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="gg-lens-fill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.92"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.62"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.82"/>
+    </linearGradient>
+    <linearGradient id="gg-lens-rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="1"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="gg-shadow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000000" stop-opacity="0.62"/><stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="gg-blur" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="1.2"/></filter>
+  </defs>
+  <g id="slidercursor-normal" transform="translate(1000,2000)"><g opacity="1">
+      <rect x="0" y="0" width="36" height="26" fill="none" fill-opacity="0"/>
+      <rect x="3.5" y="4.6" width="29" height="20.5" rx="9" fill="url(#gg-shadow)" filter="url(#gg-blur)"/>
+      <rect x="2" y="1.4" width="32" height="22" rx="10" fill="url(#gg-knob-fill)"/>
+      <rect x="2.25" y="1.65" width="31.5" height="21.5" rx="9.75" fill="none" stroke="#000000" stroke-opacity="0.30" stroke-width="0.5"/>
+      <rect x="5.66" y="2.5" width="24.68" height="7.92" rx="3.96" fill="url(#gg-knob-gloss)" opacity="0.7"/>
+      
+    </g></g>
+  <g id="slidercursor-tickless-normal" transform="translate(1000,2060)"><g opacity="1">
+      <rect x="0" y="0" width="26" height="26" fill="none" fill-opacity="0"/>
+      <rect x="3.5" y="4.6" width="19" height="20.5" rx="9.6" fill="url(#gg-shadow)" filter="url(#gg-blur)"/>
+      <rect x="2" y="1.4" width="22" height="22" rx="10.6" fill="url(#gg-knob-fill)"/>
+      <rect x="2.25" y="1.65" width="21.5" height="21.5" rx="10.35" fill="none" stroke="#000000" stroke-opacity="0.30" stroke-width="0.5"/>
+      <rect x="4.46" y="2.5" width="17.08" height="7.92" rx="3.96" fill="url(#gg-knob-gloss)" opacity="0.7"/>
+      
+    </g></g>
+  <g id="slidercursor-focused" transform="translate(1060,2000)"><g opacity="1">
+      <rect x="0" y="0" width="36" height="26" fill="none" fill-opacity="0"/>
+      <rect x="3.5" y="4.6" width="29" height="20.5" rx="9" fill="url(#gg-shadow)" filter="url(#gg-blur)"/>
+      <rect x="2" y="1.4" width="32" height="22" rx="10" fill="url(#gg-knob-fill)"/>
+      <rect x="2.25" y="1.65" width="31.5" height="21.5" rx="9.75" fill="none" stroke="#000000" stroke-opacity="0.30" stroke-width="0.5"/>
+      <rect x="5.66" y="2.5" width="24.68" height="7.92" rx="3.96" fill="url(#gg-knob-gloss)" opacity="0.7"/>
+      <rect x="1.4" y="1.4" width="33.2" height="23.2" rx="10.6" fill="none" stroke="#0860f2" stroke-width="1.6" stroke-opacity="0.95"/>
+    </g></g>
+  <g id="slidercursor-tickless-focused" transform="translate(1060,2060)"><g opacity="1">
+      <rect x="0" y="0" width="26" height="26" fill="none" fill-opacity="0"/>
+      <rect x="3.5" y="4.6" width="19" height="20.5" rx="9.6" fill="url(#gg-shadow)" filter="url(#gg-blur)"/>
+      <rect x="2" y="1.4" width="22" height="22" rx="10.6" fill="url(#gg-knob-fill)"/>
+      <rect x="2.25" y="1.65" width="21.5" height="21.5" rx="10.35" fill="none" stroke="#000000" stroke-opacity="0.30" stroke-width="0.5"/>
+      <rect x="4.46" y="2.5" width="17.08" height="7.92" rx="3.96" fill="url(#gg-knob-gloss)" opacity="0.7"/>
+      <rect x="1.4" y="1.4" width="23.2" height="23.2" rx="11.2" fill="none" stroke="#0860f2" stroke-width="1.6" stroke-opacity="0.95"/>
+    </g></g>
+  <g id="slidercursor-pressed" transform="translate(1120,2000)"><g>
+      <rect x="0" y="0" width="36" height="26" fill="none" fill-opacity="0"/>
+      <rect x="0.6" y="0.6" width="34.8" height="24.8" rx="12.6" fill="url(#gg-lens-fill)"/>
+      <rect x="0.6" y="0.6" width="34.8" height="24.8" rx="12.6" fill="#0860f2" fill-opacity="0.2"/>
+      <rect x="0.9" y="0.9" width="34.2" height="24.2" rx="12.299999999999999" fill="none" stroke="url(#gg-lens-rim)" stroke-width="1.2"/>
+      <rect x="5.040000000000001" y="2.2" width="25.919999999999998" height="8.58" rx="4.16" fill="url(#gg-knob-gloss)" opacity="0.55"/>
+      <rect x="8.64" y="19.6" width="18.72" height="3" rx="1.5" fill="#ffffff" opacity="0.4" filter="url(#gg-blur)"/>
+    </g></g>
+  <g id="slidercursor-tickless-pressed" transform="translate(1120,2060)"><g>
+      <rect x="0" y="0" width="26" height="26" fill="none" fill-opacity="0"/>
+      <rect x="0.6" y="0.6" width="24.8" height="24.8" rx="12.4" fill="url(#gg-lens-fill)"/>
+      <rect x="0.6" y="0.6" width="24.8" height="24.8" rx="12.4" fill="#0860f2" fill-opacity="0.2"/>
+      <rect x="0.9" y="0.9" width="24.2" height="24.2" rx="12.1" fill="none" stroke="url(#gg-lens-rim)" stroke-width="1.2"/>
+      <rect x="3.6400000000000006" y="2.2" width="18.72" height="8.58" rx="4.16" fill="url(#gg-knob-gloss)" opacity="0.55"/>
+      <rect x="6.24" y="19.6" width="13.52" height="3" rx="1.5" fill="#ffffff" opacity="0.4" filter="url(#gg-blur)"/>
+    </g></g>
+  <g id="slidercursor-disabled" transform="translate(1180,2000)"><g opacity="0.5">
+      <rect x="0" y="0" width="36" height="26" fill="none" fill-opacity="0"/>
+      
+      <rect x="2" y="1.4" width="32" height="22" rx="10" fill="url(#gg-knob-fill)"/>
+      <rect x="2.25" y="1.65" width="31.5" height="21.5" rx="9.75" fill="none" stroke="#000000" stroke-opacity="0.30" stroke-width="0.5"/>
+      <rect x="5.66" y="2.5" width="24.68" height="7.92" rx="3.96" fill="url(#gg-knob-gloss)" opacity="0.7"/>
+      
+    </g></g>
+  <g id="slidercursor-tickless-disabled" transform="translate(1180,2060)"><g opacity="0.5">
+      <rect x="0" y="0" width="26" height="26" fill="none" fill-opacity="0"/>
+      
+      <rect x="2" y="1.4" width="22" height="22" rx="10.6" fill="url(#gg-knob-fill)"/>
+      <rect x="2.25" y="1.65" width="21.5" height="21.5" rx="10.35" fill="none" stroke="#000000" stroke-opacity="0.30" stroke-width="0.5"/>
+      <rect x="4.46" y="2.5" width="17.08" height="7.92" rx="3.96" fill="url(#gg-knob-gloss)" opacity="0.7"/>
+      
+    </g></g>
+  <!-- /gg-slider-handles -->
 </svg>

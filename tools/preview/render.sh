@@ -49,6 +49,12 @@ case $MODE in
   done ;;
  pages)
   for pg in $PAGES; do systemsettings $pg >/dev/null 2>&1 & SP=$!; sleep 7; spectacle -b -n -a -o $OUT-$pg.png >/dev/null 2>&1; kill $SP; sleep 1; done ;;
+ menu)
+  # a right-click style menu and a tooltip next to the dock, to compare tint and blur
+  "$PREV/bin/widgets-test" menu >/dev/null 2>&1 & WT=$!
+  sleep 4; spectacle -b -n -f -o $OUT-menu.png >/dev/null 2>&1; kill $WT
+  "$PREV/bin/widgets-test" tip >/dev/null 2>&1 & WT=$!
+  sleep 4; spectacle -b -n -f -o $OUT-tip.png >/dev/null 2>&1; kill $WT ;;
  full)
   dolphin --new-window $H >/dev/null 2>&1 & sleep 3
   systemsettings ${PAGE:-kcm_mouse} >/dev/null 2>&1 & sleep 7

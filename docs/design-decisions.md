@@ -113,3 +113,22 @@ GitHub fork, under the GNU LGPL v3 that the original uses, with the original aut
 `AUTHORS` and the metadata files.
 **Why.** The history is the attribution. It is a new repository because the theme has diverged from the
 original's structure and goals.
+
+## D-15 Slider handles are glass capsules; held sliders show a lens (user request, 2026-12-18)
+
+**Decided.** Every slider handle is a white glass capsule (36x26, circle 26x26 when tickless) with a soft
+shadow and hairline edge. While held, the handle grows into a brighter, translucent lens with an accent tint.
+Kvantum and the Plasma style get the same design, from generator scripts in `tools/` so Dark and Light
+stay in step. GTK already had a lens on `:active`.
+**Why.** It is the macOS look the user asked for ("a liquid glass thing whenever you slide a slider"), and it
+removes the squashed oval ([GG-029](issues.md#gg-029)). **Alternatives:** hand-editing each of the 16 SVG
+elements (error prone), or leaving the accent out of the lens (it would not follow the wallpaper).
+
+## D-16 One tint for every glass surface, menus and tooltips included (2026-12-18)
+
+**Decided.** Dock, panel, popups, tooltips, and Kvantum menus use the same fill and edge: Dark `#1c1c1c` at
+0.5, Light `#ffffff` at 0.55, edge white at 0.15 (Dark) or 0.35 (Light). `reduce_menu_opacity` is 0, so the
+SVG opacity is the real opacity. Blur strength stays with the KWin effect.
+**Why.** The menu was lighter and denser than the dock ([GG-030](issues.md#gg-030)), which breaks the "one
+glass material" rule of [D-01](#d-01). A theme cannot set blur strength; it can only ask for blur.
+

@@ -27,6 +27,18 @@ What a render does: starts `kwin_wayland --virtual`, then `plasmashell`, with th
 (`blur.ini`), applies the colour scheme and wallpaper, opens windows, places them with a KWin script, and
 takes a screenshot with `spectacle`.
 
+Widget checks that need no session, only a Kvantum theme in the scratch home (build once with
+`tools/preview/widgets-test/build.sh`; see [DEV-12](issues.md#dev-12) for why these exist):
+
+```sh
+tools/preview/env.sh bash -c 'widgets-test sliders out.png'        # Qt Widgets sliders, one held down
+tools/preview/env.sh tools/preview/render.sh Dark out/dark menu    # a menu next to the dock, and a tooltip
+tools/preview/env.sh tools/preview/plasma-slider.sh Dark out.png   # Plasma components sliders
+```
+
+The `menugrab` mode paints a Kvantum menu onto a transparent pixmap for compositing over a blurred
+wallpaper; a real popup cannot be opened in the nested session.
+
 ### What to look at
 
 Check these in **both Dark and Light** after any visual change:
@@ -34,6 +46,8 @@ Check these in **both Dark and Light** after any visual change:
 - the panel (menu bar) and dock: same tint and outline as popups, no dark outlines;
 - Dolphin: glass sidebar and toolbar over an opaque file area, rounded on all four corners, buttons on the
   right and about 28 px;
+- sliders (handle shape, tickless circle, held lens, disabled) and right-click menus and tooltips next to
+  the dock (same tint and edge, [GG-030](issues.md#gg-030));
 - System Settings: switches, sliders, checkboxes and progress bars match the Kvantum ones;
 - the system-tray popup: built-in icons present (see [DEV-11](issues.md#dev-11) for opening it);
 - text contrast: secondary text, disabled text and links readable in dark mode;
