@@ -517,6 +517,16 @@ offer_packages() {
     return 0
   fi
 
+  # every command above needs sudo, the AUR helpers included
+  if ! command -v sudo >/dev/null 2>&1; then
+    echo "Note: 'sudo' is not installed, so this installer cannot install packages. Continuing without them."
+    if [[ "${#cmd[@]}" -gt 0 ]]; then
+      echo "      To add them, run this as root, then run this installer again as your normal user:"
+      echo "      ${cmd[*]:1}"
+    fi
+    return 0
+  fi
+
   echo "GoldenGate needs some packages that are not installed. This would run:"
   [[ "${#cmd[@]}" -gt 0 ]] && echo "  ${cmd[*]}"
   [[ "${#aur[@]}" -gt 0 ]] && echo "  ${aur[*]}   (from the AUR, built on this computer)"

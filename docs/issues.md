@@ -47,6 +47,7 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 | [GG-035](#gg-035) | sddm | The login theme uses a component that current Plasma no longer has | open |
 | [GG-036](#gg-036) | installer | The one-line install left the theme unselected and skipped GTK without `sassc` | fixed |
 | [GG-037](#gg-037) | installer | `kwriteconfig6 --delete` hid the defaults; a half-written colour file gave a white title bar | fixed |
+| [GG-038](#gg-038) | installer | Wrong advice when `sudo` is missing | fixed |
 | [DEV-01](#dev-01) | testing | A scratch HOME alone still reaches the real session | fixed (rule) |
 | [DEV-02](#dev-02) | testing | plasmashell black desktop, 0 panels | fixed |
 | [DEV-03](#dev-03) | testing | Screen size and scale ignored | fixed |
@@ -475,6 +476,14 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 - **Fix:** `restore_look` prepares each file completely (`edit_value`) and swaps it in with one move (`swap_in`).
 - **Lesson:** test settings with `XDG_CONFIG_DIRS` set as in a real session, and look at a running desktop. Comparing files
   alone missed the second one.
+
+<a id="gg-038"></a>
+### GG-038 Wrong advice when `sudo` is missing
+
+- **Status:** fixed 2026-12-18, after 1.0.1.
+- **Symptom:** on a system without `sudo`, `--deps` asked, failed with "command not found" and said "Update your system first".
+- **Fix:** `offer_packages` looks for `sudo` before it asks. If it is missing, it says so and shows the command to run as root.
+- **Verified:** Debian container without and with `sudo`.
 
 ## Development and testing
 

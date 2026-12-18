@@ -75,7 +75,7 @@ Kvantum is selected first, because running apps load it as soon as the theme cha
 | openSUSE | `sudo zypper --non-interactive install` | link only |
 
 It looks for Kvantum and Klassy, plus `python3` and `sassc` if an extra needs them. It asks once on `/dev/tty` (with
-`curl | bash` the standard input is the script). Without a terminal, after a "no", on an unknown or read-only system, or if
+`curl | bash` the standard input is the script). Without `sudo`, without a terminal, after a "no", on an unknown or read-only system, or if
 the command fails, the install goes on without them. Uninstall does not remove packages.
 
 ### Extras
