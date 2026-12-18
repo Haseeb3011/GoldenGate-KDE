@@ -47,7 +47,9 @@ apps look like one system.
 | Window decoration | Klassy preset `GoldenGate` (recommended), or Aurorae `GoldenGate-Light/Dark` (fallback, also at 1.25x and 1.5x) |
 | Panel layouts | `GoldenGate Dock`, `GoldenGate Panel` |
 | Wallpapers | `GoldenGate`, `GoldenGate-Light`, `GoldenGate-Dark` |
-| SDDM login theme | see [sddm/README.md](sddm/README.md) |
+
+**Separate:** a [login theme for SDDM](sddm/README.md). It is for SDDM only and does not work on Plasma 6.8. See
+[Login screen](#login-screen).
 
 **Extras** (only with the options below): accent colour from the wallpaper, a GTK 3 / GTK 4 style
 (`GoldenGate-Light`, `GoldenGate-Dark`), and switches and progress bars for System Settings and other
@@ -87,7 +89,7 @@ those are installed. To remove it again: `... | bash -s -- --uninstall`, or `--u
 remove only the extras.
 
 The script downloads this repository to a temporary folder, runs `install.sh` from there and deletes the
-folder; it changes nothing else. To pin a version, set `GG_REF=<release tag>`, and add
+folder; it changes nothing else. To pin a version, set `GG_REF=<release tag>` for `bash`, as in `curl ... | GG_REF=v1.0.0 bash`, and add
 `GG_SHA256=<checksum of the tarball>` to have the download verified. If you would rather read it first,
 download `get.sh` and open it, or use the clone method below.
 
@@ -173,6 +175,26 @@ left alone.
   If one is missing, the installer leaves it out of the global theme, so your current icons or cursor stay.
   Install them first if you want the full macOS look.
 
+## Login screen
+
+Which one you have depends on your system; both need root.
+
+**Plasma's own login screen** (Plasma Login Manager, used by newer Plasma versions) has no login themes. It can only take
+over your wallpaper, colours, Plasma style, fonts and cursor, and only from themes that are installed for the
+whole system:
+
+1. Install and select GoldenGate for your user as above.
+2. From a clone, run `sudo ./install.sh`. This puts a second copy of the theme files in `/usr/share`.
+3. Open **System Settings → Login Screen**, press **Apply Plasma Settings…** and confirm.
+4. Choose the wallpaper there under **Configure Appearance…**.
+
+Run step 2 again after updating the theme, or the login screen keeps the old version. To undo it, use the reset option in
+the same dialog and run `sudo ./uninstall.sh`. The system-wide install and uninstall are tested; the look of the login
+screen itself is not yet, so reports are welcome.
+
+**SDDM** can use the theme in [sddm/](sddm/README.md), but not on Plasma 6.8: that version removed a part the theme
+needs ([GG-035](docs/issues.md#gg-035)).
+
 ## GTK apps and blur
 
 This applies to the `--gtk` extra. GTK apps do not ask the compositor for blur, so the glass look needs an effect that blurs windows by
@@ -197,6 +219,7 @@ GTK windows stay nearly opaque.
 
 ## Known limits
 
+- The SDDM login theme does not work on Plasma 6.8. See [Login screen](#login-screen).
 - The blur has one corner radius for all GTK windows. Apps that don't use the theme have smaller corners, so a
   translucent one can have a sliver without blur at each corner.
 - The dock's unread badge and its progress track are drawn by Plasma's Task Manager, not by the theme; the

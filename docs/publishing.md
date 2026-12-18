@@ -25,14 +25,15 @@ Before tagging a release:
 4. `get.sh` test passes, then run it for real once against the published repository in a throwaway home.
 5. Renders checked in Dark and Light; previews regenerated if the look changed.
 6. `README.md` and `docs/` still describe what the scripts do.
-7. Tag with a version (`vX.Y.Z`), push the tag, and create the GitHub release with short notes.
+7. Set `Version` in `plasma/desktoptheme/GoldenGate-*/metadata.json` to the release.
+8. Tag with a version (`vX.Y.Z`), push the tag, and create the GitHub release with short notes.
    Recommend pinned installs for people who want stability: `GG_REF=vX.Y.Z`, plus `GG_SHA256` of the tarball.
 
 ## Open risks
 
 - **Old wallpapers in the Git history ([GG-027](issues.md#gg-027)).** The current ones are ours, but earlier commits still
   hold Apple's pictures. Removing them means rewriting the public history.
-- **Login theme on current Plasma ([GG-035](issues.md#gg-035)).** It probably does not load.
+- **Login theme on current Plasma ([GG-035](issues.md#gg-035)).** It does not load on Plasma 6.8; the READMEs say so.
 - **Trademarks.** "macOS" and "Golden Gate" describe a style; no Apple logo ships. Do not add one
   ([D-10](design-decisions.md#d-10-no-apple-branding-2026-12-18)).
 - **Icons and cursors.** The global theme expects the MacTahoe icon and cursor themes, a separate download
@@ -45,5 +46,4 @@ Before tagging a release:
 ## Not done
 
 - A pre-built static GTK theme (no `sassc`): see [D-06](design-decisions.md#d-06-gtk-from-mactahoe-gtk-built-locally-user-decision-2026-12-18).
-- Removing the legacy `metadata.desktop` files ([GG-028](issues.md#gg-028)).
 - Packaging (AUR, Flatpak-style stores, KDE Store listing).

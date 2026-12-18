@@ -15,7 +15,7 @@
         "Id": "GoldenGate-Dark",
         "License": "GPL-3.0",
         "Name": "GoldenGate-Dark",
-        "Version": "6.2.0",
+        "Version": "1.0.0",
         "Website": "https://github.com/Haseeb3011/GoldenGate-KDE"
     },
     "X-Plasma-API": "5.0"

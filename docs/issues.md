@@ -37,7 +37,7 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 | [GG-025](#gg-025) | installer | Uninstall wrote the wrong button layout into GTK | fixed |
 | [GG-026](#gg-026) | publishing | The original author's email in the metadata | fixed |
 | [GG-027](#gg-027) | publishing | The wallpapers were Apple's | fixed |
-| [GG-028](#gg-028) | publishing | Legacy `metadata.desktop` files | open |
+| [GG-028](#gg-028) | publishing | Legacy `metadata.desktop` files | fixed |
 | [GG-029](#gg-029) | controls | Slider handle squashed and flat; no glass effect | fixed |
 | [GG-030](#gg-030) | look | Right-click menus and tooltips lighter and more opaque than the dock | fixed |
 | [GG-031](#gg-031) | menus | Second border around menus and tooltips | fixed |
@@ -321,9 +321,16 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 <a id="gg-028"></a>
 ### GG-028 Legacy `metadata.desktop` files
 
-- **Status:** open, cosmetic. Plasma 6 reads `metadata.json`. The `.desktop` copies are Plasma 5 leftovers,
-  and `desktop-file-validate` complains about extension groups and the deprecated `Encoding` key. They can
-  be deleted.
+- **Status:** fixed 2026-12-18.
+- **Symptom:** every part of the theme carried a Plasma 5 `metadata.desktop` next to its `metadata.json`. They had to be
+  kept in step by hand, and `desktop-file-validate` complained about them.
+- **Fix:** deleted the nine copies in `plasma/desktoptheme`, `plasma/look-and-feel`, `plasma/layout-templates` and
+  `wallpapers`. The JSON files already had the same information, and the Plasma styles keep their blur and wallpaper
+  settings in `plasmarc`.
+- **Still needed, do not delete:** `aurorae/metadata.desktop` (KWin's Aurorae engine looks for it) and
+  `sddm/GoldenGate-*/metadata.desktop` (SDDM reads it). An earlier version of this entry said all of them could go.
+- **Verified:** Plasma lists and applies the styles, global themes and layouts as before; Dark and Light renders before and
+  after differ only in the clock; the install round trips pass.
 
 <a id="gg-029"></a>
 ### GG-029 Slider handle squashed and flat; no glass effect
@@ -439,6 +446,9 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
   type". SDDM itself is not installed on the development machine, so this was seen with a test host, not in SDDM.
 - **Cause:** the theme takes `VirtualKeyboardLoader` from `org.kde.breeze.components`, and that module no longer has it.
 - **Note:** the preview was drawn from the real `Main.qml` with an empty stand-in for that component.
+- **Not only us:** Manjaro's Breath login theme [broke the same way](https://forum.manjaro.org/t/sddm-theming-broken-in-unstable-following-update-to-plasma-6-8/190649).
+- **For now:** both READMEs say it is for SDDM only and does not work on Plasma 6.8. Plasma Login Manager has no login
+  themes ([KDE bug 503287](https://bugs.kde.org/show_bug.cgi?id=503287)); the root README lists what it can take over.
 - **Next:** ship our own copy of the component or drop the virtual keyboard, then test in SDDM.
 
 ## Development and testing

@@ -109,7 +109,9 @@ in `gtk/README.md`). They are compiled on the user's machine so the accent colou
 ### SDDM
 
 `sddm/GoldenGate-5.0` and `GoldenGate-6.0` are login themes. They need root and are installed separately
-with `sddm/install.sh`.
+with `sddm/install.sh`. They do not work on Plasma 6.8 ([GG-035](issues.md#gg-035)). Plasma Login Manager cannot load
+login themes; it takes over the Plasma style, colours and wallpaper from a system-wide install
+([README](../README.md#login-screen)).
 
 ## Where state lives on a user's system
 
