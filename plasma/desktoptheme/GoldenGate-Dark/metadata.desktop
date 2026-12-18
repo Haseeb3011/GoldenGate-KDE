@@ -1,0 +1,27 @@
+[Desktop Entry]
+Name=GoldenGate-Dark
+Comment=GoldenGate dark Plasma style: a macOS Golden Gate-style glass theme, forked from MacTahoe KDE
+
+X-KDE-PluginInfo-Author=GoldenGate contributors (based on MacTahoe KDE by Vince Liuice)
+X-KDE-PluginInfo-Name=GoldenGate-Dark
+X-KDE-PluginInfo-Version=5.84.0
+X-KDE-PluginInfo-Website=https://github.com/Haseeb3011/GoldenGate-KDE
+X-KDE-PluginInfo-Category=
+X-KDE-PluginInfo-License=GPL-3.0
+X-KDE-PluginInfo-EnabledByDefault=true
+X-Plasma-API=5.0
+
+[Wallpaper]
+defaultWallpaperTheme=GoldenGate-Dark
+defaultFileSuffix=.jpeg
+defaultWidth=3840
+defaultHeight=2160
+
+[ContrastEffect]
+enabled=false
+contrast=0.2
+intensity=1.4
+saturation=10
+
+[AdaptiveTransparency]
+enabled=true

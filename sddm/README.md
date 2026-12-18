@@ -1,21 +1,21 @@
+GoldenGate SDDM Theme
+======
 
-MacTahoe sddm theme for KDE Plasma desktop.
+The GoldenGate login screen for SDDM, part of [GoldenGate KDE](../README.md), a fork of
+[MacTahoe KDE](https://github.com/vinceliuice/MacTahoe-kde). The login theme is adapted from the
+MacTahoe SDDM theme by [Vince Liuice](https://github.com/vinceliuice).
 
 ## Installation
 
-./install.sh
-
-## Donate
-
-If you like my project, you can donate at:
-
-<span class="paypal"><a href="https://www.paypal.me/vinceliuice" title="Donate to this project using Paypal"><img src="https://www.paypalobjects.com/webstatic/mktg/Logo/pp-logo-100px.png" alt="PayPal donate button" /></a></span>
+```sh
+./install.sh   # asks for sudo to copy into /usr/share/sddm/themes
+```
 
 ## License
 
 GNU GPL v3
 
-## preview
+## Preview
 
 ![light](images/Preview-Light.jpeg)
 ![dark](images/Preview-Dark.jpeg)

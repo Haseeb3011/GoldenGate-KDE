@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- GoldenGate splash mark: a suspension bridge in translucent glass. SPDX-License-Identifier: GPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" width="450" height="450" viewBox="0 0 450 450">
+  <defs>
+    <linearGradient id="glass" gradientUnits="userSpaceOnUse" x1="0" y1="110" x2="0" y2="345">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#ffe9c2" stop-opacity="0.62"/>
+    </linearGradient>
+    <filter id="soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="0.4"/></filter>
+  </defs>
+  <g fill="none" stroke="url(#glass)" stroke-linecap="round" stroke-linejoin="round" filter="url(#soft)">
+    <!-- deck -->
+    <path d="M24 300 H426" stroke-width="12"/>
+    <!-- towers -->
+    <path d="M150 110 V334" stroke-width="16"/>
+    <path d="M300 110 V334" stroke-width="16"/>
+    <path d="M141 152 H159 M291 152 H309 M141 214 H159 M291 214 H309" stroke-width="7"/>
+    <!-- main cables -->
+    <path d="M30 292 Q78 150 150 124 Q225 350 300 124 Q372 150 420 292" stroke-width="7"/>
+    <!-- suspenders -->
+    <g stroke-width="3" opacity="0.8"><line x1="162.5" y1="158.5" x2="162.5" y2="296"/><line x1="175.0" y1="186.8" x2="175.0" y2="296"/><line x1="187.5" y1="208.8" x2="187.5" y2="296"/><line x1="200.0" y1="224.4" x2="200.0" y2="296"/><line x1="212.5" y1="233.9" x2="212.5" y2="296"/><line x1="225.0" y1="237.0" x2="225.0" y2="296"/><line x1="237.5" y1="233.9" x2="237.5" y2="296"/><line x1="250.0" y1="224.4" x2="250.0" y2="296"/><line x1="262.5" y1="208.8" x2="262.5" y2="296"/><line x1="275.0" y1="186.8" x2="275.0" y2="296"/><line x1="287.5" y1="158.5" x2="287.5" y2="296"/><line x1="50.2" y1="239.8" x2="50.2" y2="296"/><line x1="327.8" y1="139.0" x2="327.8" y2="296"/><line x1="72.2" y1="197.0" x2="72.2" y2="296"/><line x1="353.8" y1="163.4" x2="353.8" y2="296"/><line x1="96.2" y1="163.4" x2="96.2" y2="296"/><line x1="377.8" y1="197.0" x2="377.8" y2="296"/><line x1="122.2" y1="139.0" x2="122.2" y2="296"/><line x1="399.8" y1="239.8" x2="399.8" y2="296"/></g>
+  </g>
+</svg>

@@ -1,0 +1,25 @@
+{
+    "KPackageStructure": "Plasma/LayoutTemplate",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "vinceliuice@hotmail.com",
+                "Name": "Vince Liuice",
+                "Name[zh_CN]": "浣衣尘"
+            }
+        ],
+        "Category": "",
+        "Description": "GoldenGate dock-style panel",
+        "Description[zh_CN]": "Mac系统风格dock面板",
+        "EnabledByDefault": true,
+        "Id": "org.goldengate.desktop.Dock",
+        "License": "LGPLv2+",
+        "Name": "GoldenGate Dock",
+        "Name[zh_CN]": "Mac系统Dock面板",
+        "Website": "https://github.com/Haseeb3011/GoldenGate-KDE"
+    },
+    "X-Plasma-ContainmentCategories": [
+        "panel"
+    ],
+    "X-Plasma-Shell": "plasmashell"
+}

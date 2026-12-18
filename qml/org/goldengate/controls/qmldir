@@ -1,0 +1,6 @@
+module org.goldengate.controls
+import org.kde.desktop
+ProgressBar 6.0 ProgressBar.qml
+Switch 6.0 Switch.qml
+SwitchDelegate 6.0 SwitchDelegate.qml
+internal GGSwitchIndicator GGSwitchIndicator.qml

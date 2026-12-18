@@ -12,7 +12,8 @@ InactiveTextShadowColor=0,0,0,255
 InactiveUnfocusedTabColor=120,120,120
 TextShadowOffsetX=0
 TextShadowOffsetY=1
-LeftButtons=XIA
+LeftButtons=
+RightButtons=IAX
 Shadow=true
 Animation=1
 

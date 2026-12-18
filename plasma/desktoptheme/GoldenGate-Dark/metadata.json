@@ -1,0 +1,22 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "GoldenGate contributors"
+            },
+            {
+                "Email": "vinceliuice@hotmail.com",
+                "Name": "Vince Liuice"
+            }
+        ],
+        "Category": "Plasma 6.0 theme",
+        "Description": "GoldenGate dark Plasma style for KDE Plasma 6: a macOS Golden Gate-style glass theme, forked from MacTahoe KDE",
+        "EnabledByDefault": true,
+        "Id": "GoldenGate-Dark",
+        "License": "GPL-3.0",
+        "Name": "GoldenGate-Dark",
+        "Version": "6.2.0",
+        "Website": "https://github.com/Haseeb3011/GoldenGate-KDE"
+    },
+    "X-Plasma-API": "5.0"
+}
