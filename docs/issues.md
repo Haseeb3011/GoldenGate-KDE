@@ -1,0 +1,394 @@
+# Issues and fixes
+
+Every bug, problem and fix so far. Newest ideas go at the bottom of their section. Use
+[templates/issue-entry.md](templates/issue-entry.md) for a new entry and add a row to the index.
+
+`GG-` entries are problems in the theme or its installer. `DEV-` entries are problems met while testing,
+which will bite the next person who tests. Status: **fixed**, **open**, or **not a theme bug**.
+
+## Index
+
+| ID | Area | Summary | Status |
+| --- | --- | --- | --- |
+| [GG-001](#gg-001) | look | Dock and panel lighter than popups; dark black outlines | fixed |
+| [GG-002](#gg-002) | decoration | Square bottom corners; which way to round windows | fixed |
+| [GG-003](#gg-003) | project | Still called MacTahoe everywhere | fixed |
+| [GG-004](#gg-004) | controls | Three different switches and progress bars | fixed |
+| [GG-005](#gg-005) | scope | A custom dock's progress bar looked wrong | not a theme bug |
+| [GG-006](#gg-006) | gtk | GTK apps unthemed, no blur | fixed |
+| [GG-007](#gg-007) | accent | Kvantum and GTK ignored the wallpaper accent | fixed |
+| [GG-008](#gg-008) | accent | Re-tinting turned link colours into the accent | fixed |
+| [GG-009](#gg-009) | contrast | Dark-mode text below 4.5:1 | fixed |
+| [GG-010](#gg-010) | installer | Applying the global theme removed the user's icons and cursor | fixed |
+| [GG-011](#gg-011) | installer | Saved "previous GTK theme" was GoldenGate itself | fixed |
+| [GG-012](#gg-012) | decoration | Window buttons wanted on the right | fixed |
+| [GG-013](#gg-013) | decoration | Brave kept the buttons on the left | fixed |
+| [GG-014](#gg-014) | decoration | Window buttons too big | fixed |
+| [GG-015](#gg-015) | scope | Frosted blurry box on the desktop | not a theme bug |
+| [GG-016](#gg-016) | splash | Apple logo on the splash; spinner on top of the new logo | fixed |
+| [GG-017](#gg-017) | icons | Blank built-in icons in the system tray | not a theme bug |
+| [GG-018](#gg-018) | layout | Typo in the Dock layout script | fixed |
+| [GG-019](#gg-019) | kvantum | Duplicate key in a kvconfig | fixed |
+| [GG-020](#gg-020) | docs | README claims that were wrong | fixed |
+| [GG-021](#gg-021) | installer | Uninstall left settings behind | fixed |
+| [GG-022](#gg-022) | installer | Reinstall overwrote the Klassy backup | fixed |
+| [GG-023](#gg-023) | docs | README said GPL, the licence is LGPL | fixed |
+| [GG-024](#gg-024) | installer | The helpers could not be turned off | fixed |
+| [GG-025](#gg-025) | installer | Uninstall wrote the wrong button layout into GTK | fixed |
+| [GG-026](#gg-026) | publishing | The original author's email in the metadata | open |
+| [GG-027](#gg-027) | publishing | Wallpaper artwork provenance unverified | open |
+| [GG-028](#gg-028) | publishing | Legacy `metadata.desktop` files | open |
+| [DEV-01](#dev-01) | testing | A scratch HOME alone still reaches the real session | fixed (rule) |
+| [DEV-02](#dev-02) | testing | plasmashell black desktop, 0 panels | fixed |
+| [DEV-03](#dev-03) | testing | Screen size and scale ignored | fixed |
+| [DEV-04](#dev-04) | testing | plasmashell read the repo instead of the installed theme | fixed (rule) |
+| [DEV-05](#dev-05) | testing | Colours fell back to Breeze | fixed (rule) |
+| [DEV-06](#dev-06) | testing | Klassy preset import failed | fixed (rule) |
+| [DEV-07](#dev-07) | testing | Variables not split in zsh | fixed (rule) |
+| [DEV-08](#dev-08) | testing | Screenshots with grey buttons or a hidden dock | not a bug |
+| [DEV-09](#dev-09) | testing | Test scripts broke on a path with spaces | fixed |
+| [DEV-10](#dev-10) | testing | Scratch folder wiped on reboot | fixed (rule) |
+| [DEV-11](#dev-11) | testing | Misc. tool gotchas | notes |
+
+## Theme and installer
+
+<a id="gg-001"></a>
+### GG-001 Dock and panel lighter than popups; dark black outlines
+
+- **Found:** 2026-12-17, first review of the inherited theme, side by side with screenshots.
+- **Symptom:** the dock and panels had a lighter tint than Plasma's popups, and dark black outlines showed
+  in several places.
+- **Cause:** several SVGZ files used different tint and stroke values for what should be the same glass.
+- **Fix:** one tint and outline across the panel, dock, popup and tooltip SVGZ files and their `solid/`
+  variants, in both styles ([D-01](design-decisions.md#d-01-one-glass-material-2026-12-17)).
+- **Verified:** before/after renders in a nested session with the user's real blur configuration.
+
+<a id="gg-002"></a>
+### GG-002 Square bottom corners; which way to round windows
+
+- **Found:** 2026-12-17, while comparing against the Glass theme.
+- **Cause:** an Aurorae decoration cannot clip a window's contents, so the bottom corners of most windows
+  stay square. KWin's rounded-corners effect would work but is a separate install.
+- **Fix:** Klassy preset `klassy/GoldenGate.klpw` for all four corners, and a Kvantum-only Dolphin look
+  ([D-02](design-decisions.md#d-02-klassy-for-the-window-decoration-kvantum-only-dolphin-2026-12-17)).
+  Aurorae stays as a fallback.
+- **Related:** [GG-020](#gg-020), [DEV-06](#dev-06).
+
+<a id="gg-003"></a>
+### GG-003 Still called MacTahoe everywhere
+
+- **Fix:** renamed folders, files, ids, colour schemes, Kvantum themes, the Klassy preset and the install
+  scripts to GoldenGate (`org.goldengate.*`). Credits to MacTahoe KDE were kept.
+- **Later:** the metadata still named the original author, which is correct as credit
+  ([GG-026](#gg-026)).
+
+<a id="gg-004"></a>
+### GG-004 Three different switches and progress bars
+
+- **Found:** 2026-12-18, from a screenshot and a review of settings pages.
+- **Symptom:** toggles, progress bars, sliders and checkboxes looked different in Plasma popups, Kvantum
+  apps and System Settings.
+- **Cause:** System Settings and Plasma popups are Qt Quick, which Kvantum cannot style.
+- **Fix:** the Qt Quick style `org.goldengate.controls`. The first version reached into private
+  qqc2-desktop-style API; it was rebuilt as thin wrappers of KDE's own `Switch` and `SwitchDelegate` that
+  replace only the indicator, plus a login-time probe that switches the style off if it ever fails to load.
+- **Verified:** renders of System Settings pages; headless probe.
+- **Lesson:** anything global that a Plasma update can break needs a self-test that fails safe.
+
+<a id="gg-005"></a>
+### GG-005 A custom dock's progress bar looked wrong
+
+- **Status:** not a theme bug. The dock draws its own progress bar. The README's "Known limits" lists
+  what Plasma's Task Manager draws itself. See [D-07](design-decisions.md#d-07-third-party-docks-are-not-the-themes-job-2026-12-18).
+
+<a id="gg-006"></a>
+### GG-006 GTK apps unthemed, no blur
+
+- **Fix:** the GTK 3/4 theme from MacTahoe GTK's sass sources, compiled by `goldengate-sync` with
+  `sassc`, with a translucent variant (`$blur: 'true'`) when a force-blur effect is enabled, and a link into
+  `~/.config/gtk-4.0/gtk.css` because libadwaita apps ignore the GTK theme name.
+- **Note:** GTK apps do not ask the compositor for blur; they only look glass with an effect that blurs
+  windows by itself (Better Blur DX, "Blur all except matching").
+
+<a id="gg-007"></a>
+### GG-007 Kvantum and GTK ignored the wallpaper accent
+
+- **Cause:** Kvantum draws from SVG and GTK is compiled CSS, so neither can follow a colour Plasma changes.
+- **Fix:** `goldengate-sync` plus a systemd path unit on `kdeglobals`. It re-tints every shade of the drawn
+  blue to the matching shade of the accent ([D-05](design-decisions.md#d-05-accent-follows-the-wallpaper-user-decision-2026-12-18)).
+  Made optional by [GG-024](#gg-024).
+
+<a id="gg-008"></a>
+### GG-008 Re-tinting turned link colours into the accent
+
+- **Symptom:** links and visited links in Kvantum took the accent colour and lost their distinct colours.
+- **Cause:** the re-tint matched any blue-ish hex value, including `link.color` and `link.visited.color`.
+- **Fix:** `sync_kvantum` skips lines starting with those two keys.
+
+<a id="gg-009"></a>
+### GG-009 Dark-mode text below 4.5:1
+
+- **Found:** 2026-12-18, the user saw "visual problems" in dark-mode text.
+- **Cause:** several secondary, disabled, link and error colours in the colour schemes and in Kvantum were
+  too dark on the dark surface.
+- **Fix:** lightness of the failing colours nudged in `GoldenGateDark.colors` and `GoldenGateLight.colors`;
+  Kvantum dark: `link.color=#5ea5f7`, `link.visited.color=#b39ddb`, `disabled.text.color=#8a8a8a`; Kvantum
+  light: `link.color=#1a66c8`, `link.visited.color=#6f42c1`.
+- **Verified:** contrast recomputed for the changed colours; renders of Dolphin and System Settings in both
+  modes.
+
+<a id="gg-010"></a>
+### GG-010 Applying the global theme removed the user's icons and cursor
+
+- **Found:** 2026-12-18, on the first real install. The user's custom `code` icon vanished and many icons
+  looked wrong.
+- **Cause:** the global theme's `contents/defaults` named the icon and cursor theme `MacTahoe-dark` and
+  `MacTahoe-light`. They are separate downloads and were not installed, so Qt fell back to default icons.
+  The README claim that Plasma keeps your icons was wrong ([GG-020](#gg-020)).
+- **Fix:** `prune_missing_icon_defaults` in `install.sh` deletes the `[kdeglobals][Icons]` and
+  `[kcminputrc][Mouse]` blocks from the *installed* copy when those themes are missing. The repo keeps the
+  names so the intended look is clear. The user's icons and cursor were restored by hand.
+- **Lesson:** never assume a named icon or cursor theme exists. See [D-09](design-decisions.md#d-09-never-switch-the-user-to-icons-or-cursors-they-do-not-have-2026-12-18).
+
+<a id="gg-011"></a>
+### GG-011 Saved "previous GTK theme" was GoldenGate itself
+
+- **Cause:** not found. `previous` held `gtk=GoldenGate-Dark` instead of the original `Breeze`.
+- **Fix:** corrected by hand, and `uninstall.sh` now falls back to Breeze when the saved value is empty or
+  starts with `GoldenGate-`. `remember` now writes each value only once, before anything is changed.
+
+<a id="gg-012"></a>
+### GG-012 Window buttons wanted on the right
+
+- **Fix:** `ButtonsOnRight=IAX` (minimize, maximize, close) in the global themes' `defaults`, in
+  `klassy/GoldenGate.klpw` (`KwinButtonsOnRight`), and in `aurorae/Darkrc` and `Lightrc`. All four must agree.
+
+<a id="gg-013"></a>
+### GG-013 Brave kept the buttons on the left
+
+- **Found:** 2026-12-18.
+- **Cause:** Chromium-based browsers draw their own title bar and read the GNOME setting
+  `org.gnome.desktop.wm.preferences button-layout`, not KWin. GTK apps read `gtk-decoration-layout`.
+- **Fix:** the installer writes both once from KWin's layout (`set_window_buttons_once`); the sync extra
+  keeps them in step. Both previous values are saved and restored ([GG-025](#gg-025)). The browser must be
+  restarted.
+
+<a id="gg-014"></a>
+### GG-014 Window buttons too big
+
+- **Found:** 2026-12-18. "Way too big. They look very invasive."
+- **Tried:** renders of eight variants of the Klassy preset. Button circle and title bar heights:
+
+  | Variant | Settings | Circle | Bar |
+  | --- | --- | --- | --- |
+  | A (before) | Medium icons, margins 6, spacing 8 | 36 px | 65 px |
+  | B | `IconSize=Small` | 28 px | 60 px |
+  | C | `ScaleBackgroundPercent=75` | 36 px | no change |
+  | D | Small, scale 80, margins 4, spacing 6 | 28 px | 52 px |
+  | E | scale 70, margins 4, spacing 6 | 36 px | 56 px |
+  | G | `IconSize=Tiny` | about 16 px | too small to click |
+  | H (chosen) | Small, margins 4, spacing 7 | 28 px | about 52 px |
+
+- **Fix:** variant H in `klassy/GoldenGate.klpw`. `ScaleBackgroundPercent` has no visible effect.
+- **Verified:** Dark and Light, and by the user.
+
+<a id="gg-015"></a>
+### GG-015 Frosted blurry box on the desktop
+
+- **Status:** not a theme bug. An empty Picture Frame widget (`org.kde.plasma.mediaframe`) is drawn as a
+  glass panel. The user deleted the widget.
+
+<a id="gg-016"></a>
+### GG-016 Apple logo on the splash; spinner on top of the new logo
+
+- **Found:** 2026-12-18. The user asked to remove the Apple logo.
+- **Fix:** `contents/splash/images/logo.svg` (Dark and Light) is a generated suspension-bridge mark in
+  translucent white and gold. An SVG gradient with `objectBoundingBox` units hid the straight lines (zero
+  height boxes); it uses `userSpaceOnUse`.
+- **Follow-up:** the busy indicator's position was computed for the old small logo and landed inside the
+  new one. `Splash.qml` now sizes the logo at 16 grid units and places the spinner below it.
+- **Related:** the MacTahoe icon theme maps `start-here-kde` to an Apple logo, so a menu bar rendered with
+  it shows one. The previews override the launcher icon to `plasma-symbolic`
+  ([D-10](design-decisions.md#d-10-no-apple-branding-2026-12-18)).
+
+<a id="gg-017"></a>
+### GG-017 Blank built-in icons in the system tray
+
+- **Found:** 2026-12-18. Notifications, Clipboard, Disks & Devices, Display Configuration and Power
+  Management had no icon; apps' own icons were fine.
+- **Cause:** not the theme. The running plasmashell had started while the icon theme setting named the
+  missing `MacTahoe-dark` ([GG-010](#gg-010)), and kept that after the setting was restored.
+  A scratch session with the same icon theme rendered them correctly.
+- **Fix:** tell the running shell to reload icons:
+  `dbus-send --session --type=signal /KIconLoader org.kde.KIconLoader.iconChanged int32:0` (repeat for
+  groups 1 to 6), or restart plasmashell.
+- **Lesson:** after changing icon settings by hand, running processes keep the old theme.
+
+<a id="gg-018"></a>
+### GG-018 Typo in the Dock layout script
+
+- **Fix:** `panel.minimumLength = maximumWidth;` in `layout-templates/org.goldengate.desktop.Dock/contents/layout.js`.
+
+<a id="gg-019"></a>
+### GG-019 Duplicate key in a kvconfig
+
+- **Fix:** a duplicate `link.visited.color` in `GoldenGate.kvconfig` removed. Two harmless duplicates remain
+  from upstream with identical values (`[GroupBox] text.shadow` in the dark config, `[IndicatorSpinBox]
+  inherits` in the light one).
+
+<a id="gg-020"></a>
+### GG-020 README claims that were wrong
+
+- "Plasma keeps your icons": false, see [GG-010](#gg-010). Rewritten.
+- "Set the corner radius to 14": a render test at radius 0 and 14 showed identical corners. Removed.
+- Blur instructions: rewritten for Better Blur DX (Force blur tab, "Blur all except matching", empty class
+  list); the `blur_settings.png` screenshot of the old effect was deleted.
+- Preview images regenerated with GoldenGate screenshots.
+
+<a id="gg-021"></a>
+### GG-021 Uninstall left settings behind
+
+- **Found:** 2026-12-18, in the final review, by installing into a throwaway home and diffing.
+- **Symptoms:** `accentColorFromWallpaper=true` stayed when it had not been set before; empty
+  `kvantum.kvconfig` and `gtk-4.0/gtk.css`; the Klassy settings and KWin buttons stayed as GoldenGate set them.
+- **Fix:** uninstall now deletes the accent key when it was unset, removes empty files and folders it
+  created, restores `klassyrc` from its backup, and restores `kwinrc` buttons and borders from `previous`
+  (an empty value is a real value, so presence is tested, not content).
+- **Verified:** round trip in [testing.md](testing.md#install-round-trip-test).
+
+<a id="gg-022"></a>
+### GG-022 Reinstall overwrote the Klassy backup
+
+- **Cause:** every run made a new `klassyrc.before-goldengate-*` copy, so a second install backed up
+  GoldenGate's own settings and the original was no longer the oldest meaningful copy.
+- **Fix:** back up once. If there was no `klassyrc`, an empty `klassyrc.before-goldengate-none` marker is
+  written so uninstall knows to delete the file.
+
+<a id="gg-023"></a>
+### GG-023 README said GPL, the licence is LGPL
+
+- **Fix:** README now says GNU LGPL v3, matching `LICENSE`, and notes the MIT GTK parts.
+
+<a id="gg-024"></a>
+### GG-024 The helpers could not be turned off
+
+- **Symptom:** even with `--no-gtk --no-switches`, the sync script, a systemd unit and a login hook were
+  installed, and the message "log out and in to get the new switches" still printed.
+- **Fix:** restructured into core and extras ([D-08](design-decisions.md#d-08-core-is-plain-files-extras-are-opt-in-2026-12-18)).
+  `--no-gtk` and `--no-switches` were removed; `--accent`, `--gtk`, `--switches` and `--extras` replace them.
+  `uninstall.sh --extras` removes only the extras.
+- **Verified:** three round trips: core only, `--extras`, and `--extras` then `uninstall.sh --extras`.
+
+<a id="gg-025"></a>
+### GG-025 Uninstall wrote the wrong button layout into GTK
+
+- **Cause:** one saved value (from gsettings) was written back into both GTK `settings.ini` files, even when
+  they had a different value or none.
+- **Fix:** each `settings.ini` value is saved and restored on its own (`gtkbuttons3.0`, `gtkbuttons4.0`).
+
+<a id="gg-026"></a>
+### GG-026 The original author's email in the metadata
+
+- **Status:** open. `vinceliuice@hotmail.com` is in about 15 `metadata.json`/`metadata.desktop` files and
+  in `AUTHORS`. It was removed from the four Plasma style and global-theme `.desktop` files. Credit is
+  required; the email is not. Recommended: keep the name, drop the email.
+
+<a id="gg-027"></a>
+### GG-027 Wallpaper artwork provenance unverified
+
+- **Status:** open. The three wallpapers are declared CC-BY-SA-4.0 in their metadata, inherited from the
+  upstream repository. Where the artwork originally came from is not documented, and the images resemble
+  macOS wallpapers. Verify it, or replace the images, before relying on the licence. See
+  [publishing.md](publishing.md#open-risks).
+
+<a id="gg-028"></a>
+### GG-028 Legacy `metadata.desktop` files
+
+- **Status:** open, cosmetic. Plasma 6 reads `metadata.json`. The `.desktop` copies are Plasma 5 leftovers,
+  and `desktop-file-validate` complains about extension groups and the deprecated `Encoding` key. They can
+  be deleted.
+
+## Development and testing
+
+<a id="dev-01"></a>
+### DEV-01 A scratch HOME alone still reaches the real session
+
+- **Found:** 2026-12-18. A test install with only `HOME` pointed at a scratch folder reset the real
+  `~/.config/klassy/klassyrc`.
+- **Cause:** `klassy-settings`, `qdbus`, `gsettings` and `systemctl` talk to the real session bus and
+  `XDG_RUNTIME_DIR`, whatever `HOME` says.
+- **Rule:** run every test through `env -i` with scratch `HOME`, `XDG_*`, its **own** `XDG_RUNTIME_DIR`, and
+  `dbus-run-session`. `tools/preview/env.sh` does this. Never run the installers with only `HOME` set.
+
+<a id="dev-02"></a>
+### DEV-02 plasmashell black desktop, 0 panels
+
+- **Cause:** `kactivitymanagerd` crashed (signal 6) when `QT_QPA_PLATFORM` and `WAYLAND_DISPLAY` were not in
+  the D-Bus activation environment, so plasmashell started with no desktops.
+- **Fix:** `dbus-update-activation-environment WAYLAND_DISPLAY QT_QPA_PLATFORM XDG_CURRENT_DESKTOP
+  KDE_FULL_SESSION` before starting plasmashell (done in `render.sh`).
+
+<a id="dev-03"></a>
+### DEV-03 Screen size and scale ignored
+
+- `kwin_wayland --virtual --scale 2` is ignored; `kwinoutputconfig.json` in the config dir overrides the
+  command-line size and scale. `render.sh` patches that file (scale 2, mode from `OW` and `OH`).
+- `--width` and `--height` are pixel sizes. A logical canvas that is too small gives cramped windows; the
+  1.638:1 canvas 3200x1953 is used for the 688x420 `preview.png`.
+
+<a id="dev-04"></a>
+### DEV-04 plasmashell read the repo instead of the installed theme
+
+- plasmashell 6.8 tries `plasma/desktoptheme/<name>/...` as a relative path first, so if the working
+  directory is the repo root it uses the repo's files. Always start it from the scratch home.
+
+<a id="dev-05"></a>
+### DEV-05 Colours fell back to Breeze
+
+- Colour schemes must be applied with `plasma-apply-colorscheme` (switch to another scheme first if it is
+  already the named one), or the session ignores them.
+
+<a id="dev-06"></a>
+### DEV-06 Klassy preset import failed
+
+- `klassy-settings -i` needs an **absolute** path (a relative one says "Invalid Klassy Preset file"); `-f`
+  forces a preset from another Klassy version. Run with `QT_QPA_PLATFORM=offscreen`. Apply with `-w <Name>`.
+
+<a id="dev-07"></a>
+### DEV-07 Variables not split in zsh
+
+- A zsh shell (common for interactive use) does not word-split an unquoted `$VARS`. `env $E ./install.sh` then
+  installs nowhere useful. Pass variables inline or use arrays. Scripts in this repo are bash.
+
+<a id="dev-08"></a>
+### DEV-08 Screenshots with grey buttons or a hidden dock
+
+- Grey traffic lights and a flat sidebar are the inactive-window state. The dock uses "Dodge windows", so it
+  hides when a window overlaps it; place windows clear of the bottom edge (`place.js`, `place-small.js`).
+- A window screenshot includes its shadow margin.
+
+<a id="dev-09"></a>
+### DEV-09 Test scripts broke on a path with spaces
+
+- **Found:** 2026-12-18, while packaging `tools/preview`. The project folder name contains spaces, and an
+  unquoted `$TOOLS` made the window placement script and the blur config silently fail to load, so the
+  screenshot had no blur and no dock.
+- **Fix:** quote every path variable in `render.sh`. Test scripts in a folder with spaces.
+
+<a id="dev-10"></a>
+### DEV-10 Scratch folder wiped on reboot
+
+- The temporary scratch directory is cleared by a reboot, and with it the first copy of the harness. The
+  harness now lives in `tools/preview/` in the repository.
+
+<a id="dev-11"></a>
+### DEV-11 Misc. tool gotchas
+
+- `kcmshell6 kwin_better_blur_dx_config` is not found; use `kcmshell6 kwin/effects/configs/kwin_better_blur_dx_config`.
+- `/usr/bin/time` and `bc` may be absent; use bash builtins or Python.
+- `qml6` test scripts take their output path from the environment, not argv.
+- Opening the system-tray popup in a headless session: set `globalShortcut` on the `org.kde.plasma.systemtray`
+  widget through plasmashell's `evaluateScript`, then call
+  `org.kde.kglobalaccel.Component.invokeShortcut "activate widget <id>"`. `evaluateScript` returns output
+  only through `print()`.
+- Sample pixels with `magick img -format '%[pixel:p{x,y}]' info:`.

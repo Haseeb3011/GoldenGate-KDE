@@ -1,0 +1,104 @@
+# Testing
+
+Two kinds of check: **renders** (does it look right) and **install round trips** (does the installer leave
+the system as it found it). Both run in an isolated session so your real desktop is never touched.
+
+## The one rule
+
+Never run `install.sh`, `uninstall.sh`, `klassy-settings`, `qdbus`, `gsettings` or `systemctl` with only
+`HOME` changed. They reach your real session bus and change real settings ([DEV-01](issues.md#dev-01)).
+Run them through `env -i` with a scratch `HOME`, scratch `XDG_*` folders, **its own `XDG_RUNTIME_DIR`**,
+inside `dbus-run-session`. [`tools/preview/env.sh`](../tools/preview/env.sh) does exactly that.
+
+Needs: Plasma 6 with `kwin_wayland`, `plasmashell`, `spectacle`, `qdbus6`, Kvantum, Klassy, python3 with
+Pillow (for image work), `sassc` for the GTK extra.
+
+## Renders
+
+Full instructions: [../tools/preview/README.md](../tools/preview/README.md). In short:
+
+```sh
+tools/preview/setup.sh                                                # install into the scratch home
+tools/preview/env.sh tools/preview/render.sh Dark out/dark full       # desktop with Dolphin + System Settings
+tools/preview/env.sh tools/preview/splash.sh Dark out/splash          # the login splash
+```
+
+What a render does: starts `kwin_wayland --virtual`, then `plasmashell`, with the user's blur configuration
+(`blur.ini`), applies the colour scheme and wallpaper, opens windows, places them with a KWin script, and
+takes a screenshot with `spectacle`.
+
+### What to look at
+
+Check these in **both Dark and Light** after any visual change:
+
+- the panel (menu bar) and dock: same tint and outline as popups, no dark outlines;
+- Dolphin: glass sidebar and toolbar over an opaque file area, rounded on all four corners, buttons on the
+  right and about 28 px;
+- System Settings: switches, sliders, checkboxes and progress bars match the Kvantum ones;
+- the system-tray popup: built-in icons present (see [DEV-11](issues.md#dev-11) for opening it);
+- text contrast: secondary text, disabled text and links readable in dark mode;
+- the splash: bridge mark, spinner below it, no overlap.
+
+Compare against the previous images in `plasma/look-and-feel/*/contents/previews/`. A change that is
+meant to be invisible must produce an identical image.
+
+### Previews that ship
+
+| File | Size | How |
+| --- | --- | --- |
+| `contents/previews/fullscreenpreview.jpg` | 3840x2160, JPEG q90 | `render.sh ... full` at the default size |
+| `contents/previews/preview.png` | 688x420 | `render.sh` with `OW=3200 OH=1953 PLACE=place-small`, resized |
+| `contents/previews/splash.png` | 688x420 | `splash.sh`, the frame at 3 s, resized |
+| `panel_settings.jpg` | 3840x2160 | a full render with two Panel Settings dialog crops and captions |
+
+The previews show the **MacTahoe icon theme** on purpose (the intended look). Install it only into the
+scratch home, never your real one:
+`env.sh bash -c 'cd /path/to/MacTahoe-icon-theme && ./install.sh -d $HOME/.local/share/icons -t default'`,
+then render with `ICONS=MacTahoe-dark` or `MacTahoe-light`. The previews also override the menu-bar launcher
+icon to `plasma-symbolic` so no Apple logo shows ([GG-016](issues.md#gg-016)).
+
+## Install round trip test
+
+Proves the installer and uninstaller leave the system as they found it ([GG-021](issues.md#gg-021),
+[GG-022](issues.md#gg-022), [GG-024](issues.md#gg-024), [GG-025](issues.md#gg-025)).
+
+1. Make a throwaway `HOME` seeded with realistic settings, so uninstall has something to restore:
+   - `.config/Kvantum/kvantum.kvconfig` with another theme;
+   - `.config/kdeglobals` with `accentColorFromWallpaper=false`;
+   - `.config/kwinrc` with `ButtonsOnLeft=XIA`, `ButtonsOnRight=` and another decoration;
+   - `.config/klassy/klassyrc` with a key of your own;
+   - `.config/gtk-3.0/settings.ini` with a theme and `gtk-decoration-layout`;
+   - `.config/gtk-4.0/gtk.css` with a line of your own.
+2. Copy it aside as `orig`.
+3. In an isolated session (`env -i`, own `XDG_RUNTIME_DIR`, `dbus-run-session`), set the gsettings button
+   layout to the same value, then run, in order: `./install.sh`, `./install.sh` again, `./uninstall.sh`.
+4. `diff -r orig/.config home/.config`, ignoring `dconf` and Klassy's `windecopresetsrc`.
+
+**Expected:** no differences except line order in `gtk-3.0/settings.ini`; no file with "goldengate" in its
+name or contents; no leftover systemd or `plasma-workspace` folders.
+
+Run it three times: core only (`./install.sh`), with extras (`./install.sh --extras`), and
+`./install.sh --extras` followed by `./uninstall.sh --extras` (the theme and its Kvantum, accent and Klassy
+settings must remain, and Kvantum must be back to the pristine blue), then `./uninstall.sh`.
+
+Also check core really is core: after `./install.sh` there must be no `goldengate-sync`, no
+`~/.config/systemd`, and `accentColorFromWallpaper` unchanged.
+
+## `get.sh` test
+
+`get.sh` takes its tarball from `GG_URL`, so test it without the network: make a tarball of the working
+tree with a top-level folder (`tar --exclude=.git -czf t.tar.gz --transform 's|^\./|repo-main/|' .`), then
+`GG_URL=file:///path/t.tar.gz` and pipe it: `cat get.sh | bash -s -- --core`. Check: the checksum check
+(`GG_SHA256=bad` must stop), no `/tmp/goldengate.*` left behind, and the argument rules (no argument gives
+`--extras`; `--core` gives none; `--gtk` alone gives only `--gtk`).
+
+## Static checks
+
+```sh
+for f in install.sh uninstall.sh get.sh sddm/install.sh tools/preview/*.sh; do bash -n "$f"; done
+python3 -m py_compile bin/goldengate-sync && rm -rf bin/__pycache__
+for f in $(find . -name '*.json' -not -path './.git/*'); do python3 -c "import json;json.load(open('$f'))"; done
+xmllint --noout $(find . -name '*.svg' -not -path './.git/*')
+```
+
+`shellcheck` is not installed on the development machine; run it if you have it.

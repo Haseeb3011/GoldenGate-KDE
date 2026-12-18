@@ -1,0 +1,115 @@
+# Design decisions
+
+Each entry says what was decided, why, and what was tried and dropped. Decisions are settled unless a
+newer entry replaces them. Dates are when the decision was made.
+
+## D-01 One glass material (2026-12-17)
+
+**Decided.** The panel, dock, popups, tooltips and windows share one tint and one outline.
+**Why.** MacTahoe's dock and panel had a lighter tint than Plasma's popups, and dark black outlines in
+places, so the desktop read as several materials. See [GG-001](issues.md#gg-001).
+**Consequence.** Any new surface must reuse the glass tint and outline from `widgets/background.svgz`.
+
+## D-02 Klassy for the window decoration, Kvantum-only Dolphin (2026-12-17)
+
+**Decided.** Window decoration is a Klassy preset. Dolphin's look (glass sidebar and toolbar over an
+opaque file area) comes from Kvantum alone.
+**Why.** The user liked the rounded corners and spacing of the
+[Glass](https://github.com/4v3ngR/Glass) theme. Two ways to round windows were compared:
+- KWin's rounded-corners effect is a separate effect that clips every window and needs installing;
+- an Aurorae decoration cannot clip window contents, so the bottom corners stay square;
+- Klassy draws the decoration and rounds all four corners itself.
+**Dropped.** Aurorae as the main decoration (kept as a fallback). The README once told users to set a
+corner radius to 14; a render test showed no change, so the claim was removed ([GG-020](issues.md#gg-020)).
+
+## D-03 Rename everywhere (2026-12-17)
+
+**Decided.** Every identifier, folder, file and metadata field says GoldenGate (`org.goldengate.*`,
+`GoldenGate-Dark`, `GoldenGateDark.colors`).
+**Why.** A fork that still installs as `MacTahoe` collides with the original on the same machine.
+**Kept.** Credits to MacTahoe KDE and its author, and the references to the MacTahoe icon and cursor
+themes, which are not ours.
+
+## D-04 Consistent controls through one Qt Quick style (2026-12-17)
+
+**Decided.** Switches, progress bars, sliders and checkboxes have one design across Plasma popups, Kvantum
+apps and System Settings. System Settings and popups get it from the Qt Quick style
+`org.goldengate.controls`.
+**Why.** MacTahoe had three different switches. Kvantum cannot reach Qt Quick.
+**How.** Thin wrappers of KDE's own `Switch`, `SwitchDelegate` and `ProgressBar` that replace only the
+indicator. A first version used private qqc2-desktop-style API and was reworked so an update cannot break
+it silently; a login-time probe switches it off if it ever fails ([GG-004](issues.md#gg-004)).
+
+## D-05 Accent follows the wallpaper (user decision, 2026-12-18)
+
+**Decided.** Plasma, Kvantum, GTK and System Settings re-tint together when the accent colour changes.
+**Why.** The user wanted the accent to come from the wallpaper everywhere, not a fixed blue.
+**Cost.** Kvantum is SVG and GTK is compiled CSS, so neither follows Plasma on its own. That needs
+`goldengate-sync`. See D-08, which makes this optional.
+
+## D-06 GTK from MacTahoe GTK, built locally (user decision, 2026-12-18)
+
+**Decided.** The GTK theme is the MacTahoe GTK theme's sass sources, compiled on the user's machine with
+`sassc`, with GoldenGate's accent and a translucent variant for blur.
+**Why.** Compiling locally is what lets the accent follow the wallpaper.
+**Open.** A pre-built static GTK theme would need no `sassc` but loses the accent and needs a way to switch
+libadwaita between light and dark without the sync script. Not done ([publishing.md](publishing.md)).
+
+## D-07 Third-party docks are not the theme's job (2026-12-18)
+
+**Decided.** If a custom dock draws something badly (a progress bar, a badge), that is the dock's code.
+**Why.** A user's own dock showed an inconsistent progress bar; it was not theme-related ([GG-005](issues.md#gg-005)).
+The README's "Known limits" lists what Plasma's Task Manager draws itself.
+
+## D-08 Core is plain files; extras are opt-in (2026-12-18)
+
+**Decided.** `./install.sh` installs only files plus a few small settings and installs no script and no
+service. The accent sync, the GTK theme and the Qt Quick style are extras behind `--accent`, `--gtk`,
+`--switches` and `--extras`.
+**Why.** The aim is a theme, not a setup application. Even with every opt-out flag, the first structure
+still installed a Python script, a systemd unit and a login hook. Fewer dependencies (python3, sassc, qml6,
+systemd) and fewer things running in the user's account make it easier to trust and to remove.
+**Exception.** The one-line `get.sh` installs the extras by default, because someone running one command
+expects the full look. `--core` opts out.
+
+## D-09 Never switch the user to icons or cursors they do not have (2026-12-18)
+
+**Decided.** The installed global theme drops its icon and cursor settings when the MacTahoe themes are not
+installed.
+**Why.** Applying it silently switched a user to Plasma's fallback icons and removed their own
+([GG-010](issues.md#gg-010)). The previews still show the MacTahoe icons (rendered with them installed in a
+scratch home), because that is the intended look.
+
+## D-10 No Apple branding (2026-12-18)
+
+**Decided.** No Apple logo in the splash or the menu-bar launcher in previews. The splash uses a generated
+suspension-bridge mark. "macOS" appears only to describe the style.
+**Why.** The user did not want the Apple logo, and it avoids trademark trouble in a public repository.
+**Note.** The MacTahoe *icon theme* maps `start-here-kde` to an Apple logo. That is the icon theme's
+choice; the previews override the launcher icon to `plasma-symbolic` ([GG-016](issues.md#gg-016)).
+
+## D-11 Window buttons on the right (user decision, 2026-12-18)
+
+**Decided.** Close, minimize and maximize sit on the right, as `ButtonsOnRight=IAX`.
+**Why.** User preference. It is set in four places that must agree: the global theme `defaults`, the Klassy
+preset, the Aurorae `Darkrc`/`Lightrc`, and, for GTK and Chromium, the one-time write in the installer
+([GG-012](issues.md#gg-012), [GG-013](issues.md#gg-013)).
+
+## D-12 Smaller window buttons (user decision, 2026-12-18)
+
+**Decided.** `IconSize=Small`, title bar margins 4, button spacing 7: circles about 28 px instead of 36 px.
+**Why.** The user found the original buttons "way too big". `ScaleBackgroundPercent` was tried and has no
+visible effect. `IconSize=Tiny` was too small to click ([GG-014](issues.md#gg-014)).
+
+## D-13 Readable text: 4.5:1 (2026-12-18)
+
+**Decided.** Secondary text, links, visited links and error colours meet 4.5:1 contrast in both colour
+schemes and both Kvantum themes ([GG-009](issues.md#gg-009)).
+
+## D-14 Keep upstream history; publish as a standalone repository (2026-12-18)
+
+**Decided.** The repository keeps MacTahoe KDE's commit history and is published as a new repository, not a
+GitHub fork, under the GNU LGPL v3 that the original uses, with the original author credited in `README.md`,
+`AUTHORS` and the metadata files.
+**Why.** The history is the attribution. It is a new repository because the theme has diverged from the
+original's structure and goals.
