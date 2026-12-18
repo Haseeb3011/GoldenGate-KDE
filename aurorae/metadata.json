@@ -3,7 +3,10 @@
     "KPlugin": {
         "Authors": [
             {
-                "Email": "vinceliuice@hotmail.com",
+                "Email": "haseeb309786@gmail.com",
+                "Name": "Haseeb Karim"
+            },
+            {
                 "Name": "Vince Liuice"
             }
         ],
@@ -13,13 +16,11 @@
         ],
         "EnabledByDefault": true,
         "Name": "theme_name",
-        "Description" : "theme_name window decorations",
+        "Description": "theme_name window decorations",
         "Id": "theme_name",
         "Version": "1.0",
         "License": "GPL_V3",
         "X-KDE-PluginInfo-blur": false,
-        "X-KPackage-Dependencies": [
-        ]
+        "X-KPackage-Dependencies": []
     }
 }
-

@@ -5,7 +5,7 @@
 - Repository: <https://github.com/Haseeb3011/GoldenGate-KDE> (public).
 - One-line install: `curl -fsSL https://raw.githubusercontent.com/Haseeb3011/GoldenGate-KDE/main/get.sh | bash`
 - Licence: GNU LGPL v3 (`LICENSE`), inherited from MacTahoe KDE. The GTK sources in `gtk/` are MIT
-  (`gtk/COPYING`). The wallpapers declare CC-BY-SA-4.0 in their metadata.
+  (`gtk/COPYING`). The wallpapers are our own, CC-BY-SA-4.0.
 
 ## Credits
 
@@ -30,11 +30,9 @@ Before tagging a release:
 
 ## Open risks
 
-- **Wallpaper provenance ([GG-027](issues.md#gg-027)).** The images are declared CC-BY-SA-4.0 upstream, but
-  their original source is not recorded and they resemble macOS wallpapers. If they are Apple's, they are
-  not Vince's or ours to license. Verify, or replace them with images of known origin, and record the
-  source here.
-- **Author email in metadata ([GG-026](issues.md#gg-026)).**
+- **Old wallpapers in the Git history ([GG-027](issues.md#gg-027)).** The current ones are ours, but earlier commits still
+  hold Apple's pictures. Removing them means rewriting the public history.
+- **Login theme on current Plasma ([GG-035](issues.md#gg-035)).** It probably does not load.
 - **Trademarks.** "macOS" and "Golden Gate" describe a style; no Apple logo ships. Do not add one
   ([D-10](design-decisions.md#d-10-no-apple-branding-2026-12-18)).
 - **Icons and cursors.** The global theme expects the MacTahoe icon and cursor themes, a separate download

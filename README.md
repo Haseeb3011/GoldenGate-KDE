@@ -222,6 +222,8 @@ How it is built, every bug found and how it was fixed, how to test it and how to
 The SDDM login theme in `sddm/` is derived from MacTahoe's, which builds on KDE's Breeze login theme
 (LGPL-2.0-or-later; see the copyright headers in its files).
 
+The wallpapers are original artwork, drawn by `tools/make-wallpapers.py` (CC-BY-SA-4.0).
+
 The GTK styles in `gtk/` come from [MacTahoe GTK theme](https://github.com/vinceliuice/MacTahoe-gtk-theme) (MIT, see `gtk/COPYING`).
 
 GoldenGate KDE is maintained by [Haseeb Karim](https://github.com/Haseeb3011). It is a fork of
@@ -229,4 +231,5 @@ GoldenGate KDE is maintained by [Haseeb Karim](https://github.com/Haseeb3011). I
 [Vince Liuice](https://github.com/vinceliuice). If you like the original work, you can support its
 author at [paypal.me/vinceliuice](https://www.paypal.me/vinceliuice).
 
-Licensed under the GNU LGPL v3, as is the original. See [LICENSE](LICENSE). The GTK styles keep their MIT license.
+Licensed under the GNU LGPL v3, as is the original. See [LICENSE](LICENSE). The GTK styles keep their MIT license, and the
+wallpapers are CC-BY-SA-4.0.

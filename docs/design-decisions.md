@@ -153,3 +153,13 @@ README explains that setting and the installer prints a tip.
 has to be set once. An earlier version set it and was dropped before release.
 **How far it goes.** Read-only access to two folders, per app, instead of to every Flatpak. An app where the user refused
 one of the folders is skipped. What is added is saved and taken back by uninstall.
+
+<a id="d-18"></a>
+## D-18 Our own wallpapers, drawn by a script (user decision, 2026-12-18)
+
+**Decided.** `tools/make-wallpapers.py` draws the Light and Dark wallpaper: sheets of sea fog with lit edges. The user
+picked it from three drafts (fog sheets, a bridge in the fog, headlands). Licence: CC-BY-SA-4.0.
+**Why.** The inherited pictures were Apple's ([GG-027](issues.md#gg-027)). A script leaves no doubt about the source, gives
+the same picture every time, and can draw other sizes.
+**How.** Only formulas, no image is read. One run writes all eight copies (wallpapers, splash, login theme), so they stay
+the same. The soft areas are in the upper left and the bottom, where windows and the dock are.

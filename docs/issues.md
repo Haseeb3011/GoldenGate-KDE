@@ -35,8 +35,8 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 | [GG-023](#gg-023) | docs | README said GPL, the licence is LGPL | fixed |
 | [GG-024](#gg-024) | installer | The helpers could not be turned off | fixed |
 | [GG-025](#gg-025) | installer | Uninstall wrote the wrong button layout into GTK | fixed |
-| [GG-026](#gg-026) | publishing | The original author's email in the metadata | open |
-| [GG-027](#gg-027) | publishing | Wallpaper artwork provenance unverified | open |
+| [GG-026](#gg-026) | publishing | The original author's email in the metadata | fixed |
+| [GG-027](#gg-027) | publishing | The wallpapers were Apple's | fixed |
 | [GG-028](#gg-028) | publishing | Legacy `metadata.desktop` files | open |
 | [GG-029](#gg-029) | controls | Slider handle squashed and flat; no glass effect | fixed |
 | [GG-030](#gg-030) | look | Right-click menus and tooltips lighter and more opaque than the dock | fixed |
@@ -44,6 +44,7 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 | [GG-032](#gg-032) | controls | Plasma popup sliders duller than sliders in apps | fixed |
 | [GG-033](#gg-033) | gtk | Square blur behind the rounded corners of GTK windows | not a theme bug |
 | [GG-034](#gg-034) | gtk | Flatpak GTK apps ignore the theme (Bottles) | fixed |
+| [GG-035](#gg-035) | sddm | The login theme uses a component that current Plasma no longer has | open |
 | [DEV-01](#dev-01) | testing | A scratch HOME alone still reaches the real session | fixed (rule) |
 | [DEV-02](#dev-02) | testing | plasmashell black desktop, 0 panels | fixed |
 | [DEV-03](#dev-03) | testing | Screen size and scale ignored | fixed |
@@ -296,17 +297,26 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 <a id="gg-026"></a>
 ### GG-026 The original author's email in the metadata
 
-- **Status:** open. `vinceliuice@hotmail.com` is in about 15 `metadata.json`/`metadata.desktop` files and
-  in `AUTHORS`. It was removed from the four Plasma style and global-theme `.desktop` files. Credit is
-  required; the email is not. Recommended: keep the name, drop the email.
+- **Symptom:** Vince Liuice's address was in the metadata of a fork they do not maintain, so people could write to them
+  about our bugs.
+- **Fix (2026-12-18):** every `metadata.json` and `metadata.desktop` names Haseeb Karim as the contact and keeps Vince
+  Liuice as an author, by name. The wallpapers name only Haseeb Karim, because the pictures are new
+  ([GG-027](#gg-027)). `AUTHORS` has the same.
 
 <a id="gg-027"></a>
-### GG-027 Wallpaper artwork provenance unverified
+### GG-027 The wallpapers were Apple's
 
-- **Status:** open. The three wallpapers are declared CC-BY-SA-4.0 in their metadata, inherited from the
-  upstream repository. Where the artwork originally came from is not documented, and the images resemble
-  macOS wallpapers. Verify it, or replace the images, before relying on the licence. See
-  [publishing.md](publishing.md#open-risks).
+- **Found:** 2026-12-18, when checking where the inherited pictures came from.
+- **Cause:** MacTahoe KDE shipped them labelled CC-BY-SA-4.0 (and CC BY-NC-SA 3.0 in the `.desktop` files). They are the
+  centre crop of the light and dark macOS Tahoe wallpapers: correlation 0.997 and 0.999, with the crop exactly in the
+  middle. We found nothing that shows Apple allows this.
+- **Fix:** new pictures, drawn by `tools/make-wallpapers.py` ([D-18](design-decisions.md#d-18)). Replaced in the
+  wallpapers, the splash, the login theme and every preview. The accent colour in the wallpaper metadata, which Plasma
+  uses for "accent from wallpaper", is now the theme's blue, `#315bef`.
+- **Also:** the bridge on the Light splash is now orange. White could not be seen on the pale fog.
+- **Verified:** renders of the desktop, the splash and the login screen in Dark and Light.
+- **Limit:** the old pictures are still in the Git history.
+- **Lesson:** check the source of inherited artwork before the first release, not its label.
 
 <a id="gg-028"></a>
 ### GG-028 Legacy `metadata.desktop` files
@@ -420,6 +430,16 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 - **Limits:** an app installed later needs `./install.sh --gtk` again. Windows programs that Bottles runs draw
   themselves.
 - **Related:** [GG-033](#gg-033), [D-17](design-decisions.md#d-17).
+
+<a id="gg-035"></a>
+### GG-035 The login theme uses a component that current Plasma no longer has
+
+- **Status:** open. Found 2026-12-18 while drawing the login preview.
+- **Symptom:** `sddm/GoldenGate-6.0/Main.qml` does not load with plasma-workspace 6.8.4: "VirtualKeyboardLoader is not a
+  type". SDDM itself is not installed on the development machine, so this was seen with a test host, not in SDDM.
+- **Cause:** the theme takes `VirtualKeyboardLoader` from `org.kde.breeze.components`, and that module no longer has it.
+- **Note:** the preview was drawn from the real `Main.qml` with an empty stand-in for that component.
+- **Next:** ship our own copy of the component or drop the virtual keyboard, then test in SDDM.
 
 ## Development and testing
 

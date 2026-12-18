@@ -3,13 +3,13 @@
     "KPlugin": {
         "Authors": [
             {
-                "Email": "vinceliuice@hotmail.com",
-                "Name": "Vince Liuice"
+                "Email": "haseeb309786@gmail.com",
+                "Name": "Haseeb Karim"
             }
         ],
         "Id": "GoldenGate",
         "License": "CC-BY-SA-4.0",
         "Name": "GoldenGate"
     },
-    "X-KDE-PlasmaImageWallpaper-AccentColor": "#ce55cf"
+    "X-KDE-PlasmaImageWallpaper-AccentColor": "#315bef"
 }

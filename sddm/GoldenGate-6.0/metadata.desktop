@@ -1,7 +1,7 @@
 [SddmGreeterTheme]
 Name=GoldenGate
 Description=macOS Golden Gate sddm theme for KDE Plasma
-Author=VinceLiuice
+Author=Haseeb Karim (based on MacTahoe KDE by Vince Liuice)
 Copyright=(c) 2014, Vince Liuice
 License=CC-BY-SA
 Type=sddm-theme
@@ -11,7 +11,7 @@ Screenshot=Preview.jpeg
 MainScript=Main.qml
 ConfigFile=theme.conf
 TranslationsDirectory=translations
-Email=vinceliuice@hotmail.com
+Email=haseeb309786@gmail.com
 Theme-Id=GoldenGate
 Theme-API=2.0
 QtVersion=6

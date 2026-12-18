@@ -3,8 +3,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="450" height="450" viewBox="0 0 450 450">
   <defs>
     <linearGradient id="glass" gradientUnits="userSpaceOnUse" x1="0" y1="110" x2="0" y2="345">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
-      <stop offset="1" stop-color="#ffe9c2" stop-opacity="0.62"/>
+      <stop offset="0" stop-color="#f26a3d" stop-opacity="0.97"/>
+      <stop offset="1" stop-color="#d9431f" stop-opacity="0.92"/>
     </linearGradient>
     <filter id="soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="0.4"/></filter>
   </defs>

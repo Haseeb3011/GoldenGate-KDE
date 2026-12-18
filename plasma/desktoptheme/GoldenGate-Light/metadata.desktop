@@ -2,7 +2,8 @@
 Name=GoldenGate-Light
 Comment=GoldenGate light Plasma style: a macOS Golden Gate-style glass theme, forked from MacTahoe KDE
 
-X-KDE-PluginInfo-Author=GoldenGate contributors (based on MacTahoe KDE by Vince Liuice)
+X-KDE-PluginInfo-Author=Haseeb Karim (based on MacTahoe KDE by Vince Liuice)
+X-KDE-PluginInfo-Email=haseeb309786@gmail.com
 X-KDE-PluginInfo-Name=GoldenGate-Light
 X-KDE-PluginInfo-Version=5.84.0
 X-KDE-PluginInfo-Website=https://github.com/Haseeb3011/GoldenGate-KDE
