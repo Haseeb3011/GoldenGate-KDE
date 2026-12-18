@@ -34,7 +34,8 @@ Widget checks that need no session, only a Kvantum theme in the scratch home (bu
 tools/preview/env.sh bash -c 'QT_QPA_PLATFORM=offscreen QT_STYLE_OVERRIDE=kvantum-dark "$PREV/bin/widgets-test" sliders /tmp/kv.png'
                                                                     # Qt Widgets sliders: rest, held, disabled
 tools/preview/env.sh tools/preview/render.sh Dark out/dark menu    # a menu next to the dock, and a tooltip
-tools/preview/env.sh tools/preview/plasma-slider.sh Dark /tmp/pl.png   # Plasma sliders, one really held down
+tools/preview/env.sh tools/preview/plasma-slider.sh Dark /tmp/pl.png 168,84,141   # Plasma sliders, with an accent
+tools/preview/env.sh tools/preview/popups.sh Dark /tmp/popups.png   # a real menu and tooltip; fails on a double border
 tools/preview/env.sh tools/preview/gtk-slider.sh /tmp/gtk 168,84,141   # GTK 3 and 4 sliders, with an accent
 ```
 

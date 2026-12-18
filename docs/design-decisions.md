@@ -128,7 +128,7 @@ The shape was measured from Apple's own material: a superellipse with exponent a
 Apple's is in the repository; the handles are drawn by our script.
 **How.** `tools/make-slider-handles.py` writes all three toolkits from one design, so they stay in step.
 **Limits,** all from the toolkits: the Plasma handle cannot grow or bend the track, and a disabled Plasma slider shows
-a faint empty lens, because held and disabled share one element; a held vertical Kvantum slider bends the track at the
+a faint lens instead of a solid knob, because held and disabled share one element; a held vertical Kvantum slider bends the track at the
 top although it fills from the bottom; GTK 3 has no bend on vertical sliders, and has it on the wrong side of an
 inverted horizontal one. GTK corners are round (CSS has no superellipse).
 

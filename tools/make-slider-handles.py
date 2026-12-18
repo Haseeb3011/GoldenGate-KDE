@@ -94,6 +94,7 @@ class Theme:
         white, blue, d = '#ffffff', self.accent, self.dark
         return (down('glass', [(0, white, .07 if d else .25), (.45, white, .13 if d else .30), (1, white, .20 if d else .60)])
                 + down('rim', [(0, blue, .95), (.55, blue, .75), (.80, white, .70), (1, white, .95)])
+                + down('light', [(0, white, 0), (.55, white, 0), (.80, white, .75), (1, white, .95)])
                 + down('glow', [(0, blue, 0), (.5, blue, .02), (1, blue, .07)])
                 + f'<linearGradient id="{self.p}-far" gradientUnits="userSpaceOnUse" x1="{x + w * .80}" y1="0" x2="{x + w}" y2="0">'
                   f'<stop offset="0" stop-color="{self.empty}" stop-opacity="0"/><stop offset="1" stop-color="{self.empty}" stop-opacity=".55"/></linearGradient>')
@@ -191,11 +192,13 @@ def write_kvantum(svg, config, dark):
 
 def write_plasma(svgz, dark):
     theme = Theme(dark, 'gg-p')
-    highlight = {'fill': 'none', 'stroke': 'currentColor', 'class_': 'ColorScheme-Highlight'}
+    # ButtonFocus is the accent itself; Highlight is the selection colour, which KDE mixes with the background
+    accent = {'fill': 'none', 'stroke': 'currentColor', 'class_': 'ColorScheme-ButtonFocus'}
+    light = {'fill': 'none', 'stroke': f'url(#{theme.p}-light)'}
     elements = {'shadow': theme.knob(P_KNOB, shadow=False),
                 'handle': theme.lens(P_KNOB, coloured=False),
-                'hover': path(grown(P_KNOB, -.3), stroke_width='.9', **highlight),
-                'focus': path(grown(P_KNOB, 1.4), stroke_width='1.8', **highlight)}
+                'hover': path(grown(P_KNOB, -.3), stroke_width='.9', **accent) + path(grown(P_KNOB, -.3), stroke_width='.9', **light),
+                'focus': path(grown(P_KNOB, 1.4), stroke_width='1.8', **accent)}
     text = without_block(gzip.decompress(svgz.read_bytes()).decode('utf-8'))
     text = text.replace('</defs>', f'{BEGIN}{theme.gradients(P_KNOB)}{END}</defs>', 1)
     for row, direction in enumerate(('horizontal', 'vertical')):
@@ -208,6 +211,7 @@ def write_plasma(svgz, dark):
             body = transposed(body) if direction == 'vertical' else body
             text = (text[:found[0]] + f'<g id="{element_id}" transform="translate({-300 + 50 * i},{30 + 50 * row})">'
                     f'<rect width="{w}" height="{h}" style="fill:none"/>{body}</g>' + text[found[1]:])
+    text = text.replace('class="ColorScheme-Highlight"', 'class="ColorScheme-ButtonFocus"')      # the filled track
     text, n = re.subn(r'(<rect id="hint-handle-size" x="-300" y="0" )width="\d+" height="\d+"',
                       rf'\1width="{P_LENGTH}" height="{P_WIDTH}"', text)
     if n != 1:

@@ -3,6 +3,7 @@
 //   widgets-test sliders [out.png]   sliders at rest, held and disabled, saved with grab()
 //   widgets-test menu                a popup menu over the desktop (screenshot it with spectacle)
 //   widgets-test tip                 a tooltip over the desktop
+//   widgets-test popups <colour|image>   a menu and a tooltip as real windows over that background (popups.sh)
 #include <QApplication>
 #include <QGridLayout>
 #include <QLabel>
@@ -13,6 +14,7 @@
 #include <QStyleOptionSlider>
 #include <QTimer>
 #include <QToolTip>
+#include <QPainter>
 #include <QPixmap>
 #include <QWidget>
 
@@ -59,6 +61,42 @@ int main(int argc, char **argv)
         m->render(&px);
         px.save(argc > 2 ? argv[2] : "menu.png");
         return 0;
+    }
+
+    if (mode == "popups") {
+        // Real windows: Kvantum then draws the menu and the tooltip with their shadow, from other SVG elements
+        // (menu-shadow-*, tooltip-shadow-*) than menugrab shows.
+        struct Back : QWidget {
+            QString bg;
+            void paintEvent(QPaintEvent *) override
+            {
+                QPainter p(this);
+                const QPixmap px(bg.startsWith('#') ? QString() : bg);
+                px.isNull() ? p.fillRect(rect(), QColor(bg)) : p.drawPixmap(rect(), px, px.rect());
+            }
+        } w;
+        w.bg = argc > 2 ? argv[2] : "#242424";
+        w.setWindowTitle("widgets-test");
+        w.showFullScreen();
+        QTimer::singleShot(300, [&w] {
+            auto *m = new QMenu(&w);
+            m->addAction("Create New");
+            m->addAction("Open With...");
+            m->addSeparator();
+            m->addMenu("Sort By")->addAction("Name");
+            m->addAction("Properties");
+            m->setWindowFlags(Qt::ToolTip | Qt::FramelessWindowHint);     // a popup needs an input serial
+            m->setAttribute(Qt::WA_TranslucentBackground);
+            m->move(w.mapToGlobal(QPoint(60, 50)));
+            m->show();
+            // Qt counts a real popup as active. This window is not one, and Kvantum would draw its text in the
+            // paler colour for inactive windows.
+            QT_WARNING_PUSH QT_WARNING_DISABLE_DEPRECATED
+            QApplication::setActiveWindow(m);
+            QT_WARNING_POP
+            QToolTip::showText(w.mapToGlobal(QPoint(300, 60)), "A tooltip, for comparison", &w, QRect(), 600000);
+        });
+        return app.exec();
     }
 
     if (mode == "tip") {

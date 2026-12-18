@@ -40,6 +40,8 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 | [GG-028](#gg-028) | publishing | Legacy `metadata.desktop` files | open |
 | [GG-029](#gg-029) | controls | Slider handle squashed and flat; no glass effect | fixed |
 | [GG-030](#gg-030) | look | Right-click menus and tooltips lighter and more opaque than the dock | fixed |
+| [GG-031](#gg-031) | menus | Second border around menus and tooltips | fixed |
+| [GG-032](#gg-032) | controls | Plasma popup sliders duller than sliders in apps | fixed |
 | [DEV-01](#dev-01) | testing | A scratch HOME alone still reaches the real session | fixed (rule) |
 | [DEV-02](#dev-02) | testing | plasmashell black desktop, 0 panels | fixed |
 | [DEV-03](#dev-03) | testing | Screen size and scale ignored | fixed |
@@ -353,7 +355,37 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 - **Verified:** `widgets-test menugrab` paints the menu with Kvantum on a transparent pixmap, which was
   composited over the blurred wallpaper beside the dock, in Dark and Light. A real popup could not be shown
   in the nested session ([DEV-12](#dev-12)), so the tint was compared by numbers and by that composite.
+- **Correction:** this fix was incomplete. The frame pieces that Kvantum uses for menus and tooltips with a shadow
+  were missed, see [GG-031](#gg-031).
 - **Related:** [GG-001](#gg-001), [D-16](design-decisions.md#d-16).
+
+<a id="gg-031"></a>
+### GG-031 Second border around menus and tooltips
+
+- **Found:** 2026-12-18, user report with a screenshot of Dolphin's right-click menu.
+- **Symptom:** a lighter band, 9 px wide, around a darker middle, which looks like a second border. Strongest in Dark.
+- **Cause:** our own change for [GG-030](#gg-030). Kvantum has two sets of frame pieces: `menu-normal-*` /
+  `tooltip-normal-*` without a shadow, and `menu-shadow-*` / `tooltip-shadow-*` with one. Real popups use the second
+  set, which still had the old opaque fill (`#333333` in Dark; white at 0.6 and `#f5f5f5` in Light) around the new
+  translucent middle. `widgets-test menugrab` draws a menu without a shadow, so the check did not see it.
+- **Fix:** the `*-shadow-*` pieces have the same fill, opacity and edge as the middle. The shadow itself is unchanged.
+- **Verified:** `tools/preview/popups.sh` shows both as real windows in Dark and Light and compares frame and middle;
+  it fails on the version before this fix.
+- **Related:** [GG-030](#gg-030), [D-16](design-decisions.md#d-16).
+
+<a id="gg-032"></a>
+### GG-032 Plasma popup sliders duller than sliders in apps
+
+- **Found:** 2026-12-18, user report comparing the volume slider with one in Dolphin.
+- **Symptom:** the filled track and the rim of the glass were a darker shade of the accent, and the white light along
+  the bottom of the glass was missing.
+- **Cause:** `widgets/slider.svgz` used the class `ColorScheme-Highlight`, the selection colour, which KDE mixes with
+  the window background (70% accent). Kvantum uses the accent itself. Tests used the default blue, where both are the
+  same colour. The rim was drawn in one colour.
+- **Fix:** `ColorScheme-ButtonFocus`, which is the accent, and the same white light on the rim as in Kvantum. A disabled
+  slider now also shows a faded fill. Glass size and bend cannot match, see [D-15](design-decisions.md#d-15).
+- **Verified:** `plasma-slider.sh` with an accent (third argument), in Dark and Light.
+- **Related:** [GG-029](#gg-029), [D-15](design-decisions.md#d-15).
 
 ## Development and testing
 
@@ -453,6 +485,8 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
   colours for disabled.
 - **GTK 3 puts `slider` before `highlight`** in its CSS tree (the opposite of GTK 4), so `highlight ~ slider` never
   matches. Print the tree with `get_style_context().to_string(RECURSE)`.
+- **Menus and tooltips have two sets of frame pieces** in a Kvantum SVG: `*-normal-*` and, for popups with a shadow,
+  `*-shadow-*`. Change both ([GG-031](#gg-031)). Only a real window shows the second set: use `popups.sh`.
 - **No popups on Wayland without input.** A `QMenu::popup()` needs an input serial, which a script cannot
   produce in the nested session, so the menu never appears. A frameless window is not translucent, so it is
   not representative either. Check menus with `widgets-test menugrab` (paints the menu offscreen with
