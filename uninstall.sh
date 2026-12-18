@@ -97,6 +97,135 @@ uninstall_shared() {
 saved_value() { sed -n "s/^${2}=//p" "${1}" 2>/dev/null | head -n 1; }
 was_saved() { grep -qs "^${2}=" "${1}"; }
 
+# The value in the user's own file: "=value", or "-" if it is not in there (as in install.sh).
+own_value() {
+  [[ -f "${1}" ]] || { echo "-"; return; }
+  awk -v g="[${2}]" -v k="${3}=" '
+    /^\[/ { ours = ($0 == g) }
+    ours && index($0, k) == 1 { print "=" substr($0, length(k) + 1); found = 1; exit }
+    END { if (!found) print "-" }' "${1}"
+}
+
+# Put a value from own_value back into a settings file. Not with kwriteconfig6: where the system or the
+# global theme has a default, "--delete" leaves a mark that hides it, and an equal value is not written.
+edit_value() {
+  local file="${1}" group="${2}" key="${3}" state="${4}" text
+  text="$(awk -v g="[${group}]" -v k="${key}" -v line="${key}${state}" -v keep="${state%%=*}" '
+    /^\[/ { ours = ($0 == g) }
+    ours && (index($0, k "=") == 1 || $0 == k "[$d]") { next }
+    { print }
+    ours && $0 == g && keep == "" && !done { print line; done = 1 }
+    END { if (keep == "" && !done) print "\n" g "\n" line }' "${file}")" || return
+  printf '%s\n' "${text}" > "${file}"
+}
+
+# Swap a finished file in with one move, so that Plasma never reads half of it.
+swap_in() {
+  local new="${1}" target="${2}" part
+  target="$(readlink -f "${target}")"
+  cmp -s "${new}" "${target}" && return
+  part="$(mktemp "${target}.XXXXXX")" || return
+  [[ -f "${target}" ]] && cp -p "${target}" "${part}"
+  cat "${new}" > "${part}" && mv -f "${part}" "${target}"
+}
+
+plasma_tool() {
+  if [[ -z "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]]; then
+    QT_QPA_PLATFORM=offscreen "$@" >/dev/null 2>&1 </dev/null
+  else
+    "$@" >/dev/null 2>&1 </dev/null
+  fi
+}
+
+# Undo "install.sh --apply": the previous global theme, and the user's own settings on top of it.
+# Runs while the theme is still installed, so the desktop is never without one.
+restore_look() {
+  local config="${XDG_CONFIG_HOME:-$HOME/.config}"
+  local look="${config}/goldengate/look"
+  local globals="${config}/kdeglobals" line file group key was now after scheme prev f tmp
+  local -a final=()
+  [[ "$UID" -eq "$ROOT_UID" ]] && return
+  command -v kwriteconfig6 >/dev/null 2>&1 || return
+  # the user has chosen another global theme since: leave it alone
+  [[ "$(own_value "${globals}" KDE LookAndFeelPackage)" == "=org.goldengate."* ]] || return
+  if [[ ! -f "${look}/before" ]]; then
+    echo "Note: GoldenGate is still your selected global theme. Choose another one in System Settings > Colors & Themes."
+    return
+  fi
+
+  # the colour scheme in use: the user's own choice, or the global theme's
+  scheme="$(own_value "${globals}" General ColorScheme)"
+  [[ "${scheme}" == "-" ]] && scheme="$(own_value "${config}/kdedefaults/kdeglobals" General ColorScheme)"
+  tmp="$(mktemp -d)" || return
+  if [[ "${scheme}" == "=${THEME_NAME}"* ]]; then
+    cp "${look}/colours" "${tmp}/colours" 2>/dev/null || : > "${tmp}/colours"
+  else
+    awk '/^\[/ { colours = ($0 ~ /^\[(Colors:|ColorEffects:|WM\])/) } colours' "${globals}" > "${tmp}/colours"
+  fi
+
+  # A setting still as GoldenGate left it goes back; one the user changed since is kept.
+  while IFS= read -r line; do
+    IFS='|' read -r file group key was <<< "${line}"
+    now="$(own_value "${config}/${file}" "${group}" "${key}")"
+    after="$(sed -n "s/^${file}|${group}|${key}|//p" "${look}/after" 2>/dev/null)"
+    if [[ "${key}" == ColorSchemeHash ]]; then
+      [[ "${scheme}" == "=${THEME_NAME}"* ]] || was="${now}"
+    elif [[ "${now}" != "${after}" && "${now}" != *[gG]olden[gG]ate* ]]; then
+      was="${now}"
+    fi
+    final+=("${file}|${group}|${key}|${was}")
+  done < "${look}/before"
+
+  # Let Plasma switch first, so that running apps follow...
+  prev="$(sed -n 's/^kdeglobals|KDE|LookAndFeelPackage|=//p' "${look}/before")"
+  plasma_tool plasma-apply-lookandfeel --apply "${prev:-org.kde.breeze.desktop}"
+  for line in "${final[@]}"; do
+    case "${line}" in
+      "kdeglobals|General|ColorScheme|="*) plasma_tool plasma-apply-colorscheme "${line##*|=}" ;;
+      "kcminputrc|Mouse|cursorTheme|="*) plasma_tool plasma-apply-cursortheme "${line##*|=}" ;;
+    esac
+  done
+
+  # ...then put back the exact settings, because a global theme also replaces the user's own.
+  mkdir -p "${tmp}/new"
+  for file in kdeglobals kcminputrc plasmarc ksplashrc kwinrc; do
+    f="${tmp}/new/${file}"
+    cat "${config}/${file}" > "${f}" 2>/dev/null
+    if [[ "${file}" == kdeglobals ]]; then
+      awk '/^\[/ { colours = ($0 ~ /^\[(Colors:|ColorEffects:|WM\])/) } !colours' "${globals}" > "${f}"
+      { echo; cat "${tmp}/colours"; } >> "${f}"
+    fi
+    for line in "${final[@]}"; do
+      [[ "${line}" == "${file}|"* ]] || continue
+      IFS='|' read -r file group key was <<< "${line}"
+      edit_value "${f}" "${group}" "${key}" "${was}"
+    done
+    if grep -q '=' "${f}"; then
+      swap_in "${f}" "${config}/${file}"
+    else
+      rm -f "${config:?}/${file:?}"
+    fi
+  done
+  if [[ -d "${look}/kdedefaults" ]]; then
+    mkdir -p "${config}/kdedefaults"
+    for f in "${config}/kdedefaults"/*; do
+      [[ -e "${look}/kdedefaults/${f##*/}" ]] || rm -f "${config:?}/kdedefaults/${f##*/}"
+    done
+    for f in "${look}/kdedefaults"/*; do swap_in "${f}" "${config}/kdedefaults/${f##*/}"; done
+  else
+    rm -rf "${config:?}/kdedefaults"
+  fi
+  rm -rf "${tmp:?}"
+
+  # tell running apps to read colours, style and icons again
+  if command -v dbus-send >/dev/null 2>&1; then
+    dbus-send --session --type=signal /KGlobalSettings org.kde.KGlobalSettings.notifyChange int32:0 int32:0
+    dbus-send --session --type=signal /KGlobalSettings org.kde.KGlobalSettings.notifyChange int32:2 int32:0
+    dbus-send --session --type=signal /KIconLoader org.kde.KIconLoader.iconChanged int32:0
+  fi 2>/dev/null
+  echo "Put your previous global theme back."
+}
+
 # Take back only the folder access install.sh gave to Flatpak apps. The file is edited because
 # "flatpak override" can refuse a folder but not forget it.
 remove_flatpak_access() {
@@ -139,6 +268,13 @@ uninstall_extras() {
       kwriteconfig6 --file kdeglobals --group General --key accentColorFromWallpaper --type bool "${prev_accent}"
     else
       kwriteconfig6 --file kdeglobals --group General --key accentColorFromWallpaper --delete
+    fi
+    if was_saved "${saved}" accentColor && [[ -f "${config}/kdeglobals" ]]; then
+      local globals_new
+      globals_new="$(mktemp)" && cat "${config}/kdeglobals" > "${globals_new}" \
+        && edit_value "${globals_new}" General AccentColor "$(saved_value "${saved}" accentColor)" \
+        && swap_in "${globals_new}" "${config}/kdeglobals"
+      rm -f "${globals_new:?}"
     fi
   fi
 
@@ -254,6 +390,7 @@ echo "Uninstalling '${THEME_NAME} kde themes'..."
 
 # the extras first: they need the saved settings that uninstall_core_config deletes
 uninstall_extras
+restore_look
 for color in "${colors[@]:-${COLOR_VARIANTS[@]}}"; do
   uninstall "${name:-${THEME_NAME}}" "${color}"
 done

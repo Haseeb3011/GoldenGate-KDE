@@ -66,8 +66,11 @@ Core:
 Klassy is needed for rounded corners at the bottom of windows. An Aurorae decoration cannot clip
 a window's contents, so with the Aurorae fallback the bottom corners of most windows stay square.
 
-Extras, only if you ask for them: `python3` and systemd for the accent colour, `sassc` for GTK,
-`qml6` (`qt6-declarative`) for the switches.
+Extras, only if you ask for them: `python3` and systemd for the accent colour and `sassc` for GTK. `qml6`
+(`qt6-declarative`) is optional; it checks the switches after Plasma updates.
+
+The one-line install offers to install what is missing. Klassy is the exception outside Arch: install it from
+[its own page](https://github.com/paulmcauley/klassy).
 
 ## Installation
 
@@ -78,7 +81,14 @@ curl -fsSL https://raw.githubusercontent.com/Haseeb3011/GoldenGate-KDE/main/get.
 ```
 
 This installs the theme **and the [extras](#extras)** (accent colour from the wallpaper, the GTK theme and
-the System Settings switches). For the theme only, without extras:
+the System Settings switches). It also:
+
+- **offers to install missing packages.** It shows the command and asks once, then uses `pacman`, `dnf`, `apt` or
+  `zypper`; on Arch, Klassy comes from the AUR through `paru` or `yay`. If you say no, it goes on without them.
+- **selects the GoldenGate global theme,** dark or light like your desktop is now. Your panels and wallpaper stay as they
+  are. Your icons and cursor change only if the MacTahoe ones are installed. Uninstalling puts your previous theme back.
+
+Log out and in once afterwards. Add `--no-deps` or `--no-apply` to leave either out. For the theme only, without extras:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Haseeb3011/GoldenGate-KDE/main/get.sh | bash -s -- --core
@@ -95,7 +105,8 @@ download `get.sh` and open it, or use the clone method below.
 
 ### From a clone
 
-A clone installs only the core unless you add extras, for example `./install.sh --extras`.
+A clone installs only the core unless you ask for more. `./install.sh --extras --deps --apply` does the same as the one
+line above.
 
 ```sh
 git clone https://github.com/Haseeb3011/GoldenGate-KDE.git
@@ -115,7 +126,7 @@ Run it as your normal user. It copies the theme files, and also:
    bars match.
 
 It installs no script and no service. Then select the global theme in **System Settings → Colors &
-Themes → Global Theme**.
+Themes → Global Theme**, or let the installer do it with `--apply`.
 
 | Option | Meaning |
 | --- | --- |
@@ -123,6 +134,9 @@ Themes → Global Theme**.
 | `-n, --name NAME` | Install under another name (default: `GoldenGate`) |
 | `-d, --dest DIR` | Install to another directory |
 | `-k, --klassy-import-only` | Import the Klassy preset without applying it |
+| `--apply` | Select the global theme, dark or light like your desktop is now |
+| `--deps` | Offer to install missing packages first |
+| `--no-apply`, `--no-deps` | Leave these out of the one-line install |
 | `--accent` | Extra: the accent follows the wallpaper in Plasma and Kvantum |
 | `--gtk` | Extra: a GTK 3 / GTK 4 theme in the same accent (includes `--accent`) |
 | `--gtk-blur on\|off` | Translucent GTK windows (default: on if a force-blur effect is enabled) |
@@ -156,8 +170,8 @@ To remove everything:
 ```
 
 This removes the theme, the extras if you installed them, and the Klassy preset and window exception,
-and puts back what the installer changed: your previous Kvantum and GTK theme, accent setting, window
-buttons and Klassy settings. Installed icon and cursor themes, and anything you installed yourself, are
+and puts back what the installer changed: your previous global theme (if the installer selected GoldenGate), Kvantum and
+GTK theme, accent setting, window buttons and Klassy settings. Packages it installed stay. Installed icon and cursor themes, and anything you installed yourself, are
 left alone.
 
 ## Recommendations

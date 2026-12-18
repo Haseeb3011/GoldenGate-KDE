@@ -28,6 +28,10 @@ OPTIONS:
   -k, --klassy-import-only
                           Import the GoldenGate Klassy preset but do not apply it
                           (by default it is applied; your old klassyrc is backed up)
+  --apply                 Select GoldenGate as the global theme, dark or light like your desktop
+                          is now (uninstall.sh puts your previous one back)
+  --deps                  Offer to install the missing packages first. Asks before it does anything
+  --no-apply, --no-deps   Leave these two out (get.sh turns them on)
 
 Extras. Not needed for the theme; each adds a helper to your user account
 (uninstall.sh --extras removes them again):
@@ -93,6 +97,7 @@ install() {
   cp -r "${SRC_DIR}/plasma/layout-templates/org.goldengate.desktop."* "${LAYOUT_DIR}"
   cp -r "${SRC_DIR}/plasma/look-and-feel/org.goldengate.${name}${color}" "${LOOKFEEL_DIR}"
   prune_missing_icon_defaults "${LOOKFEEL_DIR}/org.goldengate.${name}${color}/contents/defaults"
+  use_aurorae_without_klassy "${LOOKFEEL_DIR}/org.goldengate.${name}${color}/contents/defaults" "${name}${color}"
   cp -r "${SRC_DIR}/wallpapers/${name}" "${WALLPAPER_DIR}"
   cp -r "${SRC_DIR}/wallpapers/${name}${color}" "${WALLPAPER_DIR}"
 }
@@ -124,6 +129,26 @@ prune_missing_icon_defaults() {
     sed -i '/^\[kcminputrc\]\[Mouse\]$/,/^$/d' "$file"
     echo "Note: cursor theme '${cursor}' is not installed, so the global theme keeps your current cursor."
   fi
+}
+
+# KWin's plugin for SVG window frames. Newer Plasma 6 versions have a separate "v2" plugin for them.
+aurorae_plugin() {
+  if compgen -G "/usr/lib*/qt6/plugins/org.kde.kdecoration3/org.kde.kwin.aurorae.v2.so" >/dev/null \
+    || compgen -G "/usr/lib/*/qt6/plugins/org.kde.kdecoration3/org.kde.kwin.aurorae.v2.so" >/dev/null; then
+    echo org.kde.kwin.aurorae.v2
+  else
+    echo org.kde.kwin.aurorae
+  fi
+}
+
+# The global theme names Klassy for the window frame. Without Klassy KWin would fall back to Breeze, so let
+# the installed copy name GoldenGate's own Aurorae frame instead. Installing again after Klassy undoes this.
+use_aurorae_without_klassy() {
+  local file="$1" theme="$2"
+  [[ -f "$file" ]] || return 0
+  command -v klassy-settings >/dev/null 2>&1 && return 0
+  sed -i -e "s/^library=org\.kde\.klassy\$/library=$(aurorae_plugin)/" \
+         -e "s/^theme=Klassy\$/theme=__aurorae__svg__${theme}/" "$file"
 }
 
 install_aurorae() {
@@ -183,9 +208,9 @@ install_klassy() {
     return
   fi
   if ! command -v klassy-settings >/dev/null 2>&1; then
-    echo "Warning: Klassy is not installed. GoldenGate uses Klassy for rounded window corners and"
-    echo "         traffic-light buttons; until it is installed, pick the 'GoldenGate' Aurorae"
-    echo "         decoration in System Settings > Colors & Themes > Window Decorations."
+    echo "Note: Klassy is not installed, so the global theme uses GoldenGate's simpler window frame (no round"
+    echo "      corners at the bottom). For the full look install Klassy, then run this installer again:"
+    echo "      https://github.com/paulmcauley/klassy"
     return
   fi
 
@@ -268,16 +293,14 @@ remember() {
   grep -qs "^${key}=" "${saved}" || echo "${key}=${value}" >> "${saved}"
 }
 
-setup_core_config() {
+# Save the settings the core replaces. Runs before anything is changed: Klassy and Plasma pass a new window
+# button layout on to GTK by themselves.
+save_core_config() {
   local config="${XDG_CONFIG_HOME:-$HOME/.config}"
   local saved="${config}/goldengate/previous"
 
-  if ! command -v kwriteconfig6 >/dev/null 2>&1; then
-    echo "Warning: kwriteconfig6 not found; select the Kvantum theme 'GoldenGate' with kvantummanager."
-    return
-  fi
-  mkdir -p "${config}/goldengate" "${config}/Kvantum"
-
+  command -v kwriteconfig6 >/dev/null 2>&1 || return 0
+  mkdir -p "${config}/goldengate"
   remember "${saved}" kvantum "$(kreadconfig6 --file "${config}/Kvantum/kvantum.kvconfig" --group General --key theme)"
   command -v gsettings >/dev/null 2>&1 \
     && remember "${saved}" buttonlayout "$(gsettings get org.gnome.desktop.wm.preferences button-layout 2>/dev/null | tr -d "'")"
@@ -287,10 +310,234 @@ setup_core_config() {
     [[ -f "${config}/gtk-${ver}/settings.ini" ]] \
       && remember "${saved}" "gtkbuttons${ver}" "$(kreadconfig6 --file "${config}/gtk-${ver}/settings.ini" --group Settings --key gtk-decoration-layout --default __unset__ | sed 's/__unset__/unset/')"
   done
+}
 
-  # Kvantum: select the theme (the global theme's widgetStyle kvantum / kvantum-dark then picks light / dark)
+# Select the Kvantum theme (the global theme's widgetStyle kvantum / kvantum-dark then picks light / dark).
+# Before the global theme: running apps load Kvantum the moment that is selected.
+select_kvantum() {
+  local config="${XDG_CONFIG_HOME:-$HOME/.config}"
+  command -v kwriteconfig6 >/dev/null 2>&1 || return 0
+  mkdir -p "${config}/Kvantum"
   kwriteconfig6 --file "${config}/Kvantum/kvantum.kvconfig" --group General --key theme "${THEME_NAME}"
+}
+
+setup_core_config() {
+  local config="${XDG_CONFIG_HOME:-$HOME/.config}"
+
+  if ! command -v kwriteconfig6 >/dev/null 2>&1; then
+    echo "Warning: kwriteconfig6 not found; select the Kvantum theme 'GoldenGate' with kvantummanager."
+    return
+  fi
+
   set_window_buttons_once "${config}"
+}
+
+# ---------------------------------------------------------------------------------------------
+# --apply: select the global theme.
+# Plasma then writes ~/.config/kdedefaults and deletes the user's own value for everything the theme sets.
+# Both are saved first, so uninstall.sh can put back exactly what was there.
+# ---------------------------------------------------------------------------------------------
+
+# The settings a global theme replaces: file|group|key. uninstall.sh reads them from the saved copy.
+LOOK_KEYS=(
+  "kdeglobals|KDE|LookAndFeelPackage" "kdeglobals|KDE|AutomaticLookAndFeel"
+  "kdeglobals|KDE|DefaultLightLookAndFeel" "kdeglobals|KDE|DefaultDarkLookAndFeel"
+  "kdeglobals|KDE|widgetStyle" "kdeglobals|General|ColorScheme" "kdeglobals|General|ColorSchemeHash"
+  "kdeglobals|Icons|Theme" "kcminputrc|Mouse|cursorTheme" "plasmarc|Theme|name"
+  "ksplashrc|KSplash|Theme" "ksplashrc|KSplash|Engine" "kwinrc|TabBox|LayoutName"
+  "kwinrc|org.kde.kdecoration2|library" "kwinrc|org.kde.kdecoration2|theme" "kwinrc|org.kde.kdecoration2|NoPlugin"
+  "kwinrc|org.kde.kdecoration2|BorderSize" "kwinrc|org.kde.kdecoration2|BorderSizeAuto"
+  "kwinrc|org.kde.kdecoration2|ButtonsOnLeft" "kwinrc|org.kde.kdecoration2|ButtonsOnRight"
+)
+
+# A value from the user's own file: "=value", or "-" if it is not in there. kreadconfig6 would also
+# return system defaults and what the current global theme sets.
+own_value() {
+  [[ -f "${1}" ]] || { echo "-"; return; }
+  awk -v g="[${2}]" -v k="${3}=" '
+    /^\[/ { ours = ($0 == g) }
+    ours && index($0, k) == 1 { print "=" substr($0, length(k) + 1); found = 1; exit }
+    END { if (!found) print "-" }' "${1}"
+}
+
+write_look() {
+  local config="${1}" item file group key
+  for item in "${LOOK_KEYS[@]}"; do
+    IFS='|' read -r file group key <<< "${item}"
+    printf '%s|%s\n' "${item}" "$(own_value "${config}/${file}" "${group}" "${key}")"
+  done
+}
+
+save_look() {
+  local config="${XDG_CONFIG_HOME:-$HOME/.config}"
+  local look="${config}/goldengate/look"
+  [[ -d "${look}" ]] && return 0
+  # selected before we could save anything: there is no earlier state to keep
+  [[ "$(own_value "${config}/kdeglobals" KDE LookAndFeelPackage)" == "=org.goldengate."* ]] && return 0
+  mkdir -p "${look}"
+  write_look "${config}" > "${look}/before"
+  [[ -f "${config}/kdeglobals" ]] \
+    && awk '/^\[/ { colours = ($0 ~ /^\[(Colors:|ColorEffects:|WM\])/) } colours' "${config}/kdeglobals" > "${look}/colours"
+  [[ -d "${config}/kdedefaults" ]] && cp -r "${config}/kdedefaults" "${look}/kdedefaults"
+  return 0
+}
+
+# Is the desktop dark now? Judged by the window background Plasma wrote for the current colour scheme.
+desktop_is_dark() {
+  local rgb r g b
+  rgb="$(kreadconfig6 --file kdeglobals --group Colors:Window --key BackgroundNormal)"
+  if [[ "${rgb}" =~ ^([0-9]+),([0-9]+),([0-9]+) ]]; then
+    r="${BASH_REMATCH[1]}" g="${BASH_REMATCH[2]}" b="${BASH_REMATCH[3]}"
+    (( (2126 * r + 7152 * g + 722 * b) / 10000 < 128 ))
+  else
+    { kreadconfig6 --file kdeglobals --group General --key ColorScheme
+      kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage; } | grep -qi dark
+  fi
+}
+
+# Plasma's command line tools need no window, but they do need a Qt platform (there is none over SSH).
+plasma_tool() {
+  if [[ -z "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]]; then
+    QT_QPA_PLATFORM=offscreen "$@" >/dev/null 2>&1 </dev/null
+  else
+    "$@" >/dev/null 2>&1 </dev/null
+  fi
+}
+
+apply_look() {
+  local config="${XDG_CONFIG_HOME:-$HOME/.config}"
+  local look="${config}/goldengate/look" variant="Light" id="org.goldengate.${THEME_NAME}" qdbus
+  local -a opts=()
+
+  if ! command -v plasma-apply-lookandfeel >/dev/null 2>&1; then
+    echo "Note: select ${THEME_NAME} in System Settings > Colors & Themes > Global Theme."
+    return
+  fi
+
+  if [[ "$(own_value "${config}/kdeglobals" KDE LookAndFeelPackage)" == "=${id}-"* ]]; then
+    # Already selected: selecting it again would drop changes the user made on top. Only move from the
+    # fallback window frame to Klassy when that has been installed since.
+    if command -v klassy-settings >/dev/null 2>&1 \
+      && [[ "$(own_value "${config}/kdedefaults/kwinrc" org.kde.kdecoration2 theme)" == "=__aurorae__svg__${THEME_NAME}-"* ]]; then
+      kwriteconfig6 --file "${config}/kdedefaults/kwinrc" --group org.kde.kdecoration2 --key library org.kde.klassy
+      kwriteconfig6 --file "${config}/kdedefaults/kwinrc" --group org.kde.kdecoration2 --key theme Klassy
+      qdbus="$(command -v qdbus6 || command -v qdbus)"
+      [[ -n "${qdbus}" ]] && "${qdbus}" org.kde.KWin /KWin reconfigure >/dev/null 2>&1
+    fi
+    echo "${THEME_NAME} is already your global theme."
+    return
+  fi
+
+  if [[ "${#colors[@]}" -eq 1 ]]; then
+    variant="${colors[0]#-}"
+  else
+    desktop_is_dark && variant="Dark"
+    # automatic light and dark: keep it, with GoldenGate on both sides
+    [[ "$(kreadconfig6 --file kdeglobals --group KDE --key AutomaticLookAndFeel)" == "true" ]] && opts=(--keep-auto)
+  fi
+
+  plasma_tool plasma-apply-lookandfeel ${opts[@]+"${opts[@]}"} --apply "${id}-${variant}"
+  if [[ "$(own_value "${config}/kdeglobals" KDE LookAndFeelPackage)" != "=${id}-${variant}" ]]; then
+    echo "Note: could not select the global theme; choose ${THEME_NAME} in System Settings > Colors & Themes > Global Theme."
+    return
+  fi
+  if [[ "${#opts[@]}" -gt 0 ]]; then
+    kwriteconfig6 --file kdeglobals --group KDE --key DefaultLightLookAndFeel "${id}-Light"
+    kwriteconfig6 --file kdeglobals --group KDE --key DefaultDarkLookAndFeel "${id}-Dark"
+  fi
+  [[ -d "${look}" ]] && write_look "${config}" > "${look}/after"
+  echo "Selected the global theme '${THEME_NAME}-${variant}'."
+}
+
+# ---------------------------------------------------------------------------------------------
+# --deps: offer to install what is missing. Nothing is installed without a "yes" from the user.
+# ---------------------------------------------------------------------------------------------
+
+has_kvantum() {
+  compgen -G "/usr/lib*/qt6/plugins/styles/libkvantum.so" >/dev/null \
+    || compgen -G "/usr/lib/*/qt6/plugins/styles/libkvantum.so" >/dev/null \
+    || command -v kvantummanager >/dev/null 2>&1
+}
+
+missing_packages() {
+  has_kvantum || echo kvantum
+  command -v klassy-settings >/dev/null 2>&1 || echo klassy
+  if [[ "${want_accent}" == "true" || "${want_gtk}" == "true" || "${want_switches}" == "true" ]]; then
+    command -v python3 >/dev/null 2>&1 || echo python3
+  fi
+  if [[ "${want_gtk}" == "true" ]]; then
+    command -v sassc >/dev/null 2>&1 || echo sassc
+  fi
+}
+
+offer_packages() {
+  local family="" pkg helper="" answer
+  local -a need repo=() cmd=() aur=()
+  mapfile -t need < <(missing_packages)
+  [[ "${#need[@]}" -eq 0 ]] && return 0
+
+  # systems with a read-only base install packages in their own way
+  if [[ ! -e /run/ostree-booted ]] && ! command -v transactional-update steamos-readonly >/dev/null 2>&1; then
+    case " $(. /etc/os-release 2>/dev/null; echo "${ID:-} ${ID_LIKE:-}") " in
+      *" arch "*) family=arch ;;
+      *" fedora "*|*" rhel "*) family=fedora ;;
+      *" debian "*|*" ubuntu "*) family=debian ;;
+      *" suse "*|*" opensuse"*) family=suse ;;
+    esac
+  fi
+
+  for pkg in "${need[@]}"; do
+    case "${family}:${pkg}" in
+      arch:klassy)
+        if pacman -Si klassy >/dev/null 2>&1; then
+          repo+=(klassy)
+        else
+          helper="$(command -v paru || command -v yay)"
+          [[ -n "${helper}" ]] && aur=("${helper##*/}" -S --needed --noconfirm klassy)
+        fi
+        ;;
+      *:klassy) ;;  # not in the other distributions' own repositories; install_klassy says where to get it
+      arch:python3) repo+=(python) ;;
+      debian:kvantum) repo+=(qt6-style-kvantum) ;;
+      suse:kvantum) repo+=(kvantum-qt6) ;;
+      *) repo+=("${pkg}") ;;
+    esac
+  done
+  if [[ "${#repo[@]}" -gt 0 ]]; then
+    case "${family}" in
+      arch) cmd=(sudo pacman -S --needed --noconfirm "${repo[@]}") ;;
+      fedora) cmd=(sudo dnf install -y "${repo[@]}") ;;
+      debian) cmd=(sudo apt-get install -y "${repo[@]}") ;;
+      suse) cmd=(sudo zypper --non-interactive install "${repo[@]}") ;;
+    esac
+  fi
+
+  if [[ "${#cmd[@]}" -eq 0 && "${#aur[@]}" -eq 0 ]]; then
+    [[ "${#repo[@]}" -gt 0 ]] && echo "Note: not installed: ${repo[*]}. Install them with your package manager, then run this again."
+    return 0
+  fi
+
+  echo "GoldenGate needs some packages that are not installed. This would run:"
+  [[ "${#cmd[@]}" -gt 0 ]] && echo "  ${cmd[*]}"
+  [[ "${#aur[@]}" -gt 0 ]] && echo "  ${aur[*]}   (from the AUR, built on this computer)"
+  # with "curl | bash" the standard input is the script itself, so ask on the terminal
+  if ! { : < /dev/tty; } 2>/dev/null; then
+    echo "There is no terminal to ask on, so nothing was installed. Continuing without them."
+    return 0
+  fi
+  read -r -p "Install them now? [Y/n] " answer < /dev/tty
+  if [[ ! "${answer}" =~ ^([yY]([eE][sS])?)?$ ]]; then
+    echo "Continuing without them."
+    return 0
+  fi
+  # a failure is not fatal: the steps below leave out what is missing and say so
+  if [[ "${#cmd[@]}" -gt 0 ]]; then
+    "${cmd[@]}" < /dev/tty || echo "Warning: the packages were not installed. Update your system first, then try again."
+  fi
+  if [[ "${#aur[@]}" -gt 0 ]]; then
+    "${aur[@]}" < /dev/tty || echo "Warning: Klassy was not installed."
+  fi
+  hash -r
 }
 
 # ---------------------------------------------------------------------------------------------
@@ -355,6 +602,8 @@ install_extras() {
     chmod +x "$HOME/.local/bin/goldengate-sync"
 
     remember "${saved}" accentFromWallpaper "$(kreadconfig6 --file kdeglobals --group General --key accentColorFromWallpaper)"
+    # Plasma puts the wallpaper's colour here, over one the user picked
+    remember "${saved}" accentColor "$(own_value "${config}/kdeglobals" General AccentColor)"
     kwriteconfig6 --file kdeglobals --group General --key accentColorFromWallpaper --type bool true
 
     local use_gtk="false" blur="false"
@@ -378,7 +627,7 @@ install_extras() {
 
     if [[ "${use_gtk}" == "true" ]]; then
       local variant="Light" qdbus
-      kreadconfig6 --file kdeglobals --group General --key ColorScheme | grep -qi dark && variant="Dark"
+      desktop_is_dark && variant="Dark"
       qdbus="$(command -v qdbus6 || command -v qdbus)"
       if [[ -n "${qdbus}" ]] && "${qdbus}" org.kde.GtkConfig /GtkConfig org.kde.GtkConfig.setGtkTheme "${THEME_NAME}-${variant}" >/dev/null 2>&1; then
         echo "Selected GTK theme '${THEME_NAME}-${variant}' (translucent windows: ${blur})."
@@ -527,6 +776,22 @@ while [[ "$#" -gt 0 ]]; do
         esac
       done
       ;;
+    --apply)
+      want_apply="true"
+      shift
+      ;;
+    --no-apply)
+      want_apply="false"
+      shift
+      ;;
+    --deps)
+      want_deps="true"
+      shift
+      ;;
+    --no-deps)
+      want_deps="false"
+      shift
+      ;;
     -k|--klassy-import-only)
       klassy_import_only="true"
       shift
@@ -545,6 +810,16 @@ done
 
 echo -e "Installing the ${THEME_NAME} KDE theme (a MacTahoe KDE fork)..."
 
+# the parts outside the theme folders: only in a normal install, under the usual name, as a normal user
+full_setup="false"
+[[ -z "${dest}" && "${name:-${THEME_NAME}}" == "${THEME_NAME}" && "$UID" -ne "$ROOT_UID" ]] && full_setup="true"
+
+if [[ "${full_setup}" == "true" ]]; then
+  [[ "${want_deps}" == "true" ]] && offer_packages
+  save_core_config
+  [[ "${want_apply}" == "true" ]] && command -v kwriteconfig6 >/dev/null 2>&1 && save_look
+fi
+
 for color in "${colors[@]:-${COLOR_VARIANTS[@]}}"; do
   install "${dest:-$DEST_DIR}" "${name:-${THEME_NAME}}" "${color}"
 
@@ -560,6 +835,8 @@ if [[ -z "${dest}" ]]; then
   elif [[ "${name:-${THEME_NAME}}" != "${THEME_NAME}" ]]; then
     echo "Note: the Kvantum selection and the extras are only set up under the name '${THEME_NAME}'."
   else
+    select_kvantum
+    [[ "${want_apply}" == "true" ]] && command -v kwriteconfig6 >/dev/null 2>&1 && apply_look
     setup_core_config
     if [[ "${want_accent}" == "true" || "${want_gtk}" == "true" || "${want_switches}" == "true" ]]; then
       install_extras

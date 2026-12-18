@@ -163,3 +163,12 @@ picked it from three drafts (fog sheets, a bridge in the fog, headlands). Licenc
 the same picture every time, and can draw other sizes.
 **How.** Only formulas, no image is read. One run writes all eight copies (wallpapers, splash, login theme), so they stay
 the same. The soft areas are in the upper left and the bottom, where windows and the dock are.
+
+<a id="d-19"></a>
+## D-19 The one-line install selects the theme and offers missing packages (user decision, 2026-12-18)
+
+**Decided.** `get.sh` passes `--apply` and `--deps`. `./install.sh` from a clone still does neither unless asked.
+**Why.** Someone who runs one command expects the finished look ([GG-036](issues.md#gg-036)); someone with a clone wants
+control ([D-08](#d-08-core-is-plain-files-extras-are-opt-in-2026-12-18)).
+**Limits.** Packages are only installed after a "yes" to the exact commands shown. No third-party repositories are added: on
+Fedora, Debian and openSUSE, Klassy stays a link. Plasma panels, the wallpaper and the blur effect are not touched.

@@ -45,6 +45,8 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 | [GG-033](#gg-033) | gtk | Square blur behind the rounded corners of GTK windows | not a theme bug |
 | [GG-034](#gg-034) | gtk | Flatpak GTK apps ignore the theme (Bottles) | fixed |
 | [GG-035](#gg-035) | sddm | The login theme uses a component that current Plasma no longer has | open |
+| [GG-036](#gg-036) | installer | The one-line install left the theme unselected and skipped GTK without `sassc` | fixed |
+| [GG-037](#gg-037) | installer | `kwriteconfig6 --delete` hid the defaults; a half-written colour file gave a white title bar | fixed |
 | [DEV-01](#dev-01) | testing | A scratch HOME alone still reaches the real session | fixed (rule) |
 | [DEV-02](#dev-02) | testing | plasmashell black desktop, 0 panels | fixed |
 | [DEV-03](#dev-03) | testing | Screen size and scale ignored | fixed |
@@ -450,6 +452,29 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 - **For now:** both READMEs say it is for SDDM only and does not work on Plasma 6.8. Plasma Login Manager has no login
   themes ([KDE bug 503287](https://bugs.kde.org/show_bug.cgi?id=503287)); the root README lists what it can take over.
 - **Next:** ship our own copy of the component or drop the virtual keyboard, then test in SDDM.
+
+<a id="gg-036"></a>
+### GG-036 The one-line install left the theme unselected and skipped GTK without `sassc`
+
+- **Status:** fixed 2026-12-18 (1.0.1). Reported by the user.
+- **Symptom:** after the one-line install nothing looked different until the user selected the global theme by hand. Without
+  `sassc` the GTK theme was left out with only a warning.
+- **Fix:** `--apply` and `--deps` in `install.sh`, which `get.sh` turns on ([D-19](design-decisions.md#d-19)).
+- **Found on the way:** Kvantum has to be selected **before** the global theme. The other way round, running apps load
+  Kvantum's own dark theme: black buttons and an invisible menu in Light.
+- **Verified:** `tools/preview/live-install.sh` in Dark and Light, with and without Klassy; `apply-roundtrip.sh` in all
+  cases; the package step in Arch, Debian, Fedora, openSUSE and Ubuntu containers.
+
+<a id="gg-037"></a>
+### GG-037 `kwriteconfig6 --delete` hid the defaults; a half-written colour file gave a white title bar
+
+- **Status:** fixed 2026-12-18, before release.
+- **Symptom:** after uninstalling, the window decoration and widget style were empty. In Dark, the title bar turned white.
+- **Cause:** (1) if a default exists underneath, as in every real session through `~/.config/kdedefaults`, `--delete` writes
+  a `key[$d]` mark that hides it. (2) KWin reads `kdeglobals` the moment it changes, even half written.
+- **Fix:** `restore_look` prepares each file completely (`edit_value`) and swaps it in with one move (`swap_in`).
+- **Lesson:** test settings with `XDG_CONFIG_DIRS` set as in a real session, and look at a running desktop. Comparing files
+  alone missed the second one.
 
 ## Development and testing
 

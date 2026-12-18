@@ -113,13 +113,34 @@ Also check core really is core: after `./install.sh` there must be no `goldengat
 For the overrides, also check: an app where you refused a folder (`!xdg-data/themes`) is skipped, and a folder added
 after the install survives the uninstall.
 
+### Selecting the theme (`--apply`)
+
+Use a fresh `GG_SCRATCH` for every run ([GG-036](issues.md#gg-036), [GG-037](issues.md#gg-037)):
+
+```sh
+for c in own plain auto later other already fresh; do
+  GG_SCRATCH=/tmp/gg/$c tools/preview/env.sh tools/preview/apply-roundtrip.sh $c    # the header says what each must give
+done
+GG_SCRATCH=/tmp/gg/live tools/preview/env.sh tools/preview/live-install.sh Light /tmp/gg/light   # and Dark
+```
+
+`live-install.sh` writes pictures of a running desktop before, installed and uninstalled. Look at them. To test without
+Klassy, set `PATH` to a folder of links to everything in `/usr/bin` except `klassy-settings`.
+
+### Packages (`--deps`)
+
+Run `install.sh --extras --deps` as a normal user with `sudo` in throwaway containers (`docker run --rm -it`) of Arch,
+Debian or Ubuntu, Fedora and openSUSE. Start it with `setpriv`, not `su -c`, which takes the terminal away. Try "yes", "no" and
+no terminal (`setsid -w`).
+
 ## `get.sh` test
 
 `get.sh` takes its tarball from `GG_URL`, so test it without the network: make a tarball of the working
 tree with a top-level folder (`tar --exclude=.git -czf t.tar.gz --transform 's|^\./|repo-main/|' .`), then
 `GG_URL=file:///path/t.tar.gz` and pipe it: `cat get.sh | bash -s -- --core`. Check: the checksum check
 (`GG_SHA256=bad` must stop), no `/tmp/goldengate.*` left behind, and the argument rules (no argument gives
-`--extras`; `--core` gives none; `--gtk` alone gives only `--gtk`).
+`--extras`; `--core` gives none; `--gtk` alone gives only `--gtk`; `--deps --apply` always come first, so `--no-deps` and
+`--no-apply` win; a release without these options still installs).
 
 ## Static checks
 

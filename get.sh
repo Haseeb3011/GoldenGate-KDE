@@ -8,7 +8,8 @@
 # Unlike ./install.sh, which installs only the theme unless you ask for extras, this installs the
 # extras too (accent from the wallpaper, GTK theme, switches) unless you pass --core. Any other
 # options are handed to install.sh; if you pick extras yourself (--accent, --gtk, --switches), only
-# those are installed.
+# those are installed. It also offers to install missing packages (it asks first) and selects the
+# global theme; --no-deps and --no-apply leave that out.
 #
 # It downloads the repository as a tarball into a temporary folder, runs install.sh (or uninstall.sh)
 # from there with the options you give it, and deletes the folder again. It changes nothing else.
@@ -81,6 +82,12 @@ fi
 mkdir "${work}/src"
 tar -xzf "${work}/goldengate.tar.gz" -C "${work}/src" --strip-components=1
 [[ -f "${work}/src/${action}.sh" ]] || { echo "get.sh: ${action}.sh not found in the download." >&2; exit 1; }
+
+# offer missing packages and select the theme; "--no-deps" and "--no-apply" after these win.
+# Releases before 1.0.1 do not have these options.
+if [[ "${action}" == install ]] && grep -q -- '--no-apply' "${work}/src/install.sh"; then
+  set -- --deps --apply "$@"
+fi
 
 # no "exec": the trap above must still delete the temporary folder afterwards
 bash "${work}/src/${action}.sh" "$@"

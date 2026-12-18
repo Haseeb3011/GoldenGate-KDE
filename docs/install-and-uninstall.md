@@ -10,9 +10,11 @@ contract: if the scripts change, this file changes in the same commit.
 | `./install.sh` | Core only: theme files, Klassy preset, Kvantum selection, window buttons set once |
 | `./install.sh --extras` | Core plus the three extras |
 | `./install.sh --accent` / `--gtk` / `--switches` | Single extras (`--gtk` includes `--accent`) |
+| `./install.sh --apply` | Also selects the global theme |
+| `./install.sh --deps` | First offers to install missing packages |
 | `./uninstall.sh` | Everything: theme, extras, and the settings the installer changed |
 | `./uninstall.sh --extras` | Only the extras; the theme stays |
-| `get.sh` | Downloads the repo as a tarball to a temp folder and runs the above. **Installs the extras by default**; `--core` skips them; `--uninstall` removes |
+| `get.sh` | Downloads the repo as a tarball to a temp folder and runs the above. **Installs the extras, offers missing packages and selects the theme by default**; `--core`, `--no-deps` and `--no-apply` skip these; `--uninstall` removes |
 
 `get.sh` environment: `GG_REF` (branch or tag), `GG_SHA256` (verify the download), `GG_URL` (tarball
 mirror or `file://`), `GG_REPO`. Run as root, `install.sh` installs the theme files system-wide (`/usr`) and
@@ -33,7 +35,8 @@ nothing else; the user-account parts need a normal user.
 | Wallpapers | `~/.local/share/wallpapers/` | `/usr/share/wallpapers` |
 
 `prune_missing_icon_defaults` edits the installed global theme's `defaults` file when the MacTahoe icon or
-cursor theme is not installed ([GG-010](issues.md#gg-010)).
+cursor theme is not installed ([GG-010](issues.md#gg-010)). `use_aurorae_without_klassy` makes it name our Aurorae
+frame when Klassy is missing; installing again after Klassy puts Klassy back.
 
 ### Settings it changes (core, normal user only)
 
@@ -45,6 +48,35 @@ cursor theme is not installed ([GG-010](issues.md#gg-010)).
 | Kvantum theme | `~/.config/Kvantum/kvantum.kvconfig` `theme=` | yes: `previous` `kvantum=` |
 | Window button layout for Chromium browsers | gsettings `org.gnome.desktop.wm.preferences button-layout` | yes: `previous` `buttonlayout=` |
 | Window button layout for GTK apps | `gtk-3.0` and `gtk-4.0` `settings.ini`, only if the file exists | yes: `previous` `gtkbuttons3.0` and `gtkbuttons4.0` |
+
+### Global theme (`--apply`)
+
+Plasma writes `~/.config/kdedefaults/` and **deletes the user's own value** for everything the theme sets. So before the
+first time, `save_look` stores in `~/.config/goldengate/look/`:
+
+| File | Holds |
+| --- | --- |
+| `before` | the user's own value of each key in `LOOK_KEYS` (`=value`, or `-` if it was not set) |
+| `after` | the same keys right after applying, to see later what the user changed |
+| `colours` | the colour groups of `kdeglobals` |
+| `kdedefaults/` | a copy of that folder |
+
+Dark or light comes from the window background colour in use. With automatic light and dark mode on, both sides are set
+to GoldenGate and the mode stays on. If GoldenGate is already selected, nothing is applied, so the user's changes stay.
+Kvantum is selected first, because running apps load it as soon as the theme changes ([GG-036](issues.md#gg-036)).
+
+### Packages (`--deps`)
+
+| System | Command | Klassy |
+| --- | --- | --- |
+| Arch family | `sudo pacman -S --needed --noconfirm` | from the repositories if there, else `paru` or `yay` (AUR) |
+| Fedora family | `sudo dnf install -y` | link only |
+| Debian, Ubuntu, neon | `sudo apt-get install -y` | link only |
+| openSUSE | `sudo zypper --non-interactive install` | link only |
+
+It looks for Kvantum and Klassy, plus `python3` and `sassc` if an extra needs them. It asks once on `/dev/tty` (with
+`curl | bash` the standard input is the script). Without a terminal, after a "no", on an unknown or read-only system, or if
+the command fails, the install goes on without them. Uninstall does not remove packages.
 
 ### Extras
 
@@ -73,6 +105,7 @@ GoldenGate's own values ([GG-022](issues.md#gg-022)).
 | `gtkbuttons3.0=` `gtkbuttons4.0=` | core | the GTK `gtk-decoration-layout` before, or `unset` |
 | `kwin.ButtonsOnLeft=` `ButtonsOnRight=` `BorderSize=` `BorderSizeAuto=` | Klassy step, first install only | KWin values before, or `unset` |
 | `accentFromWallpaper=` | `--accent` / `--gtk` | the accent-from-wallpaper setting before (empty means it was not set) |
+| `accentColor=` | `--accent` / `--gtk` | the user's own accent colour before (`=value`, or `-`) |
 | `gtk=` | `--gtk` | the GTK theme before |
 | `flatpak.<app>=` | `--gtk` | the folder entries **added** for that app, separated by a space |
 
@@ -93,12 +126,14 @@ file Klassy created.
 | Kvantum theme | the saved theme, or the key deleted |
 | Chromium and GTK button layout | the saved values, each file as it was |
 | Accent from wallpaper | the saved value, or the key deleted if it was unset |
+| Accent colour | the saved colour, or removed if there was none |
+| Global theme (after `--apply`) | the previous theme, then the user's own values on top. A value the user changed after installing is kept. If another global theme is selected by now, nothing is touched |
 | GTK theme | the saved theme (Breeze if none was saved) |
 | Flatpak access | only the entries the installer added are removed; the file too, if nothing else is in it |
 | Sync script, systemd units, env hook, GTK themes, `~/.local/share/goldengate`, state | removed |
 | Empty files the installer created (`kvantum.kvconfig`, `gtk-4.0/gtk.css`, empty systemd and env folders) | removed |
 
-Not touched: icon and cursor themes, anything the user installed, `windecopresetsrc` (Klassy's own file,
+Not touched: installed packages, icon and cursor themes, anything the user installed, `windecopresetsrc` (Klassy's own file,
 which also holds Klassy's factory presets).
 
 `uninstall.sh --extras` runs only the extras part. It also copies the pristine Kvantum files back, because
