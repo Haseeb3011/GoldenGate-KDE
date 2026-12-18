@@ -3,6 +3,7 @@
 Each entry says what was decided, why, and what was tried and dropped. Decisions are settled unless a
 newer entry replaces them. Dates are when the decision was made.
 
+<a id="d-01"></a>
 ## D-01 One glass material (2026-12-17)
 
 **Decided.** The panel, dock, popups, tooltips and windows share one tint and one outline.
@@ -114,6 +115,7 @@ GitHub fork, under the GNU LGPL v3 that the original uses, with the original aut
 **Why.** The history is the attribution. It is a new repository because the theme has diverged from the
 original's structure and goals.
 
+<a id="d-15"></a>
 ## D-15 Slider handles follow Apple's: a white squircle that turns into clear glass while held (user decision, 2026-12-18)
 
 **Decided.** One handle for every slider in Kvantum, the Plasma style and GTK: a white "narrow lozenge" that
@@ -132,6 +134,7 @@ a faint lens instead of a solid knob, because held and disabled share one elemen
 top although it fills from the bottom; GTK 3 has no bend on vertical sliders, and has it on the wrong side of an
 inverted horizontal one. GTK corners are round (CSS has no superellipse).
 
+<a id="d-16"></a>
 ## D-16 One tint for every glass surface, menus and tooltips included (2026-12-18)
 
 **Decided.** Dock, panel, popups, tooltips, and Kvantum menus use the same fill and edge: Dark `#1c1c1c` at
@@ -140,3 +143,13 @@ SVG opacity is the real opacity. Blur strength stays with the KWin effect.
 **Why.** The menu was lighter and denser than the dock ([GG-030](issues.md#gg-030)), which breaks the "one
 glass material" rule of [D-01](#d-01). A theme cannot set blur strength; it can only ask for blur.
 
+<a id="d-17"></a>
+## D-17 The GTK extra gives Flatpak apps access to the theme, but leaves the blur effect alone (user decision, 2026-12-18)
+
+**Decided.** `--gtk` lets the installed GNOME Flatpak apps read the theme. It does not set the blur's corner radius; the
+README explains that setting and the installer prints a tip.
+**Why.** Without the access the GTK theme cannot reach those apps at all ([GG-034](issues.md#gg-034)). The radius
+([GG-033](issues.md#gg-033)) belongs to one third-party effect that people may not have or may replace later, and it only
+has to be set once. An earlier version set it and was dropped before release.
+**How far it goes.** Read-only access to two folders, per app, instead of to every Flatpak. An app where the user refused
+one of the folders is skipped. What is added is saved and taken back by uninstall.

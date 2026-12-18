@@ -86,11 +86,13 @@ Proves the installer and uninstaller leave the system as they found it ([GG-021]
    - `.config/kwinrc` with `ButtonsOnLeft=XIA`, `ButtonsOnRight=` and another decoration;
    - `.config/klassy/klassyrc` with a key of your own;
    - `.config/gtk-3.0/settings.ini` with a theme and `gtk-decoration-layout`;
-   - `.config/gtk-4.0/gtk.css` with a line of your own.
+   - `.config/gtk-4.0/gtk.css` with a line of your own;
+   - `.local/share/flatpak/overrides/<an installed GNOME app>` with a `filesystems=` entry of your own.
 2. Copy it aside as `orig`.
 3. In an isolated session (`env -i`, own `XDG_RUNTIME_DIR`, `dbus-run-session`), set the gsettings button
    layout to the same value, then run, in order: `./install.sh`, `./install.sh` again, `./uninstall.sh`.
-4. `diff -r orig/.config home/.config`, ignoring `dconf` and Klassy's `windecopresetsrc`.
+4. `diff -r orig/.config home/.config`, ignoring `dconf` and Klassy's `windecopresetsrc`, and the same for the Flatpak
+   `overrides` folder.
 
 **Expected:** no differences except line order in `gtk-3.0/settings.ini`; no file with "goldengate" in its
 name or contents; no leftover systemd or `plasma-workspace` folders.
@@ -100,7 +102,10 @@ Run it three times: core only (`./install.sh`), with extras (`./install.sh --ext
 settings must remain, and Kvantum must be back to the pristine blue), then `./uninstall.sh`.
 
 Also check core really is core: after `./install.sh` there must be no `goldengate-sync`, no
-`~/.config/systemd`, and `accentColorFromWallpaper` unchanged.
+`~/.config/systemd`, and `accentColorFromWallpaper` and the Flatpak overrides unchanged.
+
+For the overrides, also check: an app where you refused a folder (`!xdg-data/themes`) is skipped, and a folder added
+after the install survives the uninstall.
 
 ## `get.sh` test
 

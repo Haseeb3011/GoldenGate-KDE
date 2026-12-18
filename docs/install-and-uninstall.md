@@ -51,8 +51,14 @@ cursor theme is not installed ([GG-010](issues.md#gg-010)).
 | Extra | Adds |
 | --- | --- |
 | `--accent` | `~/.local/bin/goldengate-sync`, `~/.local/share/goldengate/` (pristine Kvantum copy), `~/.config/systemd/user/goldengate-sync.{path,service}`, `~/.config/goldengate/sync.conf`, state in `~/.local/state/goldengate/`. Turns on `kdeglobals [General] accentColorFromWallpaper`. Needs python3 and systemd. |
-| `--gtk` | GTK sources in `~/.local/share/goldengate/gtk`, built themes in `~/.local/share/themes/GoldenGate-{Light,Dark}`, `~/.config/gtk-4.0/goldengate.css` and one `@import` line in `~/.config/gtk-4.0/gtk.css`. Selects the GTK theme through kde-gtk-config (`org.kde.GtkConfig`). Needs `sassc`. |
+| `--gtk` | GTK sources in `~/.local/share/goldengate/gtk`, built themes in `~/.local/share/themes/GoldenGate-{Light,Dark}`, `~/.config/gtk-4.0/goldengate.css` and one `@import` line in `~/.config/gtk-4.0/gtk.css`. Selects the GTK theme through kde-gtk-config (`org.kde.GtkConfig`). Needs `sassc`. Also the Flatpak access below. |
 | `--switches` | `~/.config/plasma-workspace/env/goldengate.sh`, `~/.local/share/goldengate/qml`, the probe. Needs `qml6` for the safety probe (without it the style is used unchecked). |
+
+`--gtk` also changes one setting outside the theme ([D-17](design-decisions.md#d-17)), and only if the theme was built:
+
+| Setting | Where | When |
+| --- | --- | --- |
+| Read-only access to `xdg-config/gtk-4.0` and `xdg-data/themes` | `~/.local/share/flatpak/overrides/<app>`, through `flatpak override --user` | for each installed Flatpak app on `org.gnome.Platform`, unless it has the access or the user refused one of the folders |
 
 ## The saved-settings file
 
@@ -68,6 +74,9 @@ GoldenGate's own values ([GG-022](issues.md#gg-022)).
 | `kwin.ButtonsOnLeft=` `ButtonsOnRight=` `BorderSize=` `BorderSizeAuto=` | Klassy step, first install only | KWin values before, or `unset` |
 | `accentFromWallpaper=` | `--accent` / `--gtk` | the accent-from-wallpaper setting before (empty means it was not set) |
 | `gtk=` | `--gtk` | the GTK theme before |
+| `flatpak.<app>=` | `--gtk` | the folder entries **added** for that app, separated by a space |
+
+The `flatpak.` lines are deleted from the file when the extras are removed, so a later install saves them afresh.
 
 Klassy's own backup is separate: `~/.config/klassy/klassyrc.before-goldengate-<timestamp>`, made once.
 The suffix `-none` is an empty marker meaning there was no `klassyrc` before; uninstall then deletes the
@@ -85,6 +94,7 @@ file Klassy created.
 | Chromium and GTK button layout | the saved values, each file as it was |
 | Accent from wallpaper | the saved value, or the key deleted if it was unset |
 | GTK theme | the saved theme (Breeze if none was saved) |
+| Flatpak access | only the entries the installer added are removed; the file too, if nothing else is in it |
 | Sync script, systemd units, env hook, GTK themes, `~/.local/share/goldengate`, state | removed |
 | Empty files the installer created (`kvantum.kvconfig`, `gtk-4.0/gtk.css`, empty systemd and env folders) | removed |
 

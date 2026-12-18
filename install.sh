@@ -32,7 +32,8 @@ OPTIONS:
 Extras. Not needed for the theme; each adds a helper to your user account
 (uninstall.sh --extras removes them again):
   --accent                Accent colour follows the wallpaper in Kvantum (python3, systemd)
-  --gtk                   GTK 3/4 theme in the same accent (adds --accent; needs sassc)
+  --gtk                   GTK 3/4 theme in the same accent (adds --accent; needs sassc). Also lets
+                          installed GNOME Flatpak apps read the theme
   --gtk-blur on|off       Translucent GTK windows (default: on if a force-blur effect is enabled)
   --switches              The same switches and progress bars in System Settings and other
                           Qt Quick apps (needs qml6)
@@ -295,6 +296,43 @@ setup_core_config() {
 # ---------------------------------------------------------------------------------------------
 # Extras: helpers that are not part of a theme. Only installed when asked for.
 # ---------------------------------------------------------------------------------------------
+
+# GTK apps round their own corners and do not tell KWin, so a force-blur effect blurs a square behind
+# them. The effect's own corner radius fixes that. It is the user's setting: only say what to do.
+hint_blur_corners() {
+  local config="${1}"
+  grep -qsE '^better_blur_dx[a-z_]*Enabled=true' "${config}/kwinrc" || return 0
+  case "$(kreadconfig6 --file kwinrc --group Effect-better-blur-dx --key CornerRadius --default 0)" in
+    0|0.0) echo "Tip: for round corners on GTK windows, set Corner Radius to 24 in the settings of Better Blur DX." ;;
+  esac
+}
+
+# A Flatpak app cannot see the GTK theme from inside its sandbox. Give the installed apps that use the
+# GNOME runtime read-only access to the two folders the theme is in, and nothing else.
+share_theme_with_flatpaks() {
+  local data="${1}" saved="${2}" app runtime entry file
+  local -a entries added
+  command -v flatpak >/dev/null 2>&1 || return 0
+  while IFS=$'\t' read -r app runtime; do
+    [[ "${runtime}" == org.gnome.Platform/* ]] || continue
+    file="${data}/flatpak/overrides/${app}"
+    # the user refused one of the folders ("!"): leave that app alone
+    grep -qsE '^filesystems=(.*;)?!(xdg-config/gtk-4\.0|xdg-data/themes)(:[a-z]+)?(;|$)' "${file}" && continue
+    entries=() added=()
+    for entry in xdg-config/gtk-4.0 xdg-data/themes; do
+      grep -qsE "^filesystems=(.*;)?${entry}(:[a-z]+)?(;|$)" "${file}" "${data}/flatpak/overrides/global" && continue
+      entries+=("--filesystem=${entry}:ro"); added+=("${entry}:ro")
+    done
+    [[ "${#entries[@]}" -eq 0 ]] && continue
+    if flatpak override --user "${entries[@]}" "${app}" >/dev/null 2>&1; then
+      remember "${saved}" "flatpak.${app}" "${added[*]}"
+      echo "Flatpak app ${app} can now read the GTK theme (restart it to see it)."
+    else
+      echo "Note: could not give the Flatpak app ${app} access to the GTK theme."
+    fi
+  done < <(flatpak list --app --columns=application,runtime 2>/dev/null </dev/null)
+}
+
 install_extras() {
   local config="${XDG_CONFIG_HOME:-$HOME/.config}"
   local data="${XDG_DATA_HOME:-$HOME/.local/share}"
@@ -347,6 +385,8 @@ install_extras() {
       else
         echo "Note: choose '${THEME_NAME}-${variant}' under System Settings > Colors & Themes > GNOME/GTK Style."
       fi
+      hint_blur_corners "${config}"
+      share_theme_with_flatpaks "${data}" "${saved}"
     fi
 
     cat > "${config}/systemd/user/goldengate-sync.service" << 'UNITEOF'

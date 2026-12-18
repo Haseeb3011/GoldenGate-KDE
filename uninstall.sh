@@ -97,6 +97,26 @@ uninstall_shared() {
 saved_value() { sed -n "s/^${2}=//p" "${1}" 2>/dev/null | head -n 1; }
 was_saved() { grep -qs "^${2}=" "${1}"; }
 
+# Take back only the folder access install.sh gave to Flatpak apps. The file is edited because
+# "flatpak override" can refuse a folder but not forget it.
+remove_flatpak_access() {
+  local data="${1}" saved="${2}" line app entry file
+  [[ -f "${saved}" ]] || return 0
+  while IFS= read -r line; do
+    app="${line%%=*}"; app="${app#flatpak.}"
+    file="${data}/flatpak/overrides/${app}"
+    [[ -f "${file}" ]] || continue
+    for entry in ${line#*=}; do
+      sed -i -E "/^filesystems=/s#(=|;)${entry}(;|\$)#\1#" "${file}"
+    done
+    sed -i '/^filesystems=$/d' "${file}"
+    # nothing but an empty [Context] left: install.sh created the file
+    grep -qvE '^(\[Context\])?$' "${file}" || rm -f "${file}"
+  done < <(grep '^flatpak\.' "${saved}")
+  # a later install starts from the settings at that time
+  sed -i '/^flatpak\./d' "${saved}"
+}
+
 # Undo the extras (install.sh --extras): the accent sync, the GTK theme, the Qt Quick switches.
 uninstall_extras() {
   local config="${XDG_CONFIG_HOME:-$HOME/.config}"
@@ -135,6 +155,8 @@ uninstall_extras() {
     qdbus="$(command -v qdbus6 || command -v qdbus)"
     [[ -n "${qdbus}" ]] && "${qdbus}" org.kde.GtkConfig /GtkConfig org.kde.GtkConfig.setGtkTheme "${prev_gtk}" >/dev/null 2>&1
   fi
+
+  remove_flatpak_access "${data}" "${saved}"
 
   # Kvantum was re-tinted to the accent; put the original blue back (a full uninstall removes it anyway)
   if [[ -d "${KVANTUM_DIR}/${THEME_NAME}" && -d "${SRC_DIR}/Kvantum/${THEME_NAME}" ]]; then

@@ -42,6 +42,8 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 | [GG-030](#gg-030) | look | Right-click menus and tooltips lighter and more opaque than the dock | fixed |
 | [GG-031](#gg-031) | menus | Second border around menus and tooltips | fixed |
 | [GG-032](#gg-032) | controls | Plasma popup sliders duller than sliders in apps | fixed |
+| [GG-033](#gg-033) | gtk | Square blur behind the rounded corners of GTK windows | not a theme bug |
+| [GG-034](#gg-034) | gtk | Flatpak GTK apps ignore the theme (Bottles) | fixed |
 | [DEV-01](#dev-01) | testing | A scratch HOME alone still reaches the real session | fixed (rule) |
 | [DEV-02](#dev-02) | testing | plasmashell black desktop, 0 panels | fixed |
 | [DEV-03](#dev-03) | testing | Screen size and scale ignored | fixed |
@@ -387,6 +389,38 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 - **Verified:** `plasma-slider.sh` with an accent (third argument), in Dark and Light.
 - **Related:** [GG-029](#gg-029), [D-15](design-decisions.md#d-15).
 
+<a id="gg-033"></a>
+### GG-033 Square blur behind the rounded corners of GTK windows
+
+- **Found:** 2026-12-18, user report with screenshots of Mission Center and Bottles.
+- **Symptom:** a blurred square shows behind each rounded corner of the window.
+- **Cause:** GTK apps round their own corners and do not tell KWin, so a force-blur effect blurs the whole rectangle.
+  Better Blur DX has a setting for this, `CornerRadius` in `kwinrc [Effect-better-blur-dx]`, which is 0 by default.
+- **Fix:** set Corner Radius to 24, the window radius in `gtk/`, in the effect's settings. The README says so, and
+  `install.sh --gtk` prints a tip if Better Blur DX is enabled and has no radius. The installer does not set it: it is
+  another project's setting ([D-17](design-decisions.md#d-17)). Other force-blur effects need their own corner setting.
+- **Verified:** Mission Center in the isolated session with 0 and 24, Dark and Light. Dolphin is pixel-identical with
+  both: windows that report their own radius (Klassy) are not affected.
+- **Limits:** it is one radius for all such windows. Apps without this theme have corners of about 15 px, so the blur
+  ends slightly inside them; that only shows if the window is translucent.
+- **Related:** [GG-034](#gg-034), [D-17](design-decisions.md#d-17).
+
+<a id="gg-034"></a>
+### GG-034 Flatpak GTK apps ignore the theme
+
+- **Found:** 2026-12-18, user report: grey GNOME window buttons in Bottles.
+- **Symptom:** stock libadwaita look (buttons, blue accent, solid background) in a Flatpak app, while the same kind of
+  app from a package has the theme.
+- **Cause:** the sandbox cannot read `~/.config/gtk-4.0` or `~/.local/share/themes`.
+- **Fix:** `install.sh --gtk` gives each installed app on the GNOME runtime read-only access to those two folders with
+  `flatpak override --user` (`share_theme_with_flatpaks`). Uninstall removes exactly the entries it added and leaves
+  the rest of the override file alone.
+- **Verified:** the real Bottles in the isolated session, before and after, Dark and Light; round trips with and
+  without an existing override, with a refused folder, and with entries added later by the user.
+- **Limits:** an app installed later needs `./install.sh --gtk` again. Windows programs that Bottles runs draw
+  themselves.
+- **Related:** [GG-033](#gg-033), [D-17](design-decisions.md#d-17).
+
 ## Development and testing
 
 <a id="dev-01"></a>
@@ -470,6 +504,10 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
   widget through plasmashell's `evaluateScript`, then call
   `org.kde.kglobalaccel.Component.invokeShortcut "activate widget <id>"`. `evaluateScript` returns output
   only through `print()`.
+- A Flatpak app in the isolated session needs a short `GG_SCRATCH`: with a long one it stops with `bwrap: Can't find
+  source path .../.flatpak-helper/pkcs11-flatpak-...` (a socket path can have 107 characters at most).
+- Closing `flatpak run` does not always end the app at once. A second start then only wakes the first one and exits.
+  Wait until its D-Bus name is gone.
 - Sample pixels with `magick img -format '%[pixel:p{x,y}]' info:`.
 
 <a id="dev-12"></a>

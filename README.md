@@ -138,7 +138,8 @@ leaves the theme.
   user systemd path unit. When the accent changes it re-tints the Kvantum theme to match.
 - **`--gtk`** also builds the GTK theme with `sassc` in the same accent, selects it, and links it for
   libadwaita apps. The sync script rebuilds it when the accent or light/dark mode changes.
-  Running apps pick the change up when restarted.
+  Running apps pick the change up when restarted. It also lets your
+  installed GNOME Flatpak apps read the theme; see [GTK apps and blur](#gtk-apps-and-blur).
 - **`--switches`** adds the macOS switch and progress bar for Qt Quick apps through
   `~/.config/plasma-workspace/env/goldengate.sh`. Log out and in once. Delete that file to go back to
   KDE's. The style is built on KDE's own `Switch` and `SwitchDelegate` and only replaces their indicator,
@@ -164,7 +165,8 @@ left alone.
   [Better Blur DX](https://github.com/xarblu/kwin-effects-better-blur-dx):
 
   **System Settings → Window Management → Desktop Effects → Better Blur DX**, then in its settings, under
-  **Force blur**, choose `Blur all except matching` and leave the list of window classes empty.
+  **Force blur**, choose `Blur all except matching` and leave the list of window classes empty. Set **Corner
+  Radius** to 24 so the blur follows the rounded corners of GTK windows.
 
 - **Icons and cursors.** The global theme expects the MacTahoe [icon theme](https://github.com/vinceliuice/MacTahoe-icon-theme)
   and [cursor theme](https://github.com/vinceliuice/MacTahoe-icon-theme/tree/main/cursors) by Vince Liuice.
@@ -178,8 +180,25 @@ itself, such as [Better Blur DX](https://github.com/xarblu/kwin-effects-better-b
 matching*. With such an effect enabled, the installer builds the translucent GTK variant. Without one,
 GTK windows stay nearly opaque.
 
+- **Corners.** GTK apps don't tell the compositor how round they are, so the blur can show as a square behind each
+  corner. To fix it, set the corner radius in your blur effect to **24**, the radius of the theme's GTK windows. In
+  Better Blur DX: **System Settings → Window Management → Desktop Effects → Better Blur DX → Corner Radius**. The
+  installer leaves this to you because it belongs to the effect, not the theme. Other force-blur effects have their
+  own setting, if they support it.
+- **Flatpak apps** can't see your theme files. The installer gives the installed apps that use the GNOME runtime
+  read-only access to `~/.config/gtk-4.0` and `~/.local/share/themes`. For an app you install later, run
+  `./install.sh --gtk` again, or:
+
+  ```sh
+  flatpak override --user --filesystem=xdg-config/gtk-4.0:ro --filesystem=xdg-data/themes:ro <app id>
+  ```
+
+`./uninstall.sh --extras` takes the access given by the installer back.
+
 ## Known limits
 
+- The blur has one corner radius for all GTK windows. Apps that don't use the theme have smaller corners, so a
+  translucent one can have a sliver without blur at each corner.
 - The dock's unread badge and its progress track are drawn by Plasma's Task Manager, not by the theme; the
   progress bar uses the accent colour. Third-party docks draw their own.
 - A partially checked box in a Plasma popup shows a faded check; apps show a dash. Plasma decides that.
