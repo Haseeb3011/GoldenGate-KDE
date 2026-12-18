@@ -1,0 +1,247 @@
+#!/usr/bin/env python3
+"""Carry Plasma's accent colour and light/dark mode into Kvantum and GTK.
+
+Kvantum draws its controls from SVG images and the GTK theme is compiled CSS,
+so neither follows the Plasma accent by itself. This re-tints the Kvantum theme
+and rebuilds the GTK theme from the pristine copies kept by install.sh.
+
+It also copies the window button layout from KWin to GTK and to the GNOME setting that
+Chromium-based browsers (Brave, Chrome, Edge) read for their own title bars.
+
+A systemd user unit (goldengate-sync.path) runs it when kdeglobals or kwinrc changes.
+"""
+import colorsys
+import configparser
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HOME = Path.home()
+CONFIG = Path(os.environ.get('XDG_CONFIG_HOME', HOME / '.config'))
+DATA = Path(os.environ.get('XDG_DATA_HOME', HOME / '.local/share'))
+STATE = Path(os.environ.get('XDG_STATE_HOME', HOME / '.local/state')) / 'goldengate/sync.json'
+SHARE = DATA / 'goldengate'
+THEMES = DATA / 'themes'
+NAME = 'GoldenGate'
+# the blue each Kvantum variant was drawn with; other blues are shades of it
+KVANTUM_BASE = {f'{NAME}': (0x08, 0x60, 0xf2), f'{NAME}Dark': (0x31, 0x5b, 0xef)}
+IMPORT_LINE = "@import 'goldengate.css';"
+
+
+def kread(group, key):
+    out = subprocess.run(['kreadconfig6', '--file', 'kdeglobals', '--group', group, '--key', key],
+                         capture_output=True, text=True).stdout.strip()
+    return out or None
+
+
+def kwin_buttons():
+    """KWin's window buttons as a GTK layout string, e.g. ':minimize,maximize,close'."""
+    def read(key):
+        return subprocess.run(['kreadconfig6', '--file', 'kwinrc', '--group', 'org.kde.kdecoration2', '--key', key],
+                              capture_output=True, text=True).stdout.strip()
+    names = {'X': 'close', 'I': 'minimize', 'A': 'maximize', 'M': 'icon'}
+    side = lambda letters: ','.join(names[c] for c in letters if c in names)
+    return f"{side(read('ButtonsOnLeft'))}:{side(read('ButtonsOnRight'))}"
+
+
+def sync_window_buttons(layout):
+    for ver in ('3.0', '4.0'):
+        ini = CONFIG / f'gtk-{ver}' / 'settings.ini'
+        if ini.exists():
+            subprocess.run(['kwriteconfig6', '--file', str(ini), '--group', 'Settings',
+                            '--key', 'gtk-decoration-layout', layout], check=False)
+    if shutil.which('gsettings'):
+        subprocess.run(['gsettings', 'set', 'org.gnome.desktop.wm.preferences', 'button-layout', layout],
+                       check=False, capture_output=True)
+
+
+def rgb(value, fallback):
+    try:
+        parts = tuple(int(p) for p in value.split(',')[:3])
+        return parts if len(parts) == 3 else fallback
+    except (AttributeError, ValueError):
+        return fallback
+
+
+def settings():
+    """Options chosen at install time."""
+    cp = configparser.ConfigParser()
+    cp.read(CONFIG / 'goldengate/sync.conf')
+    get = lambda key, default: cp.getboolean('sync', key, fallback=default)
+    return {'gtk': get('gtk', True), 'gtk4': get('gtk4', True), 'blur': get('blur', False)}
+
+
+def current_look():
+    accent = rgb(kread('General', 'AccentColor') or kread('Colors:View', 'DecorationFocus'), (49, 91, 239))
+    bg = rgb(kread('Colors:Window', 'BackgroundNormal'), (239, 240, 241))
+    dark = (0.2126 * bg[0] + 0.7152 * bg[1] + 0.0722 * bg[2]) < 128
+    return accent, dark
+
+
+def hls(c):
+    return colorsys.rgb_to_hls(*(v / 255 for v in c))
+
+
+def hexa(c):
+    return '#%02x%02x%02x' % tuple(c)
+
+
+def retint(text, base, accent):
+    """Replace every shade of blue with the matching shade of the accent."""
+    base_h, base_l, base_s = hls(base)
+    acc_h, acc_l, acc_s = hls(accent)
+
+    def shade(m):
+        c = tuple(int(m.group(1)[i:i + 2], 16) for i in (0, 2, 4))
+        h, l, s = hls(c)
+        if not (0.53 < h < 0.72 and s > 0.35 and 0.15 < l < 0.93):
+            return m.group(0)
+        light = min(0.92, max(0.08, acc_l + (l - base_l)))
+        sat = min(1.0, acc_s * s / base_s)
+        return hexa(round(v * 255) for v in colorsys.hls_to_rgb(acc_h, light, sat))
+
+    return re.sub(r'#([0-9a-fA-F]{6})\b', shade, text)
+
+
+def sync_kvantum(accent):
+    src = SHARE / 'kvantum' / NAME
+    dst = CONFIG / 'Kvantum' / NAME
+    if not src.is_dir():
+        return
+    dst.mkdir(parents=True, exist_ok=True)
+    for f in src.iterdir():
+        base = KVANTUM_BASE.get(f.stem)
+        if base is None:
+            continue
+        tmp = dst / (f.name + '.tmp')
+        # Link colours stay link-coloured; everything else in the theme follows the accent.
+        keep = ('link.color=', 'link.visited.color=')
+        tmp.write_text('\n'.join(
+            ln if ln.startswith(keep) else retint(ln, base, accent)
+            for ln in f.read_text().split('\n')))
+        tmp.replace(dst / f.name)
+
+
+def set_line(path, pattern, value):
+    text, n = re.subn(pattern, lambda m: value, path.read_text(), count=1, flags=re.M)
+    if not n:
+        raise RuntimeError(f'{path.name}: no line matching {pattern}')
+    path.write_text(text)
+
+
+def build_gtk(accent, blur):
+    src = SHARE / 'gtk'
+    if not src.is_dir():
+        return False
+    if not shutil.which('sassc'):
+        print('goldengate-sync: sassc is not installed, GTK theme not built', file=sys.stderr)
+        return False
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp) / 'src'
+        shutil.copytree(src, work)
+        sass = work / 'sass'
+        shutil.copy(sass / '_gtk-base.scss', sass / '_gtk-base-temp.scss')
+        shutil.copy(sass / '_theme-options.scss', sass / '_theme-options-temp.scss')
+        set_line(sass / '_gtk-base-temp.scss', r'^\$accent_type:.*$', "$accent_type: 'fixed';")
+        set_line(sass / '_colors-palette.scss', r'^\$theme_color_default:.*$', f'$theme_color_default: {hexa(accent)};')
+        # default buttons and links have their own blue upstream
+        set_line(sass / '_colors-palette.scss', r'^\$theme_color_blue:.*$', f'$theme_color_blue: {hexa(accent)};')
+        set_line(sass / '_colors.scss', r'^\$link_color:.*$', f'$link_color: {hexa(accent)};')
+        if blur:  # more transparent windows, for a blur effect that also blurs GTK apps
+            set_line(sass / '_theme-options-temp.scss', r'^\$blur:.*$', "$blur: 'true';")
+            set_line(sass / '_theme-options-temp.scss', r'^\$desktop:.*$', "$desktop: 'plasma';")
+
+        def sassc(source, target):
+            subprocess.run(['sassc', '-M', '-t', 'expanded', str(source), str(target)], check=True)
+
+        THEMES.mkdir(parents=True, exist_ok=True)
+        for color, other in (('Light', 'Dark'), ('Dark', 'Dark')):
+            out = Path(tmp) / f'{NAME}-{color}'
+            for ver in ('3.0', '4.0'):
+                target = out / f'gtk-{ver}'
+                shutil.copytree(src / 'assets/common', target / 'assets')
+                shutil.copytree(src / 'assets/scalable', target / 'assets/scalable')
+                shutil.copytree(src / 'assets/titlebutton', target / 'windows-assets')
+                sassc(work / f'main/gtk-{ver}/gtk-{color}.scss', target / 'gtk.css')
+                sassc(work / f'main/gtk-{ver}/gtk-{other}.scss', target / 'gtk-dark.css')
+            (out / 'index.theme').write_text(
+                f'[Desktop Entry]\nType=X-GNOME-Metatheme\nName={NAME}-{color}\n'
+                f'Comment=macOS Golden Gate style GTK theme\n\n'
+                f'[X-GNOME-Metatheme]\nGtkTheme={NAME}-{color}\n')
+            final = THEMES / f'{NAME}-{color}'
+            shutil.rmtree(final, ignore_errors=True)
+            shutil.copytree(out, final)
+    return True
+
+
+def link_libadwaita(dark):
+    """libadwaita apps ignore the GTK theme name; they only read the user's gtk.css."""
+    gtk4 = CONFIG / 'gtk-4.0'
+    theme = THEMES / f'{NAME}-{"Dark" if dark else "Light"}' / 'gtk-4.0/gtk.css'
+    if not theme.exists():
+        return
+    gtk4.mkdir(parents=True, exist_ok=True)
+    (gtk4 / 'goldengate.css').write_text(f'@import url("{theme.as_uri()}");\n')
+    css = gtk4 / 'gtk.css'
+    text = css.read_text() if css.exists() else ''
+    if IMPORT_LINE not in text:
+        if text and not text.endswith('\n'):
+            text += '\n'
+        css.write_text(text + IMPORT_LINE + '\n')
+
+
+def switch_gtk3_theme(dark):
+    """Follow light/dark, but only while a GoldenGate GTK theme is selected."""
+    ini = CONFIG / 'gtk-3.0/settings.ini'
+    if not ini.exists():
+        return
+    m = re.search(r'^gtk-theme-name\s*=\s*(\S+)', ini.read_text(), re.M)
+    want = f'{NAME}-{"Dark" if dark else "Light"}'
+    if m and m.group(1).startswith(NAME + '-') and m.group(1) != want:
+        set_gtk_theme(want)
+
+
+def set_gtk_theme(theme):
+    qdbus = shutil.which('qdbus6') or shutil.which('qdbus')
+    if qdbus:
+        subprocess.run([qdbus, 'org.kde.GtkConfig', '/GtkConfig', 'org.kde.GtkConfig.setGtkTheme', theme],
+                       capture_output=True)
+
+
+def main():
+    force = '--force' in sys.argv
+    opts = settings()
+    accent, dark = current_look()
+    new = {'accent': list(accent), 'dark': dark, 'gtk': opts['gtk'], 'gtk4': opts['gtk4'], 'blur': opts['blur'],
+           'buttons': kwin_buttons()}
+    try:
+        old = json.loads(STATE.read_text())
+    except (OSError, ValueError):
+        old = {}
+    if new == old and not force:
+        return
+
+    if force or new['buttons'] != old.get('buttons'):
+        sync_window_buttons(new['buttons'])
+
+    recolour = force or any(new[k] != old.get(k) for k in ('accent', 'gtk', 'blur'))
+    if recolour:
+        sync_kvantum(accent)
+        if opts['gtk']:
+            build_gtk(accent, opts['blur'])
+    if opts['gtk']:
+        switch_gtk3_theme(dark)
+        if opts['gtk4']:
+            link_libadwaita(dark)
+
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    STATE.write_text(json.dumps(new))
+
+
+if __name__ == '__main__':
+    main()
