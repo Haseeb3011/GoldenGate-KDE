@@ -480,7 +480,7 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 <a id="gg-038"></a>
 ### GG-038 Wrong advice when `sudo` is missing
 
-- **Status:** fixed 2026-12-18, after 1.0.1.
+- **Status:** fixed 2026-12-18 (1.0.2).
 - **Symptom:** on a system without `sudo`, `--deps` asked, failed with "command not found" and said "Update your system first".
 - **Fix:** `offer_packages` looks for `sudo` before it asks. If it is missing, it says so and shows the command to run as root.
 - **Verified:** Debian container without and with `sudo`.
