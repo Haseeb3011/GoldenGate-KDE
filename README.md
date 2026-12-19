@@ -26,6 +26,8 @@ apps look like one system.
   design in Plasma popups, Kvantum apps and System Settings. MacTahoe had three different switches. Slider
   handles are white squircles that turn into a clear glass lens while you drag them, and right-click menus
   and tooltips use the same glass tint as the dock.
+- **One loading spinner.** Eight grey spokes, as on macOS, in the Plasma panel and popups and on the login
+  splash. With the extras, GTK apps and Qt Quick apps such as System Settings use it too.
 - **Optional extras.** The theme itself is plain files. If you want, the accent can follow your wallpaper
   in Plasma, Kvantum and GTK, and a GTK 3 / GTK 4 theme (built from the MacTahoe GTK theme, including
   libadwaita apps) and the same switches in System Settings can be added. See [Extras](#extras).
@@ -48,11 +50,11 @@ apps look like one system.
 | Panel layouts | `GoldenGate Dock`, `GoldenGate Panel` |
 | Wallpapers | `GoldenGate`, `GoldenGate-Light`, `GoldenGate-Dark` |
 
-**Separate:** a [login theme for SDDM](sddm/README.md). It is for SDDM only and does not work on Plasma 6.8. See
-[Login screen](#login-screen).
+**Separate:** a [login theme for SDDM](sddm/README.md). It does not work with Plasma's new login screen (Plasma Login
+Manager), or with SDDM on Plasma 6.8. See [Login screen](#login-screen).
 
 **Extras** (only with the options below): accent colour from the wallpaper, a GTK 3 / GTK 4 style
-(`GoldenGate-Light`, `GoldenGate-Dark`), and switches and progress bars for System Settings and other
+(`GoldenGate-Light`, `GoldenGate-Dark`), and switches, progress bars and spinners for System Settings and other
 Qt Quick apps (`org.goldengate.controls`).
 
 ## Requirements
@@ -140,7 +142,7 @@ Themes → Global Theme**, or let the installer do it with `--apply`.
 | `--accent` | Extra: the accent follows the wallpaper in Plasma and Kvantum |
 | `--gtk` | Extra: a GTK 3 / GTK 4 theme in the same accent (includes `--accent`) |
 | `--gtk-blur on\|off` | Translucent GTK windows (default: on if a force-blur effect is enabled) |
-| `--switches` | Extra: switches and progress bars in System Settings and other Qt Quick apps |
+| `--switches` | Extra: switches, progress bars and spinners in System Settings and other Qt Quick apps |
 | `--extras` | All three extras |
 
 ## Extras
@@ -156,11 +158,10 @@ leaves the theme.
   libadwaita apps. The sync script rebuilds it when the accent or light/dark mode changes.
   Running apps pick the change up when restarted. It also lets your
   installed GNOME Flatpak apps read the theme; see [GTK apps and blur](#gtk-apps-and-blur).
-- **`--switches`** adds the macOS switch and progress bar for Qt Quick apps through
+- **`--switches`** adds the macOS switch, progress bar and spinner for Qt Quick apps through
   `~/.config/plasma-workspace/env/goldengate.sh`. Log out and in once. Delete that file to go back to
-  KDE's. The style is built on KDE's own `Switch` and `SwitchDelegate` and only replaces their indicator,
-  so it copies no KDE code and uses no private API. As a safety net, the login script loads the style
-  once, headless, after each qqc2-desktop-style or Kirigami update, and switches itself off if that
+  KDE's. The switches are KDE's own `Switch` and `SwitchDelegate` with a new indicator; the style copies
+  no KDE code and uses no private API. As a safety net, the login script loads the style once, headless, after each qqc2-desktop-style or Kirigami update, and switches itself off if that
   fails, so a Plasma update can't leave System Settings broken.
 
 To remove everything:

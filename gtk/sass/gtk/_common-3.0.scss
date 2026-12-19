@@ -472,11 +472,12 @@ assistant {
 spinner {
   background: none;
   opacity: 0; // non spinning spinner makes no sense
-  -gtk-icon-source: -gtk-icontheme('process-working-symbolic');
+  // our own 8 spokes, not the icon theme's; one step per spoke
+  -gtk-icon-source: -gtk-recolor(url("assets/scalable/process-working-symbolic.svg"));
 
   &:checked {
     opacity: 1;
-    animation: spin 1s linear infinite;
+    animation: spin 1s steps(8) infinite;
 
     &:disabled {
       opacity: 0.5;

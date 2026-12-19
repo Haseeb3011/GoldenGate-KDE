@@ -52,12 +52,12 @@ Image {
             source: "images/loading-00.svg"
             sourceSize.height: units.gridUnit * 1.5
             sourceSize.width: units.gridUnit * 1.5
-            RotationAnimator on rotation {
-                id: rotationAnimator
-                from: 0
-                to: 360
-                duration: 800
-                loops: Animation.Infinite
+            // the eight spokes step round once a second
+            Timer {
+                interval: 125
+                running: true
+                repeat: true
+                onTriggered: busyIndicator.rotation = (busyIndicator.rotation + 45) % 360
             }
         }
 

@@ -11,7 +11,7 @@
 
 GoldenGate KDE is a fork of [MacTahoe KDE](https://github.com/vinceliuice/MacTahoe-kde) by
 [Vince Liuice](https://github.com/vinceliuice). Their artwork and structure are the starting point; the
-repository keeps their commit history. The GTK styles come from the MacTahoe GTK theme by Vince Liuice and
+repository keeps their commit history, rewritten without Apple's pictures ([D-21](design-decisions.md#d-21)). The GTK styles come from the MacTahoe GTK theme by Vince Liuice and
 the WhiteSur developers. Keep these credits in `README.md`, `AUTHORS`, and the `Authors` fields of the
 metadata files.
 
@@ -31,9 +31,8 @@ Before tagging a release:
 
 ## Open risks
 
-- **Old wallpapers in the Git history ([GG-027](issues.md#gg-027)).** The current ones are ours, but earlier commits still
-  hold Apple's pictures. Removing them means rewriting the public history.
-- **Login theme on current Plasma ([GG-035](issues.md#gg-035)).** It does not load on Plasma 6.8; the READMEs say so.
+- **Login theme on current Plasma ([GG-035](issues.md#gg-035)).** It does not load on Plasma 6.8 and will not be repaired;
+  the READMEs say so.
 - **Trademarks.** "macOS" and "Golden Gate" describe a style; no Apple logo ships. Do not add one
   ([D-10](design-decisions.md#d-10-no-apple-branding-2026-12-18)).
 - **Icons and cursors.** The global theme expects the MacTahoe icon and cursor themes, a separate download
@@ -45,5 +44,7 @@ Before tagging a release:
 
 ## Not done
 
-- A pre-built static GTK theme (no `sassc`): see [D-06](design-decisions.md#d-06-gtk-from-mactahoe-gtk-built-locally-user-decision-2026-12-18).
-- Packaging (AUR, Flatpak-style stores, KDE Store listing).
+- A pre-built static GTK theme (no `sassc`): not planned. It would have to be rebuilt and kept up to date here, while
+  building on the user's computer follows their accent colour
+  ([D-06](design-decisions.md#d-06-gtk-from-mactahoe-gtk-built-locally-user-decision-2026-12-18)).
+- Packaging (AUR, KDE Store listing): not done. New AUR accounts could not be registered on 2026-12-19.

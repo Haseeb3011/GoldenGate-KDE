@@ -17,4 +17,4 @@ and installer, `DEV-NN` for testing), and add a row to the index table at the to
 - **Related:** other ids.
 ```
 
-Status goes in the index: **fixed**, **open**, **not a theme bug**, or **notes**.
+Status goes in the index: **fixed**, **open**, **not a theme bug**, **won't fix**, or **notes**.

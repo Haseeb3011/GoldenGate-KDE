@@ -172,3 +172,23 @@ the same. The soft areas are in the upper left and the bottom, where windows and
 control ([D-08](#d-08-core-is-plain-files-extras-are-opt-in-2026-12-18)).
 **Limits.** Packages are only installed after a "yes" to the exact commands shown. No third-party repositories are added: on
 Fedora, Debian and openSUSE, Klassy stays a link. Plasma panels, the wallpaper and the blur effect are not touched.
+
+<a id="d-20"></a>
+## D-20 One spinner: eight spokes that step (user decision, 2026-12-19)
+
+**Decided.** Every spinner the theme can reach is eight rounded spokes, fading evenly, in the text colour, as in the
+image in Apple's interface guidelines. It moves one spoke at a time, once round a second.
+**Why.** There were four different spinners ([GG-039](issues.md#gg-039)). The user chose this one from before-and-after
+renders.
+**Limits.** Plasma turns its spinner smoothly at its own speed; a theme can only give it the picture. The speed is our
+choice, Apple's was not found. The art is drawn by us from the proportions; no Apple file is in the repo.
+
+<a id="d-21"></a>
+## D-21 Apple's pictures removed from the Git history (user decision, 2026-12-19)
+
+**Decided.** Every commit was rewritten without Apple's wallpapers, the screenshots showing them and the Apple logo files.
+Authors, dates and messages are kept, and so are the files of the releases. All commit ids changed.
+**Why.** The repository is public, and replacing the files ([GG-027](issues.md#gg-027)) left them downloadable.
+**Consequence.** The history no longer shares commits with MacTahoe KDE. **Never merge `upstream/main`:** it would bring
+the pictures back. Take single upstream changes as patches (`git diff` or `git format-patch`, then `git am -3`).
+**Limit.** GitHub still serves an old commit to someone who has its full id, until GitHub purges it.

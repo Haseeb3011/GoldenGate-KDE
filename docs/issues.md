@@ -44,10 +44,11 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 | [GG-032](#gg-032) | controls | Plasma popup sliders duller than sliders in apps | fixed |
 | [GG-033](#gg-033) | gtk | Square blur behind the rounded corners of GTK windows | not a theme bug |
 | [GG-034](#gg-034) | gtk | Flatpak GTK apps ignore the theme (Bottles) | fixed |
-| [GG-035](#gg-035) | sddm | The login theme uses a component that current Plasma no longer has | open |
+| [GG-035](#gg-035) | sddm | The login theme uses a component that current Plasma no longer has | won't fix |
 | [GG-036](#gg-036) | installer | The one-line install left the theme unselected and skipped GTK without `sassc` | fixed |
 | [GG-037](#gg-037) | installer | `kwriteconfig6 --delete` hid the defaults; a half-written colour file gave a white title bar | fixed |
 | [GG-038](#gg-038) | installer | Wrong advice when `sudo` is missing | fixed |
+| [GG-039](#gg-039) | look | Loading spinners did not look like macOS, and differed from app to app | fixed |
 | [DEV-01](#dev-01) | testing | A scratch HOME alone still reaches the real session | fixed (rule) |
 | [DEV-02](#dev-02) | testing | plasmashell black desktop, 0 panels | fixed |
 | [DEV-03](#dev-03) | testing | Screen size and scale ignored | fixed |
@@ -318,7 +319,8 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
   uses for "accent from wallpaper", is now the theme's blue, `#315bef`.
 - **Also:** the bridge on the Light splash is now orange. White could not be seen on the pale fog.
 - **Verified:** renders of the desktop, the splash and the login screen in Dark and Light.
-- **Limit:** the old pictures are still in the Git history.
+- **History:** on 2026-12-19 the old pictures, the screenshots showing them and two Apple logo files (25 files) were
+  removed from every commit ([D-21](design-decisions.md#d-21)).
 - **Lesson:** check the source of inherited artwork before the first release, not its label.
 
 <a id="gg-028"></a>
@@ -444,7 +446,7 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 <a id="gg-035"></a>
 ### GG-035 The login theme uses a component that current Plasma no longer has
 
-- **Status:** open. Found 2026-12-18 while drawing the login preview.
+- **Status:** won't fix (2026-12-19). Found 2026-12-18 while drawing the login preview.
 - **Symptom:** `sddm/GoldenGate-6.0/Main.qml` does not load with plasma-workspace 6.8.4: "VirtualKeyboardLoader is not a
   type". SDDM itself is not installed on the development machine, so this was seen with a test host, not in SDDM.
 - **Cause:** the theme takes `VirtualKeyboardLoader` from `org.kde.breeze.components`, and that module no longer has it.
@@ -452,7 +454,8 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 - **Not only us:** Manjaro's Breath login theme [broke the same way](https://forum.manjaro.org/t/sddm-theming-broken-in-unstable-following-update-to-plasma-6-8/190649).
 - **For now:** both READMEs say it is for SDDM only and does not work on Plasma 6.8. Plasma Login Manager has no login
   themes ([KDE bug 503287](https://bugs.kde.org/show_bug.cgi?id=503287)); the root README lists what it can take over.
-- **Next:** ship our own copy of the component or drop the virtual keyboard, then test in SDDM.
+- **Decided (user, 2026-12-19):** not repaired; the user does not use SDDM. The READMEs say where it does not work. A fix
+  would mean shipping our own copy of the component or dropping the virtual keyboard, then testing in SDDM.
 
 <a id="gg-036"></a>
 ### GG-036 The one-line install left the theme unselected and skipped GTK without `sassc`
@@ -484,6 +487,22 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 - **Symptom:** on a system without `sudo`, `--deps` asked, failed with "command not found" and said "Update your system first".
 - **Fix:** `offer_packages` looks for `sudo` before it asks. If it is missing, it says so and shows the command to run as root.
 - **Verified:** Debian container without and with `sudo`.
+
+<a id="gg-039"></a>
+### GG-039 Loading spinners did not look like macOS, and differed from app to app
+
+- **Found:** 2026-12-19, user question.
+- **Symptom:** a thin accent-coloured ring in Plasma, thin spokes from the icon theme in Qt Quick and GTK 3 apps, a ring
+  in GTK 4 apps and 12 spokes on the splash.
+- **Cause:** the Plasma style and splash kept MacTahoe's art, and the other places took the icon theme's or GTK's own.
+- **Fix:** one spinner everywhere ([D-20](design-decisions.md#d-20)): `widgets/busywidget.svgz`, the splash,
+  `gtk/assets/scalable/process-working-symbolic.svg` with the GTK `spinner` rules, and `BusyIndicator.qml`.
+- **Verified:** renders in Dark and Light of Plasma, Qt Quick, GTK 3, GTK 4 (16, 32 and 64 px) and the splash; screenshots
+  taken one after another show the spokes moving.
+- **Not covered:** web pages, Electron and browser apps, Qt Widgets apps that animate the icon theme's spinner, and
+  libadwaita's `AdwSpinner` (not tested).
+- **Lesson:** GTK 4.20 and later draw the spinner themselves and ignore `-gtk-icon-source`. In QML, `Window.visibility`
+  works only on an Item; read on a `Timer` it stops the whole binding, so check a new animation with several screenshots.
 
 ## Development and testing
 
@@ -573,6 +592,8 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 - Closing `flatpak run` does not always end the app at once. A second start then only wakes the first one and exits.
   Wait until its D-Bus name is gone.
 - Sample pixels with `magick img -format '%[pixel:p{x,y}]' info:`.
+- A `qml6` script started without a terminal logs to the journal; set `QT_FORCE_STDERR_LOGGING=1` to see its messages.
+- A copied scratch home keeps absolute paths to the old one (`gtk-4.0/goldengate.css`). Run `setup.sh` for a new one.
 
 <a id="dev-12"></a>
 ### DEV-12 How Kvantum turns slider handles; popups and held buttons in the nested session

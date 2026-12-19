@@ -12,6 +12,7 @@ ApplicationWindow {
         SwitchDelegate { text: "delegate" }
         ProgressBar { value: 0.5 }
         ProgressBar { indeterminate: true }
+        BusyIndicator { running: true }
     }
     Timer { interval: 50; running: true; onTriggered: Qt.quit() }
 }

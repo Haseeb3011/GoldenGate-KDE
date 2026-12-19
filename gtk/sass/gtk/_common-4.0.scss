@@ -415,13 +415,17 @@ window.assistant {
 }
 
 spinner {
-  background: none;
+  // Our own 8 spokes. They are the background because GTK 4.20 and later draw a ring of
+  // their own here and ignore the icon source; scaling to nothing hides that ring (and the
+  // icon of older GTK) while `color` still tints the spokes.
+  background: -gtk-recolor(url("assets/scalable/process-working-symbolic.svg")) center / contain no-repeat;
   opacity: 0; // non spinning spinner makes no sense
-  -gtk-icon-source: -gtk-icontheme('process-working-symbolic');
+  -gtk-icon-source: none;
+  -gtk-icon-transform: scale(0);
 
   &:checked {
     opacity: 1;
-    animation: spin 1s linear infinite;
+    animation: spin 1s steps(8) infinite;
 
     &:disabled {
       opacity: 0.5;

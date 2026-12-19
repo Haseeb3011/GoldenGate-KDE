@@ -78,8 +78,8 @@ applies it. Button size: `IconSize=Small`, title bar margins 4, button spacing 7
 ### Qt Quick style `org.goldengate.controls` (extra)
 
 System Settings and Plasma popups are Qt Quick, so Kvantum cannot style them. `qml/org/goldengate/controls`
-is a style whose `Switch`, `SwitchDelegate` and `ProgressBar` wrap KDE's own `qqc2-desktop-style` ones and
-replace only the indicator. It copies no KDE code and uses no private API. It is switched on by
+is a style whose `Switch` and `SwitchDelegate` wrap KDE's own `qqc2-desktop-style` ones and replace only the
+indicator; `ProgressBar` and `BusyIndicator` are drawn from the Qt templates. It copies no KDE code and uses no private API. It is switched on by
 `~/.config/plasma-workspace/env/goldengate.sh`, which sets `QT_QUICK_CONTROLS_STYLE`. Before doing so, that
 script loads the style once, headless (`qml6 goldengate-probe.qml`), after every change to
 qqc2-desktop-style or Kirigami, and stays off if the probe fails. A Plasma update therefore cannot leave
