@@ -216,3 +216,17 @@ starts, or when the script is removed.
 **Why.** The path unit is the only thing that ran the script, so on Void, Alpine, Artix and Devuan the accent never
 reached Kvantum or GTK ([GG-041](issues.md#gg-041)). Polling needs no dependency; `inotify` would.
 **Cost.** A Python process stays in memory on those systems. On systemd systems nothing changes.
+
+<a id="d-24"></a>
+## D-24 The panel rim is a diagonal sheen: bright top-right and bottom-left (user decision, 2026-12-21)
+
+**Decided.** The light edge of panels and the dock is one continuous line. Each corner has one value: white 0.50 at
+the top-right and bottom-left, 0.15 at the top-left and bottom-right. Each straight edge is a linear gradient between
+the values of its two ends, so every join matches. It holds in Dark and Light, in `widgets/` and `solid/`, and in the
+default and `south-` corner sets of `panel-background.svgz` ([GG-046](issues.md#gg-046)).
+**Why.** The old rim had a dark notch at two corners and a step wherever a bright edge met a dim corner arc. Apple's
+glass edge catches light on opposite corners rather than along the top only.
+**Tried and dropped.** A top-to-bottom fade (0.50 at the top, 0.18 at the bottom): clean, but the bottom edge nearly
+vanished against the dark glass.
+**Not checked.** The user chose top-right and bottom-left; no Golden Gate reference was at hand, and Apple's own
+highlights are usually described as top-left and bottom-right. Change the corner pair here if a reference differs.

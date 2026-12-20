@@ -586,13 +586,23 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 - **Found:** 2026-12-21, reported by the user; confirmed with a 4x zoom of the dock in the nested session.
 - **Symptom:** the light rim along the edge of a panel or the dock broke off at two opposite corners, top-right and
   bottom-left, where a dark patch showed.
-- **Cause:** in `widgets/panel-background.svgz` (and `solid/`) the corner rim of `topright` was a flat fill, while
-  `topleft` uses a gradient (`radialGradient2`). `bottomright` is a copy of `topleft` and `bottomleft` a rotated copy
-  of `topright`, so only those two corners differed. MacTahoe had it already (flat white); GG-001 made the flat
-  fill dark (`#1c1c1c`) in Dark.
-- **Fix:** the rim path of `topright` (`path5`) takes the same gradient fill as `topleft`, in Dark and Light, `widgets/`
-  and `solid/`.
-- **Verified:** renders of Dark and Light with the dock zoomed: all four corners carry the same rim.
+- **Cause:** `widgets/panel-background.svgz` (and `solid/`) draws the corners twice: a default set and a `south-` set
+  (panels on the bottom edge, which includes the floating dock). In each set the rim of `topleft` and `bottomright`
+  is a gradient (`radialGradient2`, `12`, `18`) and the rim of `topright` and `bottomleft` was a flat fill. MacTahoe had
+  it already (flat white); GG-001 made the flat fill dark (`#1c1c1c`) in Dark.
+- **Fix:** the rim is rebuilt as one continuous diagonal sheen in both sets, Dark and Light, `widgets/` and `solid/`:
+  white at 0.50 at the top-right and bottom-left corners, 0.15 at the top-left and bottom-right corners, each corner
+  one value, and every straight edge a linear gradient between the values of its two ends, so every join matches and
+  nothing steps. (First attempts: swapping only the flat fills for the old gradients left a step where each bright
+  straight edge met a dim corner arc, because the old arcs faded to nothing and the old edges faded along their length.
+  Version 1.1.1 fixed only the default set, which a bottom panel does not use, so the notch stayed. A top-to-bottom
+  fade was tried next and the user asked for the diagonal. Released as 1.1.2.) In the default set the bottom and side
+  edges were rotated copies of the top edge; they are now separate pieces. `tools/` has no script for this; the rim
+  is plain SVG.
+- **How to tell which set a panel uses:** paint one rim in a scratch copy of the theme (a different solid colour per
+  set) and render; the colour that shows on the panel is its set. The dock showed the `south-` colour.
+- **Verified:** renders of the Dark theme as installed in 1.1.1 and with the fix, dock zoomed (one even rim around the
+  whole outline), and of Light; the artwork sheet of both sets.
 
 ## Development and testing
 
