@@ -55,6 +55,7 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 | [GG-043](#gg-043) | controls | Switch safety check skipped on most distributions | fixed |
 | [GG-044](#gg-044) | installer | Custom data and config folders half ignored; `--dest` wrote into the home folder | fixed |
 | [GG-045](#gg-045) | installer | Uninstall needed `cmp` and left two contrast settings behind | fixed |
+| [GG-046](#gg-046) | look | Dark notch at the top-right and bottom-left corners of panels and the dock | fixed |
 | [DEV-01](#dev-01) | testing | A scratch HOME alone still reaches the real session | fixed (rule) |
 | [DEV-02](#dev-02) | testing | plasmashell black desktop, 0 panels | fixed |
 | [DEV-03](#dev-03) | testing | Screen size and scale ignored | fixed |
@@ -578,6 +579,20 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
   `contrast` and `frameContrast` lines that were not there before.
 - **Fix:** `swap_in` compares in bash; the two keys are in `LOOK_KEYS`.
 - **Verified:** round trips on Fedora and here.
+
+<a id="gg-046"></a>
+### GG-046 Dark notch at the top-right and bottom-left corners of panels and the dock
+
+- **Found:** 2026-12-21, reported by the user; confirmed with a 4x zoom of the dock in the nested session.
+- **Symptom:** the light rim along the edge of a panel or the dock broke off at two opposite corners, top-right and
+  bottom-left, where a dark patch showed.
+- **Cause:** in `widgets/panel-background.svgz` (and `solid/`) the corner rim of `topright` was a flat fill, while
+  `topleft` uses a gradient (`radialGradient2`). `bottomright` is a copy of `topleft` and `bottomleft` a rotated copy
+  of `topright`, so only those two corners differed. MacTahoe had it already (flat white); GG-001 made the flat
+  fill dark (`#1c1c1c`) in Dark.
+- **Fix:** the rim path of `topright` (`path5`) takes the same gradient fill as `topleft`, in Dark and Light, `widgets/`
+  and `solid/`.
+- **Verified:** renders of Dark and Light with the dock zoomed: all four corners carry the same rim.
 
 ## Development and testing
 
