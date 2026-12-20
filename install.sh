@@ -32,18 +32,58 @@ OPTIONS:
                           is now (uninstall.sh puts your previous one back)
   --deps                  Offer to install the missing packages first. Asks before it does anything
   --no-apply, --no-deps   Leave these two out (get.sh turns them on)
+  --force                 Install even if Plasma 6 is not found
 
 Extras. Not needed for the theme; each adds a helper to your user account
 (uninstall.sh --extras removes them again):
-  --accent                Accent colour follows the wallpaper in Kvantum (python3, systemd)
+  --accent                Accent colour follows the wallpaper in Kvantum (python3)
   --gtk                   GTK 3/4 theme in the same accent (adds --accent; needs sassc). Also lets
                           installed GNOME Flatpak apps read the theme
   --gtk-blur on|off       Translucent GTK windows (default: on if a force-blur effect is enabled)
   --switches              The same switches and progress bars in System Settings and other
-                          Qt Quick apps (needs qml6)
+                          Qt Quick apps
   --extras                All of the above
   -h, --help              Show help
 EOF
+}
+
+# Where Plasma and Kvantum look in a home folder. XDG_DATA_HOME and XDG_CONFIG_HOME describe the
+# user's own home, so they do not apply to another folder given with --dest.
+user_data_dir() {
+  [[ "${1}" == "${HOME}" ]] && echo "${XDG_DATA_HOME:-$HOME/.local/share}" || echo "${1}/.local/share"
+}
+user_config_dir() {
+  [[ "${1}" == "${HOME}" ]] && echo "${XDG_CONFIG_HOME:-$HOME/.config}" || echo "${1}/.config"
+}
+
+# The installed Plasma's major version, from its login session file. Running "plasmashell --version"
+# would do too, but it crashes without a display on some distributions.
+plasma_major() {
+  local dir file
+  local -a dirs
+  IFS=: read -r -a dirs <<< "${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+  for dir in "${dirs[@]}" /run/current-system/sw/share; do
+    for file in "${dir}"/wayland-sessions/plasma*.desktop "${dir}"/xsessions/plasma*.desktop; do
+      [[ -f "${file}" ]] && sed -n 's/^X-KDE-PluginInfo-Version=\([0-9][0-9]*\)\..*/\1/p' "${file}"
+    done
+  done | sort -n | tail -n 1
+}
+
+# GoldenGate is for Plasma 6. On Plasma 5 (Debian 12, Ubuntu 24.04, ...) or another desktop it would
+# install files that do nothing and offer packages nobody needs, so stop before anything is changed.
+require_plasma6() {
+  local major
+  major="$(plasma_major)"
+  if [[ -n "${major}" ]]; then
+    [[ "${major}" -ge 6 ]] && return 0
+    echo "ERROR: GoldenGate needs KDE Plasma 6, and this is Plasma ${major}. Nothing was changed."
+  else
+    # no version to read: KDE Frameworks 6 is enough to go on
+    command -v kwriteconfig6 >/dev/null 2>&1 && return 0
+    echo "ERROR: KDE Plasma 6 was not found. Nothing was changed."
+  fi
+  echo "       To copy the files anyway, run install.sh with --force."
+  exit 1
 }
 
 install() {
@@ -61,13 +101,15 @@ install() {
     KVANTUM_DIR="${dest}/share/Kvantum"
     WALLPAPER_DIR="${dest}/share/wallpapers"
   else
-    SCHEMES_DIR="${dest}/.local/share/color-schemes"
-    PLASMA_DIR="${dest}/.local/share/plasma/desktoptheme"
-    PLASMOIDS_DIR="${dest}/.local/share/plasma/plasmoids"
-    LAYOUT_DIR="$HOME/.local/share/plasma/layout-templates"
-    LOOKFEEL_DIR="${dest}/.local/share/plasma/look-and-feel"
-    KVANTUM_DIR="${dest}/.config/Kvantum"
-    WALLPAPER_DIR="${dest}/.local/share/wallpapers"
+    local data config
+    data="$(user_data_dir "${dest}")" config="$(user_config_dir "${dest}")"
+    SCHEMES_DIR="${data}/color-schemes"
+    PLASMA_DIR="${data}/plasma/desktoptheme"
+    PLASMOIDS_DIR="${data}/plasma/plasmoids"
+    LAYOUT_DIR="${data}/plasma/layout-templates"
+    LOOKFEEL_DIR="${data}/plasma/look-and-feel"
+    KVANTUM_DIR="${config}/Kvantum"
+    WALLPAPER_DIR="${data}/wallpapers"
   fi
 
   [[ ! -d "${SCHEMES_DIR}" ]] && mkdir -p "${SCHEMES_DIR}"
@@ -105,7 +147,7 @@ install() {
 # Does an icon or cursor theme exist in any of the places Qt and GTK look?
 icon_theme_exists() {
   local t="$1" d
-  local -a dirs=("${HOME}/.local/share/icons" "${HOME}/.icons" /usr/share/icons /usr/local/share/icons
+  local -a dirs=("${XDG_DATA_HOME:-$HOME/.local/share}/icons" "${HOME}/.icons" /usr/share/icons /usr/local/share/icons
                  "${dest:-}/share/icons" "${dest:-}/.local/share/icons")
   IFS=: read -r -a xdg <<< "${XDG_DATA_DIRS:-}"
   for d in "${xdg[@]}"; do [[ -n "$d" ]] && dirs+=("$d/icons"); done
@@ -131,10 +173,18 @@ prune_missing_icon_defaults() {
   fi
 }
 
+# Is a Qt 6 plugin installed? Distributions keep them in different places.
+has_qt_plugin() {
+  local dir
+  for dir in /usr/lib*/qt6/plugins /usr/lib/*/qt6/plugins /run/current-system/sw/lib/qt-6/plugins; do
+    [[ -e "${dir}/${1}" ]] && return 0
+  done
+  return 1
+}
+
 # KWin's plugin for SVG window frames. Newer Plasma 6 versions have a separate "v2" plugin for them.
 aurorae_plugin() {
-  if compgen -G "/usr/lib*/qt6/plugins/org.kde.kdecoration3/org.kde.kwin.aurorae.v2.so" >/dev/null \
-    || compgen -G "/usr/lib/*/qt6/plugins/org.kde.kdecoration3/org.kde.kwin.aurorae.v2.so" >/dev/null; then
+  if has_qt_plugin org.kde.kdecoration3/org.kde.kwin.aurorae.v2.so; then
     echo org.kde.kwin.aurorae.v2
   else
     echo org.kde.kwin.aurorae
@@ -161,7 +211,7 @@ install_aurorae() {
   if [[ "$UID" -eq "$ROOT_UID" ]]; then
     AURORAE_DIR="${dest}/share/aurorae/themes"
   else
-    AURORAE_DIR="${dest}/.local/share/aurorae/themes"
+    AURORAE_DIR="$(user_data_dir "${dest}")/aurorae/themes"
   fi
 
   AURORA_INSTALL_DIR="${AURORAE_DIR}/${name}${color}${scale}"
@@ -210,7 +260,8 @@ install_klassy() {
   if ! command -v klassy-settings >/dev/null 2>&1; then
     echo "Note: Klassy is not installed, so the global theme uses GoldenGate's simpler window frame (no round"
     echo "      corners at the bottom). For the full look install Klassy, then run this installer again:"
-    echo "      https://github.com/paulmcauley/klassy"
+    echo "      https://github.com/paulmcauley/klassy#installation"
+    echo "      (the current Klassy needs Plasma 6.6 or later, so some distributions have no package)"
     return
   fi
 
@@ -344,6 +395,7 @@ LOOK_KEYS=(
   "kdeglobals|KDE|DefaultLightLookAndFeel" "kdeglobals|KDE|DefaultDarkLookAndFeel"
   "kdeglobals|KDE|widgetStyle" "kdeglobals|General|ColorScheme" "kdeglobals|General|ColorSchemeHash"
   "kdeglobals|Icons|Theme" "kcminputrc|Mouse|cursorTheme" "plasmarc|Theme|name"
+  "kdeglobals|KDE|contrast" "kdeglobals|KDE|frameContrast"
   "ksplashrc|KSplash|Theme" "ksplashrc|KSplash|Engine" "kwinrc|TabBox|LayoutName"
   "kwinrc|org.kde.kdecoration2|library" "kwinrc|org.kde.kdecoration2|theme" "kwinrc|org.kde.kdecoration2|NoPlugin"
   "kwinrc|org.kde.kdecoration2|BorderSize" "kwinrc|org.kde.kdecoration2|BorderSizeAuto"
@@ -395,6 +447,18 @@ desktop_is_dark() {
   fi
 }
 
+# A method call on the session bus: dbus_call service path method [string:value]. With dbus-send, or one
+# of the names distributions give qdbus.
+dbus_call() {
+  local tool
+  if command -v dbus-send >/dev/null 2>&1; then
+    dbus-send --session --print-reply --dest="${1}" "${2}" "${3}" ${4+"${4}"} >/dev/null 2>&1
+    return
+  fi
+  tool="$(command -v qdbus6 || command -v qdbus-qt6 || command -v qdbus)" || return
+  "${tool}" "${1}" "${2}" "${3}" ${4+"${4#string:}"} >/dev/null 2>&1
+}
+
 # Plasma's command line tools need no window, but they do need a Qt platform (there is none over SSH).
 plasma_tool() {
   if [[ -z "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]]; then
@@ -406,7 +470,7 @@ plasma_tool() {
 
 apply_look() {
   local config="${XDG_CONFIG_HOME:-$HOME/.config}"
-  local look="${config}/goldengate/look" variant="Light" id="org.goldengate.${THEME_NAME}" qdbus
+  local look="${config}/goldengate/look" variant="Light" id="org.goldengate.${THEME_NAME}"
   local -a opts=()
 
   if ! command -v plasma-apply-lookandfeel >/dev/null 2>&1; then
@@ -421,8 +485,7 @@ apply_look() {
       && [[ "$(own_value "${config}/kdedefaults/kwinrc" org.kde.kdecoration2 theme)" == "=__aurorae__svg__${THEME_NAME}-"* ]]; then
       kwriteconfig6 --file "${config}/kdedefaults/kwinrc" --group org.kde.kdecoration2 --key library org.kde.klassy
       kwriteconfig6 --file "${config}/kdedefaults/kwinrc" --group org.kde.kdecoration2 --key theme Klassy
-      qdbus="$(command -v qdbus6 || command -v qdbus)"
-      [[ -n "${qdbus}" ]] && "${qdbus}" org.kde.KWin /KWin reconfigure >/dev/null 2>&1
+      dbus_call org.kde.KWin /KWin org.kde.KWin.reconfigure
     fi
     echo "${THEME_NAME} is already your global theme."
     return
@@ -454,9 +517,17 @@ apply_look() {
 # ---------------------------------------------------------------------------------------------
 
 has_kvantum() {
-  compgen -G "/usr/lib*/qt6/plugins/styles/libkvantum.so" >/dev/null \
-    || compgen -G "/usr/lib/*/qt6/plugins/styles/libkvantum.so" >/dev/null \
-    || command -v kvantummanager >/dev/null 2>&1
+  has_qt_plugin styles/libkvantum.so || command -v kvantummanager >/dev/null 2>&1
+}
+
+# The Qt 6 "qml" tool, which checks the switches after Plasma updates. Its name and place differ between
+# distributions (the login script below looks in the same places).
+has_qml_tool() {
+  local tool
+  for tool in qml6 qml-qt6 /usr/lib/qt6/bin/qml /usr/lib64/qt6/bin/qml /usr/lib/*/qt6/bin/qml /run/current-system/sw/bin/qml; do
+    command -v "${tool}" >/dev/null 2>&1 && return 0
+  done
+  return 1
 }
 
 missing_packages() {
@@ -468,6 +539,9 @@ missing_packages() {
   if [[ "${want_gtk}" == "true" ]]; then
     command -v sassc >/dev/null 2>&1 || echo sassc
   fi
+  if [[ "${want_switches}" == "true" ]]; then
+    has_qml_tool || echo qml-tool
+  fi
 }
 
 offer_packages() {
@@ -478,11 +552,15 @@ offer_packages() {
 
   # systems with a read-only base install packages in their own way
   if [[ ! -e /run/ostree-booted ]] && ! command -v transactional-update steamos-readonly >/dev/null 2>&1; then
-    case " $(. /etc/os-release 2>/dev/null; echo "${ID:-} ${ID_LIKE:-}") " in
+    local release=/etc/os-release
+    [[ -f "${release}" ]] || release=/usr/lib/os-release
+    case " $(. "${release}" 2>/dev/null; echo "${ID:-} ${ID_LIKE:-}") " in
       *" arch "*) family=arch ;;
       *" fedora "*|*" rhel "*) family=fedora ;;
       *" debian "*|*" ubuntu "*) family=debian ;;
       *" suse "*|*" opensuse"*) family=suse ;;
+      *" void "*) family=void ;;
+      *" alpine "*|*" postmarketos "*) family=alpine ;;
     esac
   fi
 
@@ -498,6 +576,12 @@ offer_packages() {
         ;;
       *:klassy) ;;  # not in the other distributions' own repositories; install_klassy says where to get it
       arch:python3) repo+=(python) ;;
+      arch:qml-tool|void:qml-tool) repo+=(qt6-declarative) ;;
+      debian:qml-tool) repo+=(qml-qt6) ;;
+      fedora:qml-tool) repo+=(qt6-qtdeclarative-devel) ;;
+      suse:qml-tool) repo+=(qt6-declarative-tools) ;;
+      alpine:qml-tool) repo+=(qt6-qtdeclarative-dev) ;;
+      *:qml-tool) ;;  # unknown system: install_extras says what this means
       debian:kvantum) repo+=(qt6-style-kvantum) ;;
       suse:kvantum) repo+=(kvantum-qt6) ;;
       *) repo+=("${pkg}") ;;
@@ -509,6 +593,8 @@ offer_packages() {
       fedora) cmd=(sudo dnf install -y "${repo[@]}") ;;
       debian) cmd=(sudo apt-get install -y "${repo[@]}") ;;
       suse) cmd=(sudo zypper --non-interactive install "${repo[@]}") ;;
+      void) cmd=(sudo xbps-install -y "${repo[@]}") ;;
+      alpine) cmd=(sudo apk add "${repo[@]}") ;;
     esac
   fi
 
@@ -601,7 +687,7 @@ install_extras() {
     return
   fi
 
-  mkdir -p "${config}/goldengate" "${config}/systemd/user" "$HOME/.local/bin"
+  mkdir -p "${config}/goldengate" "$HOME/.local/bin"
 
   # accent colour and GTK: goldengate-sync, run by a systemd user path unit
   if [[ "${want_accent}" == "true" || "${want_gtk}" == "true" ]]; then
@@ -636,10 +722,9 @@ install_extras() {
     "$HOME/.local/bin/goldengate-sync" --force
 
     if [[ "${use_gtk}" == "true" ]]; then
-      local variant="Light" qdbus
+      local variant="Light"
       desktop_is_dark && variant="Dark"
-      qdbus="$(command -v qdbus6 || command -v qdbus)"
-      if [[ -n "${qdbus}" ]] && "${qdbus}" org.kde.GtkConfig /GtkConfig org.kde.GtkConfig.setGtkTheme "${THEME_NAME}-${variant}" >/dev/null 2>&1; then
+      if dbus_call org.kde.GtkConfig /GtkConfig org.kde.GtkConfig.setGtkTheme "string:${THEME_NAME}-${variant}"; then
         echo "Selected GTK theme '${THEME_NAME}-${variant}' (translucent windows: ${blur})."
       else
         echo "Note: choose '${THEME_NAME}-${variant}' under System Settings > Colors & Themes > GNOME/GTK Style."
@@ -648,7 +733,12 @@ install_extras() {
       share_theme_with_flatpaks "${data}" "${saved}"
     fi
 
-    cat > "${config}/systemd/user/goldengate-sync.service" << 'UNITEOF'
+    local autostart="${config}/autostart/goldengate-sync.desktop"
+    local what="Kvantum$([[ "${use_gtk}" == true ]] && echo " and GTK")"
+    if [[ -d /run/systemd/system ]]; then
+      rm -f "${autostart}"
+      mkdir -p "${config}/systemd/user"
+      cat > "${config}/systemd/user/goldengate-sync.service" << 'UNITEOF'
 [Unit]
 Description=Carry the Plasma accent colour into Kvantum and GTK (GoldenGate)
 StartLimitIntervalSec=0
@@ -657,7 +747,7 @@ StartLimitIntervalSec=0
 Type=oneshot
 ExecStart=%h/.local/bin/goldengate-sync
 UNITEOF
-    cat > "${config}/systemd/user/goldengate-sync.path" << 'UNITEOF'
+      cat > "${config}/systemd/user/goldengate-sync.path" << 'UNITEOF'
 [Unit]
 Description=Watch Plasma colours (GoldenGate)
 
@@ -668,10 +758,23 @@ PathChanged=%E/kwinrc
 [Install]
 WantedBy=default.target
 UNITEOF
-    if systemctl --user daemon-reload >/dev/null 2>&1 && systemctl --user enable --now goldengate-sync.path >/dev/null 2>&1; then
-      echo "The accent colour now follows your wallpaper in Kvantum$([[ "${use_gtk}" == true ]] && echo " and GTK")."
+      if systemctl --user daemon-reload >/dev/null 2>&1 && systemctl --user enable --now goldengate-sync.path >/dev/null 2>&1; then
+        echo "The accent colour now follows your wallpaper in ${what}."
+      else
+        echo "Note: could not enable goldengate-sync.path; run ~/.local/bin/goldengate-sync after changing colours."
+      fi
     else
-      echo "Note: could not enable goldengate-sync.path; run ~/.local/bin/goldengate-sync after changing colours."
+      # no systemd (Void, Alpine, Artix, Devuan, ...): Plasma starts the watcher with the session
+      mkdir -p "${config}/autostart"
+      cat > "${autostart}" << AUTOEOF
+[Desktop Entry]
+Type=Application
+Name=GoldenGate accent sync
+Exec="${HOME}/.local/bin/goldengate-sync" --watch
+OnlyShowIn=KDE;
+NoDisplay=true
+AUTOEOF
+      echo "After you log in again, the accent colour follows your wallpaper in ${what}."
     fi
   fi
 
@@ -692,20 +795,29 @@ gg_data="${XDG_DATA_HOME:-$HOME/.local/share}/goldengate"
 gg_state="${XDG_STATE_HOME:-$HOME/.local/state}/goldengate"
 if [ -f "$gg_data/qml/org/goldengate/controls/qmldir" ]; then
   gg_key=""
-  for gg_d in /usr/lib/qt6/qml /usr/lib64/qt6/qml /usr/lib/*/qt6/qml; do
+  gg_base=""
+  for gg_d in /usr/lib/qt6/qml /usr/lib64/qt6/qml /usr/lib/*/qt6/qml /run/current-system/sw/lib/qt-6/qml; do
+    [ -e "$gg_d/org/kde/desktop/qmldir" ] && gg_base=yes
     for gg_f in "$gg_d/org/kde/desktop/qmldir" "$gg_d/org/kde/desktop/Switch.qml" "$gg_d/org/kde/desktop/SwitchDelegate.qml" "$gg_d/org/kde/kirigami/qmldir"; do
       [ -e "$gg_f" ] && gg_key="$gg_key $gg_f:$(stat -c %Y "$gg_f" 2>/dev/null)"
     done
   done
+  # without KDE's own style there is nothing to build on
   gg_ok=yes
-  if [ -n "$gg_key" ] && command -v qml6 >/dev/null 2>&1; then
+  [ -n "$gg_base" ] || gg_ok=no
+  # the Qt 6 "qml" tool has another name on every distribution
+  gg_qml=""
+  for gg_f in qml6 qml-qt6 /usr/lib/qt6/bin/qml /usr/lib64/qt6/bin/qml /usr/lib/*/qt6/bin/qml /run/current-system/sw/bin/qml; do
+    command -v "$gg_f" >/dev/null 2>&1 && { gg_qml=$gg_f; break; }
+  done
+  if [ "$gg_ok" = yes ] && [ -n "$gg_qml" ]; then
     if [ "$(cat "$gg_state/style-check" 2>/dev/null | sed 1d)" = "$gg_key" ]; then
       [ "$(head -n 1 "$gg_state/style-check")" = ok ] || gg_ok=no
     else
       if QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software \
          QT_QUICK_CONTROLS_STYLE=org.goldengate.controls \
          QML_IMPORT_PATH="$gg_data/qml" \
-         timeout 20 qml6 "$gg_data/goldengate-probe.qml" >/dev/null 2>&1; then
+         timeout 20 "$gg_qml" "$gg_data/goldengate-probe.qml" >/dev/null 2>&1; then
         gg_res=ok
       else
         gg_res=broken; gg_ok=no
@@ -719,8 +831,12 @@ if [ -f "$gg_data/qml/org/goldengate/controls/qmldir" ]; then
     export QML_IMPORT_PATH="$gg_data/qml${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
   fi
 fi
-unset gg_data gg_state gg_key gg_d gg_f gg_ok gg_res
+unset gg_data gg_state gg_key gg_base gg_qml gg_d gg_f gg_ok gg_res
 ENVEOF
+    if ! has_qml_tool; then
+      echo "Note: no Qt 6 'qml' tool found, so the switches are not checked after Plasma updates. If System"
+      echo "      Settings ever stops opening, delete ${envfile}."
+    fi
     echo "Log out and in again to get the new switches and controls everywhere."
   fi
 }
@@ -802,6 +918,10 @@ while [[ "$#" -gt 0 ]]; do
       want_deps="false"
       shift
       ;;
+    --force)
+      force="true"
+      shift
+      ;;
     -k|--klassy-import-only)
       klassy_import_only="true"
       shift
@@ -819,6 +939,17 @@ while [[ "$#" -gt 0 ]]; do
 done
 
 echo -e "Installing the ${THEME_NAME} KDE theme (a MacTahoe KDE fork)..."
+
+if [[ -z "${dest}" ]]; then
+  [[ "${force}" == "true" ]] || require_plasma6
+  # immutable distributions and NixOS: the system folders cannot be written
+  if [[ "$UID" -eq "$ROOT_UID" ]] \
+    && ! { mkdir -p /usr/share/color-schemes && [[ -w /usr/share/color-schemes ]]; } 2>/dev/null; then
+    echo "ERROR: /usr is read-only on this system, so there is no system-wide install."
+    echo "       Run ./install.sh as your normal user. Nothing was changed."
+    exit 1
+  fi
+fi
 
 # the parts outside the theme folders: only in a normal install, under the usual name, as a normal user
 full_setup="false"

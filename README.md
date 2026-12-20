@@ -61,18 +61,44 @@ Qt Quick apps (`org.goldengate.controls`).
 
 Core:
 
-- KDE Plasma 6
+- KDE Plasma 6 (not Plasma 5). The theme is made for Wayland.
 - [Kvantum](https://github.com/tsujan/Kvantum/blob/master/Kvantum/INSTALL.md#distributions), for the application style
-- [Klassy](https://github.com/paulmcauley/klassy), for the window decoration (on Arch-based distributions: `klassy` from the AUR)
+- [Klassy](https://github.com/paulmcauley/klassy), for the window decoration. See [which distributions have it](#which-distributions)
 
 Klassy is needed for rounded corners at the bottom of windows. An Aurorae decoration cannot clip
 a window's contents, so with the Aurorae fallback the bottom corners of most windows stay square.
 
-Extras, only if you ask for them: `python3` and systemd for the accent colour and `sassc` for GTK. `qml6`
-(`qt6-declarative`) is optional; it checks the switches after Plasma updates.
+Extras, only if you ask for them: `python3` for the accent colour and `sassc` for GTK. The Qt 6 `qml` tool is optional;
+it checks the switches after Plasma updates. The installer itself is a `bash` script.
 
 The one-line install offers to install what is missing. Klassy is the exception outside Arch: install it from
-[its own page](https://github.com/paulmcauley/klassy).
+[its own page](https://github.com/paulmcauley/klassy#installation).
+
+## Which distributions
+
+Any Linux distribution with Plasma 6. On Plasma 5 (Debian 12, Ubuntu 24.04, Linux Mint) or without Plasma the installer
+says so and changes nothing.
+
+| Distribution | Offers missing packages | Klassy (rounded window corners) | Installer tested |
+| --- | --- | --- | --- |
+| Arch, CachyOS, EndeavourOS, Manjaro | yes | AUR | yes (Arch-based) |
+| Fedora and relatives | yes | [Klassy's repository](https://software.opensuse.org/download.html?project=home%3Apaulmcauley&package=klassy) | container (Fedora 45) |
+| Ubuntu 26.04 and later | yes | Klassy's repository | container (26.04) |
+| Debian testing and unstable | yes | Klassy's repository | |
+| Debian 13, Ubuntu 25.04 and 25.10 | yes | no package: simpler window frame | container (Debian 13) |
+| openSUSE | yes | Klassy's repository | container (Tumbleweed) |
+| Void | yes | build it yourself | container |
+| Alpine, postmarketOS | yes | build it yourself | container (edge) |
+| NixOS, Gentoo | no: install them yourself | nixpkgs, Gentoo's GURU | no |
+| Fedora Atomic (Kinoite, Bazzite), SteamOS, MicroOS | no: install them your system's way | | no |
+
+- **Without Klassy** you get the whole theme with a simpler window frame: the bottom corners of most windows stay square.
+  The current Klassy needs Plasma 6.6 or later. Klassy's packages change; check its page for your version.
+- **"Container"** means install, extras and uninstall were run and compared there. How the desktop *looks* has only been
+  checked on an Arch-based system.
+- **Without systemd** (Void, Alpine, Artix, Devuan) the accent follows the wallpaper from your next login.
+- **Alpine** needs `bash` first: `apk add bash`.
+- **Read-only systems** can use the normal install, not the system-wide one for the login screen.
 
 ## Installation
 
@@ -82,11 +108,11 @@ The one-line install offers to install what is missing. Klassy is the exception 
 curl -fsSL https://raw.githubusercontent.com/Haseeb3011/GoldenGate-KDE/main/get.sh | bash
 ```
 
-This installs the theme **and the [extras](#extras)** (accent colour from the wallpaper, the GTK theme and
+It needs `bash`, `tar` and `curl` or `wget`. It installs the theme **and the [extras](#extras)** (accent colour from the wallpaper, the GTK theme and
 the System Settings switches). It also:
 
-- **offers to install missing packages.** It shows the command and asks once, then uses `pacman`, `dnf`, `apt` or
-  `zypper`; on Arch, Klassy comes from the AUR through `paru` or `yay`. If you say no, it goes on without them.
+- **offers to install missing packages.** It shows the command and asks once, then uses `pacman`, `dnf`, `apt`,
+  `zypper`, `xbps` or `apk`; on Arch, Klassy comes from the AUR through `paru` or `yay`. If you say no, it goes on without them.
 - **selects the GoldenGate global theme,** dark or light like your desktop is now. Your panels and wallpaper stay as they
   are. Your icons and cursor change only if the MacTahoe ones are installed. Uninstalling puts your previous theme back.
 
@@ -138,6 +164,7 @@ Themes → Global Theme**, or let the installer do it with `--apply`.
 | `-k, --klassy-import-only` | Import the Klassy preset without applying it |
 | `--apply` | Select the global theme, dark or light like your desktop is now |
 | `--deps` | Offer to install missing packages first |
+| `--force` | Install even if Plasma 6 is not found |
 | `--no-apply`, `--no-deps` | Leave these out of the one-line install |
 | `--accent` | Extra: the accent follows the wallpaper in Plasma and Kvantum |
 | `--gtk` | Extra: a GTK 3 / GTK 4 theme in the same accent (includes `--accent`) |
@@ -153,7 +180,8 @@ user account, so they are off unless you ask for them. `./uninstall.sh --extras`
 leaves the theme.
 
 - **`--accent`** turns on *accent colour from wallpaper* and installs `~/.local/bin/goldengate-sync` with a
-  user systemd path unit. When the accent changes it re-tints the Kvantum theme to match.
+  user systemd path unit (without systemd: an autostart entry). When the accent changes it re-tints the Kvantum theme
+  to match.
 - **`--gtk`** also builds the GTK theme with `sassc` in the same accent, selects it, and links it for
   libadwaita apps. The sync script rebuilds it when the accent or light/dark mode changes.
   Running apps pick the change up when restarted. It also lets your
@@ -162,7 +190,8 @@ leaves the theme.
   `~/.config/plasma-workspace/env/goldengate.sh`. Log out and in once. Delete that file to go back to
   KDE's. The switches are KDE's own `Switch` and `SwitchDelegate` with a new indicator; the style copies
   no KDE code and uses no private API. As a safety net, the login script loads the style once, headless, after each qqc2-desktop-style or Kirigami update, and switches itself off if that
-  fails, so a Plasma update can't leave System Settings broken.
+  fails, so a Plasma update can't leave System Settings broken. The check needs the Qt 6 `qml` tool; without it the
+  style is used unchecked, and the installer says so.
 
 To remove everything:
 

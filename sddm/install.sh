@@ -35,15 +35,12 @@ prompt () {
   esac
 }
 
-if [[ "$(command -v plasmashell)" ]]; then
-  PLASMA_VERSION="$(plasmashell -v | cut -d ' ' -f 2 | cut -d . -f -1)"
-  if [[ "${PLASMA_VERSION:-}" -ge "6" ]]; then
-    DESK_VERSION="6.0"
-  elif [[ "${PLASMA_VERSION:-}" -ge "5" ]]; then
-    DESK_VERSION="5.0"
-  fi
+# The Plasma version, from its login session file: "plasmashell -v" can crash when run as root.
+PLASMA_VERSION="$(sed -n 's/^X-KDE-PluginInfo-Version=\([0-9][0-9]*\)\..*/\1/p' \
+  /usr/share/wayland-sessions/plasma*.desktop /usr/share/xsessions/plasma*.desktop 2>/dev/null | sort -n | tail -n 1)"
+if [[ "${PLASMA_VERSION}" == "5" ]]; then
+  DESK_VERSION="5.0"
 else
-  prompt -e "'plasmashell' not found, using styles for last plasmashell version available."
   DESK_VERSION="6.0"
 fi
 

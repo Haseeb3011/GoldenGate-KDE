@@ -21,7 +21,8 @@ Before tagging a release:
 
 1. `git status` clean on `main`; `docs/issues.md` has an entry for every fix since the last release.
 2. Static checks pass ([testing.md](testing.md#static-checks)).
-3. The three install round trips pass ([testing.md](testing.md#install-round-trip-test)).
+3. The three install round trips pass ([testing.md](testing.md#install-round-trip-test)), and after installer changes
+   the [distribution tests](testing.md#other-distributions).
 4. `get.sh` test passes, then run it for real once against the published repository in a throwaway home.
 5. Renders checked in Dark and Light; previews regenerated if the look changed.
 6. `README.md` and `docs/` still describe what the scripts do.

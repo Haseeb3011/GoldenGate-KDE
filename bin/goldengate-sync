@@ -8,7 +8,8 @@ and rebuilds the GTK theme from the pristine copies kept by install.sh.
 It also copies the window button layout from KWin to GTK and to the GNOME setting that
 Chromium-based browsers (Brave, Chrome, Edge) read for their own title bars.
 
-A systemd user unit (goldengate-sync.path) runs it when kdeglobals or kwinrc changes.
+A systemd user unit (goldengate-sync.path) runs it when kdeglobals or kwinrc changes. On systems
+without systemd, Plasma starts it with --watch at login and it looks for changes itself.
 """
 import colorsys
 import configparser
@@ -19,6 +20,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 HOME = Path.home()
@@ -207,10 +209,46 @@ def switch_gtk3_theme(dark):
 
 
 def set_gtk_theme(theme):
-    qdbus = shutil.which('qdbus6') or shutil.which('qdbus')
+    # dbus-send, or one of the names distributions give qdbus
+    call = ['org.kde.GtkConfig', '/GtkConfig', 'org.kde.GtkConfig.setGtkTheme']
+    if shutil.which('dbus-send'):
+        subprocess.run(['dbus-send', '--session', '--print-reply', f'--dest={call[0]}', *call[1:],
+                        f'string:{theme}'], capture_output=True)
+        return
+    qdbus = shutil.which('qdbus6') or shutil.which('qdbus-qt6') or shutil.which('qdbus')
     if qdbus:
-        subprocess.run([qdbus, 'org.kde.GtkConfig', '/GtkConfig', 'org.kde.GtkConfig.setGtkTheme', theme],
-                       capture_output=True)
+        subprocess.run([qdbus, *call, theme], capture_output=True)
+
+
+def watch():
+    """Do what goldengate-sync.path does, until the session ends or the extras are removed."""
+    runtime = Path(os.environ.get('XDG_RUNTIME_DIR') or tempfile.gettempdir())
+    display = os.environ.get('WAYLAND_DISPLAY')
+    socket = runtime / display if display else None  # gone at logout
+    pidfile = runtime / f'goldengate-sync-{os.getuid()}.pid'
+    pidfile.write_text(str(os.getpid()))  # the newest watcher wins
+
+    def mtime(name):
+        try:
+            return (CONFIG / name).stat().st_mtime_ns
+        except OSError:
+            return None
+
+    seen = None
+    while Path(__file__).exists() and (socket is None or socket.exists()):
+        try:
+            if pidfile.read_text() != str(os.getpid()):
+                break
+        except OSError:
+            break
+        now = (mtime('kdeglobals'), mtime('kwinrc'))
+        if now != seen:
+            seen = now
+            try:
+                main()
+            except Exception as error:  # a failed build must not end the watching
+                print(f'goldengate-sync: {error}', file=sys.stderr)
+        time.sleep(2)
 
 
 def main():
@@ -244,4 +282,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    watch() if '--watch' in sys.argv else main()

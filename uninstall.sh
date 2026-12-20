@@ -4,23 +4,22 @@ SRC_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 ROOT_UID=0
 
-# Destination directory
+# Where the theme folders are: in the user's data and config folders, or in /usr/share for root.
+set_dirs() {
+  local data="${1}" config="${2}"
+  AURORAE_DIR="${data}/aurorae/themes"
+  SCHEMES_DIR="${data}/color-schemes"
+  PLASMA_DIR="${data}/plasma/desktoptheme"
+  LAYOUT_DIR="${data}/plasma/layout-templates"
+  LOOKFEEL_DIR="${data}/plasma/look-and-feel"
+  KVANTUM_DIR="${config}/Kvantum"
+  WALLPAPER_DIR="${data}/wallpapers"
+}
+
 if [[ "$UID" -eq "$ROOT_UID" ]]; then
-  AURORAE_DIR="/usr/share/aurorae/themes"
-  SCHEMES_DIR="/usr/share/color-schemes"
-  PLASMA_DIR="/usr/share/plasma/desktoptheme"
-  LAYOUT_DIR="/usr/share/plasma/layout-templates"
-  LOOKFEEL_DIR="/usr/share/plasma/look-and-feel"
-  KVANTUM_DIR="/usr/share/Kvantum"
-  WALLPAPER_DIR="/usr/share/wallpapers"
+  set_dirs /usr/share /usr/share
 else
-  AURORAE_DIR="$HOME/.local/share/aurorae/themes"
-  SCHEMES_DIR="$HOME/.local/share/color-schemes"
-  PLASMA_DIR="$HOME/.local/share/plasma/desktoptheme"
-  LAYOUT_DIR="$HOME/.local/share/plasma/layout-templates"
-  LOOKFEEL_DIR="$HOME/.local/share/plasma/look-and-feel"
-  KVANTUM_DIR="$HOME/.config/Kvantum"
-  WALLPAPER_DIR="$HOME/.local/share/wallpapers"
+  set_dirs "${XDG_DATA_HOME:-$HOME/.local/share}" "${XDG_CONFIG_HOME:-$HOME/.config}"
 fi
 
 THEME_NAME=GoldenGate
@@ -123,10 +122,22 @@ edit_value() {
 swap_in() {
   local new="${1}" target="${2}" part
   target="$(readlink -f "${target}")"
-  cmp -s "${new}" "${target}" && return
+  [[ -f "${target}" && "$(cat "${new}")" == "$(cat "${target}")" ]] && return
   part="$(mktemp "${target}.XXXXXX")" || return
   [[ -f "${target}" ]] && cp -p "${target}" "${part}"
   cat "${new}" > "${part}" && mv -f "${part}" "${target}"
+}
+
+# A method call on the session bus: dbus_call service path method [string:value]. With dbus-send, or one
+# of the names distributions give qdbus.
+dbus_call() {
+  local tool
+  if command -v dbus-send >/dev/null 2>&1; then
+    dbus-send --session --print-reply --dest="${1}" "${2}" "${3}" ${4+"${4}"} >/dev/null 2>&1
+    return
+  fi
+  tool="$(command -v qdbus6 || command -v qdbus-qt6 || command -v qdbus)" || return
+  "${tool}" "${1}" "${2}" "${3}" ${4+"${4#string:}"} >/dev/null 2>&1
 }
 
 plasma_tool() {
@@ -258,7 +269,12 @@ uninstall_extras() {
   rm -f "${config}/systemd/user/goldengate-sync.path" "${config}/systemd/user/goldengate-sync.service"
   systemctl --user daemon-reload >/dev/null 2>&1
 
+  # the watcher used without systemd ends by itself once its script is gone
   rm -f "${config}/plasma-workspace/env/goldengate.sh" "$HOME/.local/bin/goldengate-sync"
+  if [[ -f "${config}/autostart/goldengate-sync.desktop" ]]; then
+    rm -f "${config}/autostart/goldengate-sync.desktop"
+    rmdir "${config}/autostart" 2>/dev/null
+  fi
   rmdir "${config}/systemd/user" "${config}/systemd" "${config}/plasma-workspace/env" "${config}/plasma-workspace" 2>/dev/null
 
   if command -v kwriteconfig6 >/dev/null 2>&1 && was_saved "${saved}" accentFromWallpaper; then
@@ -285,11 +301,10 @@ uninstall_extras() {
   rm -f "${config}/gtk-4.0/goldengate.css"
 
   if grep -q "^gtk-theme-name=${THEME_NAME}-" "${config}/gtk-3.0/settings.ini" 2>/dev/null; then
-    local prev_gtk qdbus
+    local prev_gtk
     prev_gtk="$(saved_value "${saved}" gtk)"
     [[ -z "${prev_gtk}" || "${prev_gtk}" == "${THEME_NAME}-"* ]] && prev_gtk="Breeze"
-    qdbus="$(command -v qdbus6 || command -v qdbus)"
-    [[ -n "${qdbus}" ]] && "${qdbus}" org.kde.GtkConfig /GtkConfig org.kde.GtkConfig.setGtkTheme "${prev_gtk}" >/dev/null 2>&1
+    dbus_call org.kde.GtkConfig /GtkConfig org.kde.GtkConfig.setGtkTheme "string:${prev_gtk}"
   fi
 
   remove_flatpak_access "${data}" "${saved}"
@@ -358,9 +373,7 @@ uninstall_core_config() {
   rm -rf "${config}/goldengate"
 
   # let a running KWin read the restored window decoration settings
-  local q
-  q="$(command -v qdbus6 || command -v qdbus)"
-  [[ -n "${q}" ]] && "${q}" org.kde.KWin /KWin reconfigure >/dev/null 2>&1
+  dbus_call org.kde.KWin /KWin org.kde.KWin.reconfigure
 }
 
 usage() {
@@ -388,13 +401,25 @@ fi
 
 echo "Uninstalling '${THEME_NAME} kde themes'..."
 
+remove_theme() {
+  local color
+  for color in "${colors[@]:-${COLOR_VARIANTS[@]}}"; do
+    uninstall "${name:-${THEME_NAME}}" "${color}"
+  done
+  uninstall_shared "${name:-${THEME_NAME}}"
+}
+
 # the extras first: they need the saved settings that uninstall_core_config deletes
 uninstall_extras
 restore_look
-for color in "${colors[@]:-${COLOR_VARIANTS[@]}}"; do
-  uninstall "${name:-${THEME_NAME}}" "${color}"
-done
-uninstall_shared "${name:-${THEME_NAME}}"
+remove_theme
+# releases up to 1.0.3 put most files in the default folders, also with XDG_DATA_HOME or
+# XDG_CONFIG_HOME set to something else
+if [[ "$UID" -ne "$ROOT_UID" ]] \
+  && [[ "${XDG_DATA_HOME:-$HOME/.local/share}" != "$HOME/.local/share" || "${XDG_CONFIG_HOME:-$HOME/.config}" != "$HOME/.config" ]]; then
+  set_dirs "$HOME/.local/share" "$HOME/.config"
+  remove_theme
+fi
 if [[ "${name:-${THEME_NAME}}" == "${THEME_NAME}" && ${#colors[@]} -eq 0 ]]; then
   uninstall_core_config
 fi

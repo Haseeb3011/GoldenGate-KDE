@@ -12,6 +12,7 @@ contract: if the scripts change, this file changes in the same commit.
 | `./install.sh --accent` / `--gtk` / `--switches` | Single extras (`--gtk` includes `--accent`) |
 | `./install.sh --apply` | Also selects the global theme |
 | `./install.sh --deps` | First offers to install missing packages |
+| `./install.sh --force` | Skips the Plasma 6 check |
 | `./uninstall.sh` | Everything: theme, extras, and the settings the installer changed |
 | `./uninstall.sh --extras` | Only the extras; the theme stays |
 | `get.sh` | Downloads the repo as a tarball to a temp folder and runs the above. **Installs the extras, offers missing packages and selects the theme by default**; `--core`, `--no-deps` and `--no-apply` skip these; `--uninstall` removes |
@@ -20,7 +21,21 @@ contract: if the scripts change, this file changes in the same commit.
 mirror or `file://`), `GG_REPO`. Run as root, `install.sh` installs the theme files system-wide (`/usr`) and
 nothing else; the user-account parts need a normal user.
 
+## Checks before anything changes
+
+A normal or root install (not `-d DIR`) stops with a message, changing nothing, when:
+
+- **Plasma is older than 6** (Debian 12, Ubuntu 24.04, Linux Mint). The version comes from the login session file
+  (`wayland-sessions/plasma*.desktop`); `plasmashell` is not started ([DEV-13](issues.md#dev-13)).
+- **no Plasma 6 is found at all:** no session file and no `kwriteconfig6`. `--force` skips both checks.
+- **run as root where `/usr` is read-only** (NixOS, Fedora Atomic, SteamOS, MicroOS).
+
+`bash` is required, also for `get.sh`. Alpine does not install it by default.
+
 ## What the installer changes
+
+The paths below are the defaults. With `XDG_DATA_HOME` or `XDG_CONFIG_HOME` set, `~/.local/share` and `~/.config` are
+those folders instead. `-d DIR` always means `DIR/.local/share` and `DIR/.config`, and nothing outside `DIR`.
 
 ### Files it copies (core)
 
@@ -73,18 +88,39 @@ Kvantum is selected first, because running apps load it as soon as the theme cha
 | Fedora family | `sudo dnf install -y` | link only |
 | Debian, Ubuntu, neon | `sudo apt-get install -y` | link only |
 | openSUSE | `sudo zypper --non-interactive install` | link only |
+| Void | `sudo xbps-install -y` | link only |
+| Alpine, postmarketOS | `sudo apk add` | link only |
 
-It looks for Kvantum and Klassy, plus `python3` and `sassc` if an extra needs them. It asks once on `/dev/tty` (with
-`curl | bash` the standard input is the script). Without `sudo`, without a terminal, after a "no", on an unknown or read-only system, or if
-the command fails, the install goes on without them. Uninstall does not remove packages.
+It looks for Kvantum and Klassy, plus `python3`, `sassc` and the Qt 6 `qml` tool if an extra needs them. It asks once on
+`/dev/tty` (with `curl | bash` the standard input is the script). Without `sudo`, without a terminal, after a "no", on an
+unknown or read-only system, or if the command fails, the install goes on without them. Uninstall does not remove packages.
+
+Package names that differ:
+
+| | Arch | Fedora | Debian, Ubuntu | openSUSE | Void | Alpine |
+| --- | --- | --- | --- | --- | --- | --- |
+| Kvantum | `kvantum` | `kvantum` | `qt6-style-kvantum` | `kvantum-qt6` | `kvantum` | `kvantum` |
+| `qml` tool (`--switches`) | `qt6-declarative` | `qt6-qtdeclarative-devel` | `qml-qt6` | `qt6-declarative-tools` | `qt6-declarative` | `qt6-qtdeclarative-dev` |
+| Python | `python` | `python3` | `python3` | `python3` | `python3` | `python3` |
 
 ### Extras
 
 | Extra | Adds |
 | --- | --- |
-| `--accent` | `~/.local/bin/goldengate-sync`, `~/.local/share/goldengate/` (pristine Kvantum copy), `~/.config/systemd/user/goldengate-sync.{path,service}`, `~/.config/goldengate/sync.conf`, state in `~/.local/state/goldengate/`. Turns on `kdeglobals [General] accentColorFromWallpaper`. Needs python3 and systemd. |
+| `--accent` | `~/.local/bin/goldengate-sync`, `~/.local/share/goldengate/` (pristine Kvantum copy), `~/.config/goldengate/sync.conf`, state in `~/.local/state/goldengate/`, and what runs the script (below). Turns on `kdeglobals [General] accentColorFromWallpaper`. Needs python3. |
 | `--gtk` | GTK sources in `~/.local/share/goldengate/gtk`, built themes in `~/.local/share/themes/GoldenGate-{Light,Dark}`, `~/.config/gtk-4.0/goldengate.css` and one `@import` line in `~/.config/gtk-4.0/gtk.css`. Selects the GTK theme through kde-gtk-config (`org.kde.GtkConfig`). Needs `sassc`. Also the Flatpak access below. |
-| `--switches` | `~/.config/plasma-workspace/env/goldengate.sh`, `~/.local/share/goldengate/qml`, the probe. Needs `qml6` for the safety probe (without it the style is used unchecked). |
+| `--switches` | `~/.config/plasma-workspace/env/goldengate.sh`, `~/.local/share/goldengate/qml`, the probe. |
+
+What runs `goldengate-sync` ([D-23](design-decisions.md#d-23)):
+
+| System | Added | When it runs |
+| --- | --- | --- |
+| with systemd | `~/.config/systemd/user/goldengate-sync.{path,service}` | at once, whenever `kdeglobals` or `kwinrc` changes |
+| without (Void, Alpine, Artix, Devuan) | `~/.config/autostart/goldengate-sync.desktop` | from the next login: `goldengate-sync --watch` looks every 2 s and ends with the session |
+
+The login script of `--switches` uses the style only if KDE's `qqc2-desktop-style` is found. It loads it once with the
+Qt 6 `qml` tool, whatever the distribution calls it; without that tool the style is used unchecked, and the installer
+says so.
 
 `--gtk` also changes one setting outside the theme ([D-17](design-decisions.md#d-17)), and only if the theme was built:
 
@@ -130,7 +166,7 @@ file Klassy created.
 | Global theme (after `--apply`) | the previous theme, then the user's own values on top. A value the user changed after installing is kept. If another global theme is selected by now, nothing is touched |
 | GTK theme | the saved theme (Breeze if none was saved) |
 | Flatpak access | only the entries the installer added are removed; the file too, if nothing else is in it |
-| Sync script, systemd units, env hook, GTK themes, `~/.local/share/goldengate`, state | removed |
+| Sync script, systemd units or autostart entry, env hook, GTK themes, `~/.local/share/goldengate`, state | removed |
 | Empty files the installer created (`kvantum.kvconfig`, `gtk-4.0/gtk.css`, empty systemd and env folders) | removed |
 
 Not touched: installed packages, icon and cursor themes, anything the user installed, `windecopresetsrc` (Klassy's own file,
@@ -142,5 +178,5 @@ the sync had re-tinted them.
 ## Verifying it
 
 [testing.md](testing.md#install-round-trip-test) has the round-trip test: seed a throwaway home with
-realistic settings, install twice, uninstall, and diff against the original. The result must be identical
-apart from line order in `gtk-3.0/settings.ini`.
+realistic settings, install twice, uninstall, and compare with the original. The result must be identical
+apart from line order. [`tools/distro-test.sh`](../tools/distro-test.sh) runs it on other distributions.

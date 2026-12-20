@@ -192,3 +192,27 @@ Authors, dates and messages are kept, and so are the files of the releases. All 
 **Consequence.** The history no longer shares commits with MacTahoe KDE. **Never merge `upstream/main`:** it would bring
 the pictures back. Take single upstream changes as patches (`git diff` or `git format-patch`, then `git am -3`).
 **Limit.** GitHub still serves an old commit to someone who has its full id, until GitHub purges it.
+
+<a id="d-22"></a>
+## D-22 Plasma 6 on any distribution, not "every distribution" (2026-12-20)
+
+**Decided.** The theme supports any Linux distribution with Plasma 6. Where Plasma is older or missing, the installer
+stops before it changes anything. Where a part cannot work (no Klassy package, no `qml` tool, unknown package manager),
+it installs the rest and says what is missing. It still adds no third-party repositories
+([D-19](#d-19-the-one-line-install-selects-the-theme-and-offers-missing-packages-user-decision-2026-12-18)).
+**Why.** The user asked for the installer to work on all distributions. Plasma 5 cannot load a Plasma 6 style, and the
+current Klassy needs Plasma 6.6, so "works everywhere" can only mean: the core everywhere Plasma 6 runs, the rest where
+the distribution has it.
+**Checked in containers.** Debian 13, Ubuntu 26.04, Fedora 45, openSUSE Tumbleweed, Alpine edge, Void. Arch-based on the
+development machine. **Not checked:** NixOS, Gentoo, immutable systems, KDE neon, openSUSE Leap, and the look of the
+desktop on anything but Arch-based.
+
+<a id="d-23"></a>
+## D-23 Without systemd, Plasma autostarts a small watcher (2026-12-20)
+
+**Decided.** On a system without systemd, `--accent` adds an autostart entry that runs `goldengate-sync --watch`. It looks
+at the modification time of `kdeglobals` and `kwinrc` every 2 seconds and ends when the session does, when a newer one
+starts, or when the script is removed.
+**Why.** The path unit is the only thing that ran the script, so on Void, Alpine, Artix and Devuan the accent never
+reached Kvantum or GTK ([GG-041](issues.md#gg-041)). Polling needs no dependency; `inotify` would.
+**Cost.** A Python process stays in memory on those systems. On systemd systems nothing changes.

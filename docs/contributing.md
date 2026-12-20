@@ -17,6 +17,8 @@ Thanks for helping. This project is a theme: the bar for adding scripts, service
 - **Everything the installer changes is saved and restored.** New setting: add it to the saved-settings
   table, restore it in `uninstall.sh`, and run the round-trip test.
 - **Never assume an icon theme, cursor theme or package exists.** Check and degrade.
+- **Never assume one distribution's layout.** Command names, library paths and the init system differ; test installer
+  changes with [`tools/distro-test.sh`](../tools/distro-test.sh).
 - **Same material everywhere.** New surfaces reuse the glass tint and outline.
 - **Light and Dark together.** A visual change is not done until both are rendered.
 - **No Apple logos or other trademarked artwork.**

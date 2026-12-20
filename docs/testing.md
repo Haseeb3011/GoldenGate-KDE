@@ -86,6 +86,16 @@ icon to `plasma-symbolic` so no Apple logo shows ([GG-016](issues.md#gg-016)).
 Proves the installer and uninstaller leave the system as they found it ([GG-021](issues.md#gg-021),
 [GG-022](issues.md#gg-022), [GG-024](issues.md#gg-024), [GG-025](issues.md#gg-025)).
 
+[`tools/roundtrip.sh`](../tools/roundtrip.sh) does it. Use a new `GG_SCRATCH` for every run:
+
+```sh
+for m in core extras only-extras; do
+  GG_SCRATCH=/tmp/gg/rt-$m tools/preview/env.sh tools/roundtrip.sh $m --apply    # each must end "result: ok"
+done
+```
+
+It does not check the Flatpak overrides or what a Klassy preset writes. Do those by hand when that code changes:
+
 1. Make a throwaway `HOME` seeded with realistic settings, so uninstall has something to restore:
    - `.config/Kvantum/kvantum.kvconfig` with another theme;
    - `.config/kdeglobals` with `accentColorFromWallpaper=false`;
@@ -133,6 +143,22 @@ Run `install.sh --extras --deps` as a normal user with `sudo` in throwaway conta
 Debian or Ubuntu, Fedora and openSUSE. Start it with `setpriv`, not `su -c`, which takes the terminal away. Try "yes", "no" and
 no terminal (`setsid -w`).
 
+## Other distributions
+
+[`tools/distro-test.sh`](../tools/distro-test.sh) runs the same round trip in a container of Arch, Debian, Ubuntu,
+Fedora, openSUSE, Alpine or Void (needs docker). The first run of each installs its packages, which takes a while.
+
+```sh
+for d in debian ubuntu fedora opensuse arch alpine void; do tools/distro-test.sh $d extras --apply; done
+```
+
+Run it after any change to `install.sh`, `uninstall.sh`, `get.sh` or `bin/goldengate-sync`. Alpine and Void cover what
+this computer cannot: no systemd, `busybox` or `dash` as `sh`. The containers have no desktop, so `--apply` only
+works where `plasma-workspace` is installed (Debian, Ubuntu, Arch), and nothing is rendered.
+
+A new distribution family needs a look at: the package names (`offer_packages`), where Qt 6 keeps plugins and QML
+modules, what the `qml` tool is called, and whether there is systemd.
+
 ## `get.sh` test
 
 `get.sh` takes its tarball from `GG_URL`, so test it without the network: make a tarball of the working
@@ -145,7 +171,7 @@ tree with a top-level folder (`tar --exclude=.git -czf t.tar.gz --transform 's|^
 ## Static checks
 
 ```sh
-for f in install.sh uninstall.sh get.sh sddm/install.sh tools/preview/*.sh; do bash -n "$f"; done
+for f in install.sh uninstall.sh get.sh sddm/install.sh tools/*.sh tools/preview/*.sh; do bash -n "$f"; done
 python3 -m py_compile bin/goldengate-sync && rm -rf bin/__pycache__
 for f in $(find . -name '*.json' -not -path './.git/*'); do python3 -c "import json;json.load(open('$f'))"; done
 xmllint --noout $(find . -name '*.svg' -not -path './.git/*')

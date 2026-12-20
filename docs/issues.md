@@ -49,6 +49,12 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 | [GG-037](#gg-037) | installer | `kwriteconfig6 --delete` hid the defaults; a half-written colour file gave a white title bar | fixed |
 | [GG-038](#gg-038) | installer | Wrong advice when `sudo` is missing | fixed |
 | [GG-039](#gg-039) | look | Loading spinners did not look like macOS, and differed from app to app | fixed |
+| [GG-040](#gg-040) | installer | Installed on Plasma 5 and on systems without Plasma | fixed |
+| [GG-041](#gg-041) | accent | Without systemd the accent never reached Kvantum or GTK | fixed |
+| [GG-042](#gg-042) | installer | GTK theme not selected and KWin not reloaded where `qdbus` has another name | fixed |
+| [GG-043](#gg-043) | controls | Switch safety check skipped on most distributions | fixed |
+| [GG-044](#gg-044) | installer | Custom data and config folders half ignored; `--dest` wrote into the home folder | fixed |
+| [GG-045](#gg-045) | installer | Uninstall needed `cmp` and left two contrast settings behind | fixed |
 | [DEV-01](#dev-01) | testing | A scratch HOME alone still reaches the real session | fixed (rule) |
 | [DEV-02](#dev-02) | testing | plasmashell black desktop, 0 panels | fixed |
 | [DEV-03](#dev-03) | testing | Screen size and scale ignored | fixed |
@@ -61,6 +67,7 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 | [DEV-10](#dev-10) | testing | Scratch folder wiped on reboot | fixed (rule) |
 | [DEV-11](#dev-11) | testing | Misc. tool gotchas | notes |
 | [DEV-12](#dev-12) | testing | Kvantum handle sizes; popups and held buttons cannot be scripted in the nested session | notes |
+| [DEV-13](#dev-13) | testing | Testing other distributions in containers | notes |
 
 ## Theme and installer
 
@@ -504,6 +511,74 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 - **Lesson:** GTK 4.20 and later draw the spinner themselves and ignore `-gtk-icon-source`. In QML, `Window.visibility`
   works only on an Item; read on a `Timer` it stops the whole binding, so check a new animation with several screenshots.
 
+<a id="gg-040"></a>
+### GG-040 Installed on Plasma 5 and on systems without Plasma
+
+- **Found:** 2026-12-20, review for other distributions.
+- **Symptom:** on Plasma 5 (Debian 12, Ubuntu 24.04, Linux Mint) or another desktop, the one-line install ran to "Install
+  finished", offered packages and copied files that cannot work there.
+- **Cause:** nothing checked the Plasma version.
+- **Fix:** `require_plasma6` in `install.sh`, before anything is changed; `--force` skips it. The version is read from the
+  login session file, because `plasmashell --version` can crash ([DEV-13](#dev-13)). A root install where `/usr` is
+  read-only now stops too. `sddm/install.sh` reads the same file instead of running `plasmashell -v` as root.
+- **Verified:** isolated session with a Plasma 5 session file and with no Plasma: exit 1, no files.
+- **Related:** [D-22](design-decisions.md#d-22).
+
+<a id="gg-041"></a>
+### GG-041 Without systemd the accent never reached Kvantum or GTK
+
+- **Found:** 2026-12-20, review for other distributions.
+- **Symptom:** on Void, Alpine, Artix or Devuan, `--accent` printed "could not enable goldengate-sync.path" and the accent
+  stayed as it was at install.
+- **Cause:** the systemd path unit was the only thing that ran `goldengate-sync`.
+- **Fix:** `goldengate-sync --watch`, started by an autostart entry where `/run/systemd/system` does not exist
+  ([D-23](design-decisions.md#d-23)).
+- **Verified:** Debian, Ubuntu, Fedora, openSUSE, Alpine and Void containers (none runs systemd): a new accent re-tinted Kvantum,
+  and the watcher ended after uninstall. Not yet tried on a real desktop without systemd.
+
+<a id="gg-042"></a>
+### GG-042 GTK theme not selected and KWin not reloaded where `qdbus` has another name
+
+- **Found:** 2026-12-20, review for other distributions.
+- **Cause:** the scripts looked for `qdbus6` and `qdbus`. Fedora calls it `qdbus-qt6`, and minimal Fedora, Alpine and
+  Void installs have neither.
+- **Fix:** `dbus_call` in `install.sh` and `uninstall.sh`, and `set_gtk_theme` in `goldengate-sync`, use `dbus-send`,
+  which has one name everywhere, and fall back to `qdbus6`, `qdbus-qt6` or `qdbus`.
+- **Verified:** against a real `kded6` with `kde-gtk-config` in an isolated session: the GTK theme changed and read back.
+
+<a id="gg-043"></a>
+### GG-043 Switch safety check skipped on most distributions
+
+- **Found:** 2026-12-20, review for other distributions.
+- **Symptom:** with `--switches` on Debian, Ubuntu, Fedora or Alpine the style was switched on without ever being loaded
+  once, so a Plasma update that broke it could keep System Settings from opening.
+- **Cause:** the login script and the docs assumed `qml6`. It is not installed by default there, and Fedora calls it
+  `qml-qt6`. The script also enabled the style when it found no `qqc2-desktop-style` at all.
+- **Fix:** the login script tries every name and place and stays off without `qqc2-desktop-style`; `--deps` offers the
+  package with the `qml` tool; without it the installer says the style is unchecked and how to turn it off.
+- **Verified:** the check passes on Arch-based, Debian 13 (Qt 6.8), Ubuntu 26.04, Fedora 45, openSUSE Tumbleweed, Alpine
+  and Void, with the `qml` package `--deps` names for each.
+
+<a id="gg-044"></a>
+### GG-044 Custom data and config folders half ignored; `--dest` wrote into the home folder
+
+- **Found:** 2026-12-20, review.
+- **Symptom:** with `XDG_CONFIG_HOME` set, the Kvantum theme was copied to `~/.config` but selected in the other folder,
+  where Kvantum looks. `-d DIR` put the panel layouts into the real home.
+- **Fix:** `user_data_dir` and `user_config_dir` in `install.sh`, `set_dirs` in `uninstall.sh`. Uninstall also clears the
+  default folders, where releases up to 1.0.3 put the files.
+- **Verified:** isolated session with both folders set to paths containing a space: everything lands there, nothing in
+  the defaults, nothing left after uninstall. `-d DIR` writes only into `DIR`.
+
+<a id="gg-045"></a>
+### GG-045 Uninstall needed `cmp` and left two contrast settings behind
+
+- **Found:** 2026-12-20, round trips on Fedora and on the development machine.
+- **Symptom:** "cmp: command not found" on a minimal Fedora. After `--apply` and uninstall, `kdeglobals` could gain
+  `contrast` and `frameContrast` lines that were not there before.
+- **Fix:** `swap_in` compares in bash; the two keys are in `LOOK_KEYS`.
+- **Verified:** round trips on Fedora and here.
+
 ## Development and testing
 
 <a id="dev-01"></a>
@@ -622,3 +697,15 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
   so running it again replaces the previous output instead of failing or duplicating it.
 - `QT_STYLE_OVERRIDE=kvantum[-dark]` plus a `kvantum.kvconfig` in the scratch home is enough to draw Qt
   Widgets with the theme offscreen (`QT_QPA_PLATFORM=offscreen`).
+
+<a id="dev-13"></a>
+### DEV-13 Testing other distributions in containers
+
+- **`plasmashell --version` segfaults** with `QT_QPA_PLATFORM=offscreen` on Ubuntu 26.04 (Plasma 6.6.7) in a container;
+  `minimal` works. Never start a Plasma program just to read a version.
+- **Containers have no systemd,** so they test the no-systemd path. The systemd path is tested on the development machine.
+- **The user `nobody` has no fixed number** (99 on Void, 65534 elsewhere). `dbus-daemon` needs a user that exists.
+- **Some images lack common tools:** Void has no `bash`, Fedora no `cmp` or `diff`, openSUSE no `awk` or
+  `dbus-run-session`.
+- **Mirrors drop connections;** retry before reading an error as a missing package.
+- **Full desktop installs are 1 to 2 GB each.** `tools/distro-test.sh` installs only what the installer uses.

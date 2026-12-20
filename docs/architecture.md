@@ -32,6 +32,8 @@ qml/                       the Qt Quick style org.goldengate.controls and a logi
 bin/goldengate-sync        the accent/GTK/button sync script (extras)
 tools/make-slider-handles.py       draws the slider handles for Kvantum, the Plasma style and GTK (re-runnable)
 tools/make-wallpapers.py   draws the wallpapers and the splash and login backgrounds (re-runnable)
+tools/roundtrip.sh         install and uninstall round trip, in a throwaway home (dev only)
+tools/distro-test.sh       the round trip in containers of other distributions (dev only)
 tools/preview/             screenshot harness for checking changes (dev only, never installed)
 docs/                      this documentation
 ```
@@ -81,14 +83,14 @@ System Settings and Plasma popups are Qt Quick, so Kvantum cannot style them. `q
 is a style whose `Switch` and `SwitchDelegate` wrap KDE's own `qqc2-desktop-style` ones and replace only the
 indicator; `ProgressBar` and `BusyIndicator` are drawn from the Qt templates. It copies no KDE code and uses no private API. It is switched on by
 `~/.config/plasma-workspace/env/goldengate.sh`, which sets `QT_QUICK_CONTROLS_STYLE`. Before doing so, that
-script loads the style once, headless (`qml6 goldengate-probe.qml`), after every change to
+script loads the style once, headless (`qml goldengate-probe.qml`), after every change to
 qqc2-desktop-style or Kirigami, and stays off if the probe fails. A Plasma update therefore cannot leave
 System Settings unable to start ([GG-004](issues.md#gg-004)).
 
 ### `goldengate-sync` (extra)
 
 A Python script in `~/.local/bin`, run by the user systemd path unit `goldengate-sync.path` whenever
-`kdeglobals` or `kwinrc` changes. It:
+`kdeglobals` or `kwinrc` changes; without systemd, Plasma autostarts it with `--watch` ([D-23](design-decisions.md#d-23)). It:
 
 1. reads the Plasma accent colour and whether the colour scheme is dark;
 2. re-tints the Kvantum theme to that accent (every shade of the drawn blue becomes the matching shade of
