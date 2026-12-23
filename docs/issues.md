@@ -66,6 +66,8 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 | [GG-054](#gg-054) | contrast | Light: checked boxes in Qt apps were pale once the accent helper had run | fixed |
 | [GG-055](#gg-055) | controls | A grey sliver beside the knob of a switched-on Plasma switch | fixed |
 | [GG-056](#gg-056) | contrast | Qt and Plasma right-click menus are hard to read over a white or black window | fixed |
+| [GG-057](#gg-057) | contrast | The empty part of a slider was almost invisible in Dark GTK apps | fixed |
+| [GG-058](#gg-058) | controls | Light: the slider track in Qt apps was thinner than in the rest | fixed |
 | [DEV-01](#dev-01) | testing | A scratch HOME alone still reaches the real session | fixed (rule) |
 | [DEV-02](#dev-02) | testing | plasmashell black desktop, 0 panels | fixed |
 | [DEV-03](#dev-03) | testing | Screen size and scale ignored | fixed |
@@ -80,6 +82,7 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 | [DEV-12](#dev-12) | testing | Kvantum handle sizes; popups and held buttons cannot be scripted in the nested session | notes |
 | [DEV-13](#dev-13) | testing | Testing other distributions in containers | notes |
 | [DEV-14](#dev-14) | testing | The first render in a new scratch home ran at 100% instead of 200% | fixed |
+| [DEV-15](#dev-15) | testing | GTK 4 renders for Dark came out light in an installed scratch home | fixed |
 
 ## Theme and installer
 
@@ -737,6 +740,27 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 - **Lesson:** judge a translucent fill on plain white and black without the blur effect, not on the wallpaper.
 - **Related:** [D-33](design-decisions.md#d-33).
 
+<a id="gg-057"></a>
+### GG-057 The empty part of a slider was almost invisible in Dark GTK apps
+
+- **Found:** 2026-12-23, the slider review.
+- **Symptom:** in GTK apps in Dark, only the filled part of a slider could be seen (1.1 : 1 for the rest).
+- **Cause:** `scale` in the GTK theme used a 20% black track in Light and Dark, inherited from MacTahoe.
+- **Fix:** 14% black in Light, 15% white in Dark (1.4 : 1 and 1.6 : 1, like Qt and Plasma).
+- **Verified:** GTK 3 and GTK 4 renders in Dark and Light.
+- **Related:** [D-34](design-decisions.md#d-34).
+
+<a id="gg-058"></a>
+### GG-058 Light: the slider track in Qt apps was thinner than in the rest
+
+- **Found:** 2026-12-23, the slider review.
+- **Symptom:** the track was 4 px in Qt apps in Light, and 6 px in Dark, GTK and Plasma.
+- **Cause:** the Light track drawings in `GoldenGate.svg` had 2 px of transparent padding.
+- **Fix:** both Kvantum tracks are drawn by `tools/make-controls.py`, and `[Slider]` in `GoldenGateDark.kvconfig`
+  has the same frame as Light so the ends stay round.
+- **Verified:** renders in Dark and Light.
+- **Related:** [D-34](design-decisions.md#d-34).
+
 ## Development and testing
 
 <a id="dev-01"></a>
@@ -877,3 +901,11 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 - **Cause:** `render.sh` sets the scale in `kwinoutputconfig.json`, which KWin only writes on its first start. In a
   new scratch home the file was missing, the patch failed, and the script carried on at KWin's default of 100%.
 - **Fix:** `render.sh` starts KWin once when the file is missing, and stops if the patch fails.
+
+<a id="dev-15"></a>
+### DEV-15 GTK 4 renders for Dark came out light in an installed scratch home
+
+- **Found:** 2026-12-23, comparing the slider renders: the "Dark" GTK 4 picture was light.
+- **Cause:** a full test install puts `gtk-4.0/gtk.css` in the scratch home, and a user stylesheet overrides
+  `GTK_THEME`.
+- **Fix:** `tools/preview/gtk-slider.sh` draws with an empty config folder.

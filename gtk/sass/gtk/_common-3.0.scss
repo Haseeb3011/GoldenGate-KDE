@@ -2908,8 +2908,9 @@ radio {
 // GtkScale
 //
 scale {
-  $_marks_length: $container_padding;
-  $_marks_distance: 2px;
+  $_dot: if($variant == 'light', rgba(black, 0.35), rgba(white, 0.4));
+  $_marks_length: 2px;
+  $_marks_distance: 3px;
 
   min-height: 15px;
   min-width: 15px;
@@ -3010,14 +3011,14 @@ scale {
     highlight.bottom { margin: 0 -12px 0 0; }
 
     trough slider {
-      margin: -6px -8px;
-      min-width: 26px;
+      margin: -6px -5px;
+      min-width: 20px;
       min-height: 16px;
 
       &:active {
-        margin: -10px -13px;
-        min-width: 36px;
-        min-height: 24px;
+        margin: -9px -10px;
+        min-width: 30px;
+        min-height: 22px;
       }
     }
 
@@ -3031,14 +3032,14 @@ scale {
     highlight.bottom { margin: 0 0 -12px; }
 
     trough slider {
-      margin: -8px -6px;
+      margin: -5px -6px;
       min-width: 16px;
-      min-height: 26px;
+      min-height: 20px;
 
       &:active {
-        margin: -13px -10px;
-        min-width: 24px;
-        min-height: 36px;
+        margin: -10px -9px;
+        min-width: 22px;
+        min-height: 30px;
       }
     }
   }
@@ -3048,7 +3049,7 @@ scale {
 
   // Trough
   trough {
-    $_scale_trough_bg: rgba(black, 0.2);
+    $_scale_trough_bg: if($variant == 'light', rgba(black, 0.14), rgba(white, 0.15));
 
     outline-offset: 2px;
     -gtk-outline-radius: $circular_radius;
@@ -3130,18 +3131,20 @@ scale {
   &.horizontal {
     indicator {
       min-height: $_marks_length;
-      min-width: 1px;
+      min-width: 2px;
+      border-radius: 1px;
+      background-color: $_dot;
+      color: transparent;
     }
-
-    &.fine-tune indicator { min-height: ($_marks_length - 1px); }
   }
   &.vertical {
     indicator {
-      min-height: 1px;
+      min-height: 2px;
       min-width: $_marks_length;
+      border-radius: 1px;
+      background-color: $_dot;
+      color: transparent;
     }
-
-    &.fine-tune indicator { min-width: ($_marks_length - 1px); }
   }
 }
 

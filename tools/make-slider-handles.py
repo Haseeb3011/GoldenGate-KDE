@@ -23,11 +23,11 @@ import re
 import sys
 from pathlib import Path
 
-LENGTH, WIDTH = 40, 28             # Kvantum handle box, along and across the track
-KNOB = (6, 5, 28, 18)              # x, y, width, height of the knob in that box
-LENS = (3, 3, 34, 22)              # the held lens; with its glow it must fit the box, or Kvantum squeezes it
-P_LENGTH, P_WIDTH = 36, 28         # Plasma handle box; knob and lens must have the same size there
-P_KNOB = (3, 4, 30, 20)
+LENGTH, WIDTH = 34, 26             # Kvantum handle box, along and across the track
+KNOB = (7, 5, 20, 16)              # x, y, width, height of the knob in that box: macOS has 20 by 16 (D-34)
+LENS = (2, 2, 30, 22)              # the held lens; with its glow it must fit the box, or Kvantum squeezes it
+P_LENGTH, P_WIDTH = 26, 22         # Plasma handle box; knob and lens must have the same size there
+P_KNOB = (3, 3, 20, 16)
 EXPONENT, REACH = 2.3, 1.25        # the corner curve, and its length relative to half the height
 BEGIN, END = '<!-- gg-slider-handles -->', '<!-- /gg-slider-handles -->'
 
@@ -83,7 +83,7 @@ class Theme:
         self.dark, self.p = dark, prefix
         # the blues Kvantum was drawn with; goldengate-sync re-tints them to the accent
         self.accent = '#315bef' if dark else '#0860f2'
-        self.half_track = 3 if dark else 2
+        self.half_track = 3                    # the track is 6 px
         self.empty = '#8c8c90' if dark else '#a9a9ae'
 
     def gradients(self, box):
@@ -221,7 +221,7 @@ def write_plasma(svgz, dark):
 
 def write_gtk(folder):
     """The bend only. The name must end in -symbolic, or GTK 3 does not recolour it."""
-    w, h = 38, 26                                  # the held slider in the CSS, with its border
+    w, h = 32, 24                                  # the held slider in the CSS, with its border
     body = path(bend((0, 0, w, h), 3, spread=.30, n=2, reach=1), fill='#000000')       # CSS corners are round
     mirrored = f'<g transform="matrix(-1 0 0 1 {w} 0)">{body}</g>'
     for side, iw, ih, b in (('left', w, h, body), ('right', w, h, mirrored),           # where the fill comes from

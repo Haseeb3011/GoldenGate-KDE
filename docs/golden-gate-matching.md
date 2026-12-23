@@ -37,7 +37,8 @@ Last updated: 2026-12-23.
 | Toolbar and segmented buttons | **applied** | capsules in Qt and GTK, grey selection (a pill in GTK, square inside a Qt capsule), [D-30](design-decisions.md#d-30), [GG-052](issues.md#gg-052) |
 | Checkboxes, radio buttons and switches | **applied** | 16 px boxes, 36 by 16 switches, [D-32](design-decisions.md#d-32), [GG-053](issues.md#gg-053) to [GG-055](issues.md#gg-055) |
 | Menus and drop-down lists | **applied** | macOS rows, highlight and ticks, 80% fill in Qt apps, [D-33](design-decisions.md#d-33), [GG-056](issues.md#gg-056) |
-| Other controls (sliders, tabs, lists, scrollbars) | not started | |
+| Sliders | **applied** | 20 by 16 knob, 6 px track, dot tick marks, [D-34](design-decisions.md#d-34), [GG-057](issues.md#gg-057), [GG-058](issues.md#gg-058) |
+| Other controls (tabs, lists, scrollbars) | not started | |
 
 ## What has been measured in macOS
 
@@ -66,6 +67,9 @@ Measured from 2x captures; "pt" is a logical pixel. Accurate to about 1 pt.
 | Menu row | 24 pt; separators 1 pt, inset 16 pt, in an 11 pt gap |
 | Menu highlight | solid blue, 5 pt inside the menu, corner radius 7; text 16 pt from the menu edge |
 | Menu items that are on or off | a tick on the left when on, nothing when off; submenus marked by a thin chevron |
+| Slider | knob 20 by 16 pt, track 6 pt; filled part in the accent, empty part light grey (about 1.4 : 1 in Light) |
+| Slider tick marks | dots 2 by 2 pt, 3 pt below the track; black at about 25% in Light, white at about 24% in Dark |
+| Control Center slider | a thin white bar with no knob |
 
 ## What KWin can do
 
@@ -141,6 +145,22 @@ What the toolkits allow ([D-33](design-decisions.md#d-33)):
   and draws the highlight with the `menuitem-normal` pieces.
 - **GTK 4** passes hover on to the tick, so a menu rule has to name `:hover` and `:checked:hover` too.
 - **Qt Quick** menus come from KDE's style; the extras style replaces the menu, its items and separators.
+
+## Sliders
+
+| | Before: Qt / GTK / Plasma | Now | macOS |
+| --- | --- | --- | --- |
+| Knob (px) | 28 by 18 / 26 by 16 / 30 by 20 | 20 by 16 | 20 by 16 |
+| Track (px) | 6, but 4 in Light / 6 / 6 | 6 | 6 |
+| Tick marks | lines / lines / none | dots, 1 by 2 (Qt) and 2 by 2 (GTK) | dots, 2 by 2 |
+| Glass while held (px) | 34 by 22 / 36 by 24 / 30 by 20 | 30 by 22, Plasma 20 by 16 | no capture |
+
+What the toolkits allow ([D-34](design-decisions.md#d-34)):
+
+- **Kvantum** draws a tick into a box 1 px wide, so a round one comes out as a small oval, and it leaves a short stub
+  of track beside the knob at 0% and 100%.
+- **Plasma** cannot enlarge the knob while it is held, and cannot show a knob only during a drag, so there is no
+  Control Center style.
 
 ## Glass settings that measure like macOS
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Draw the controls of the Kvantum theme and the Plasma style: buttons and text fields (D-27), tool buttons
-(D-30), checkboxes, radio buttons and switches (D-32), and menus (D-33). The GTK tick and radio dot are written too.
+(D-30), checkboxes, radio buttons and switches (D-32), menus (D-33), and the track and tick marks of sliders
+(D-34; the handles are make-slider-handles.py). The GTK tick and radio dot are written too.
 
 Only those elements are replaced, found by id; everything else in the drawings stays as it is. Heights and
 margins are not set here: see [PanelButtonCommand], [PanelButtonTool], [ToolbarButton], [LineEdit], [CheckBox],
@@ -38,6 +39,9 @@ DOT = 5
 # for what is on and a thin chevron for a submenu.
 MENU_TINT = 0.8
 MENU_HIGHLIGHT_RADIUS = 7       # frame.expansion in [MenuItem] is twice this
+
+# Sliders: a 6 px track with round ends (frame.top and the other sides in [Slider] are this), and round tick marks.
+TRACK_RADIUS = 3
 
 # A shape is a list of layers from the outside in: (width, colour, opacity). The last one, with width None,
 # fills the rest. A colour is "#rrggbb" or the name of a colour scheme class.
@@ -361,6 +365,26 @@ def draw_kvantum_menus(path, mode):
     rewrite(path, names, elements)
 
 
+def draw_kvantum_sliders(path, mode):
+    """The track of a slider, empty and filled, and its tick marks."""
+    light = mode == "Light"
+    ink = BLACK if light else WHITE
+    tracks = {
+        "slider-normal": [(None, ink, 0.13 if light else 0.14)],
+        "slider-toggled": [(None, "#0860f2" if light else "#315bef", 1)],
+        "slider-toggled-inactive": [(None, "#0852ce", 1) if light else (None, "#315bef", 0.5)],
+    }
+    elements = []
+    for row, (name, layers) in enumerate(tracks.items()):
+        elements += frame(name, layers, TRACK_RADIUS, 1000 + 100 * row, 2400, "")
+    # Kvantum draws a tick into a box 1 wide and 5 long; a circle that overhangs it comes out as a small dot
+    elements.append('<g id="slider-tick-normal" transform="translate(1000,2500)">'
+                    '<rect width="5" height="1" style="fill:none"/>'
+                    f'<circle cx="1" cy="0.5" r="1" style="fill:{ink};fill-opacity:0.45"/></g>')
+    # "slider-focus" was a ring for a 4 px track; the ring round the handle shows keyboard focus
+    rewrite(path, names_of([*tracks, "slider-focus"], "") + ["slider-tick-normal"], elements)
+
+
 def draw_plasma_checks(widgets, mode):
     ink = BLACK if mode == "Light" else WHITE
     highlight = 'class="ColorScheme-Highlight" fill="currentColor" style="fill:currentColor"'
@@ -466,6 +490,7 @@ def main():
         draw_plasma(widgets / "lineedit.svgz", fields, {"base": (4, 8), "focus": (0.1, 0.1), "hover": (0.1, 0.1)})
         draw_kvantum_checks(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
         draw_kvantum_menus(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
+        draw_kvantum_sliders(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
         draw_plasma_checks(widgets, mode)
         draw_plasma_switch(widgets / "switch.svgz")
     draw_gtk_marks(root / "gtk" / "assets" / "scalable")

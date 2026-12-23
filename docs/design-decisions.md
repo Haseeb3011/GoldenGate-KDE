@@ -128,7 +128,8 @@ refined pill and a refined squircle next to each other and asked for whichever i
 and says that the knob ["transforms into Liquid Glass during interaction"](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass).
 The shape was measured from Apple's own material: a superellipse with exponent about 2.3 (a pill is 2.0). Nothing of
 Apple's is in the repository; the handles are drawn by our script.
-**How.** `tools/make-slider-handles.py` writes all three toolkits from one design, so they stay in step.
+**How.** `tools/make-slider-handles.py` writes all three toolkits from one design, so they stay in step. The sizes
+were reduced to macOS's in [D-34](#d-34).
 **Limits,** all from the toolkits: the Plasma handle cannot grow or bend the track, and a disabled Plasma slider shows
 a faint lens instead of a solid knob, because held and disabled share one element; a held vertical Kvantum slider bends the track at the
 top although it fills from the bottom; GTK 3 has no bend on vertical sliders, and has it on the wrong side of an
@@ -370,3 +371,19 @@ fallback were not part of this round.
     once one has an icon or tick, and shortcuts use KDE's key names and are not much greyer than the label.
   - Qt Quick apps: the menu is opaque, and it has this design only with `--switches` ([D-08](#d-08-core-is-plain-files-extras-are-opt-in-2026-12-18)).
   - GTK apps: the menu fill is unchanged; in Dark it is a shade lighter than the Qt one.
+
+<a id="d-34"></a>
+## D-34 Sliders at macOS sizes (user decision, 2026-12-23)
+
+- **Decision:** the knob is 20 by 16 px in Qt, GTK and Plasma, the track is 6 px with round ends in all of them, and
+  tick marks are dots. The held glass is 30 by 22 px in Qt and GTK and the size of the knob in Plasma. The shape and
+  the glass effect of [D-15](#d-15) stay.
+- **Why:** the knob was 30 to 50% wider than macOS's and differed between the three toolkits. Chosen after seeing
+  current, suggested and macOS side by side.
+- **Where:** `tools/make-slider-handles.py` (handles), `tools/make-controls.py` (Kvantum track and ticks),
+  `[Slider]` and the handle sizes in the kvconfig files, `scale` in `gtk/sass/gtk/_common-3.0.scss` and
+  `_common-4.0.scss`.
+- **Limits:**
+  - A smaller knob is a smaller thing to grab, and in Plasma the glass is smaller than before.
+  - Qt apps: the dots are small ovals, and a short stub of track shows beside the knob at 0% and 100%.
+  - Plasma pop-ups keep a knob; macOS Control Center has none.

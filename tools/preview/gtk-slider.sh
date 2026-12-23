@@ -9,6 +9,8 @@ import sys, importlib.machinery as m, importlib.util as u
 l = m.SourceFileLoader('sync', sys.argv[1] + '/bin/goldengate-sync'); g = u.module_from_spec(u.spec_from_loader('sync', l)); l.exec_module(g)
 sys.exit(0 if g.build_gtk(tuple(map(int, sys.argv[2].split(','))), False) else 'the GTK theme did not build')
 PY
+# an installed gtk.css in the scratch home would override GTK_THEME (DEV-15)
+export XDG_CONFIG_HOME="$D/render-config"; rm -rf "$XDG_CONFIG_HOME"; mkdir -p "$XDG_CONFIG_HOME"
 rm -f "$XDG_RUNTIME_DIR"/ggk*; kwin_wayland --virtual --width 1600 --height 900 --no-lockscreen --socket ggk > "$OUT-kwin.log" 2>&1 & KW=$!
 until [ -S "$XDG_RUNTIME_DIR/ggk" ]; do kill -0 $KW || exit 1; sleep .05; done
 export WAYLAND_DISPLAY=ggk GDK_BACKEND=wayland GSK_RENDERER=cairo; P=(); FAIL=0

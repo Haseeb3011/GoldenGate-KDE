@@ -25,9 +25,9 @@ apps look like one system.
   macOS-coloured close, minimize and maximize buttons, on the right. Dolphin gets a Kvantum-only look
   with a glass sidebar and toolbar over an opaque file area.
 - **Consistent controls.** Switches, progress bars, sliders, checkboxes and radio buttons share one
-  design in Plasma popups, Kvantum apps and System Settings. MacTahoe had three different switches. Slider
-  handles are white squircles that turn into a clear glass lens while you drag them, and right-click menus
-  and tooltips use the same glass tint as the dock.
+  design in Plasma popups, Kvantum apps and System Settings. MacTahoe had three different switches. Sliders
+  have macOS sizes, dot tick marks and white squircle handles that turn into a clear glass lens while you drag
+  them, and right-click menus and tooltips use the same glass tint as the dock.
 - **One button and field design.** Buttons and text fields are the same height and shape in Qt apps, GTK apps
   and Plasma widgets, with white (in Dark: dark) bordered fields and a soft focus ring.
 - **macOS-style menus.** A solid accent highlight with rounded corners, a tick for what is on, a thin arrow for
