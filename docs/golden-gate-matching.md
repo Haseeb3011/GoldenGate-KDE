@@ -34,7 +34,8 @@ Last updated: 2026-12-23.
 | Menu bar background | **applied** | shaded 70% Dark / 55% Light, dock's shape and edge, [D-29](design-decisions.md#d-29), [GG-049](issues.md#gg-049) |
 | Blur and glass effect | **decided** | tuned "edge" at strength 1 ([D-26](design-decisions.md#d-26)); used in all comparisons from now on |
 | Buttons and text fields | **applied** | 26 px, [D-27](design-decisions.md#d-27), [GG-050](issues.md#gg-050), [GG-051](issues.md#gg-051) |
-| Other controls (toolbar and segmented buttons, checkboxes, switches, sliders, tabs, lists, scrollbars, menus) | not started | |
+| Toolbar and segmented buttons | **applied** | capsules in Qt and GTK, grey selection (a pill in GTK, square inside a Qt capsule), [D-30](design-decisions.md#d-30), [GG-052](issues.md#gg-052) |
+| Other controls (checkboxes, switches, sliders, tabs, lists, scrollbars, menus) | not started | |
 
 ## What has been measured in macOS
 
@@ -53,6 +54,8 @@ Measured from 2x captures; "pt" is a logical pixel. Accurate to about 1 pt.
 | Push button | 24 pt tall (20 in alerts, 27 and pill-shaped for a large default button), radius about 6; light grey fill, no border; default: solid blue, white text |
 | Text field | 24 to 26 pt tall, radius about 7; white with a thin light border (a darker fill in Dark, from Apple's macOS 26 art) |
 | Focus ring | about 3 pt, the accent at half strength |
+| Toolbar capsule | 36 pt tall, fully round; single buttons are circles; 8 pt between groups |
+| Selected pill in a capsule | 28 pt tall, 4 pt inside; light grey, normal text; separators 1 by 20 pt between the others |
 
 ## What KWin can do
 

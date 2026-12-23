@@ -30,6 +30,8 @@ apps look like one system.
   and tooltips use the same glass tint as the dock.
 - **One button and field design.** Buttons and text fields are the same height and shape in Qt apps, GTK apps
   and Plasma widgets, with white (in Dark: dark) bordered fields and a soft focus ring.
+- **Toolbar buttons in capsules.** As on macOS, neighbouring toolbar buttons in Qt and GTK apps share one
+  round-ended shape, and the selected one is marked in grey.
 - **One loading spinner.** Eight grey spokes, as on macOS, in the Plasma panel and popups and on the login
   splash. With the extras, GTK apps and Qt Quick apps such as System Settings use it too.
 - **Optional extras.** The theme itself is plain files. If you want, the accent can follow your wallpaper

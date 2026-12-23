@@ -1,0 +1,118 @@
+// Header bar buttons in capsules, as in macOS Golden Gate (D-30). Linked groups and toggle groups share one
+// round-ended shape with a pill on the selected button; single icon buttons are circles.
+// The selectors are long on purpose: they have to outrank the .linked corner rules of the base theme.
+
+$capsule_fill: if($variant == 'light', rgba(black, 0.05), rgba(white, 0.07));
+$capsule_rim: if($variant == 'light', rgba(black, 0.07), rgba(white, 0.1));
+$capsule_hover: if($variant == 'light', rgba(black, 0.05), rgba(white, 0.07));
+$capsule_pick: if($variant == 'light', rgba(black, 0.09), rgba(white, 0.115));
+// Dark cannot take a stronger fill and stay readable, so the pill gets an edge
+$capsule_pick_edge: if($variant == 'light', none, inset 0 0 0 1px rgba(white, 0.14));
+$capsule_line: if($variant == 'light', rgba(black, 0.14), rgba(white, 0.16));
+
+%capsule {
+  background-color: $capsule_fill;
+  background-image: none;
+  border: none;
+  border-radius: 9999px;
+  box-shadow: inset 0 0 0 1px $capsule_rim;
+}
+
+%capsule_segment {
+  min-height: 26px;
+  margin: 0;
+  border: none;
+  border-radius: 9999px;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  outline-offset: -2px;
+
+  &:hover { background-color: $capsule_hover; }
+
+  &:active,
+  &:checked {
+    background-color: $capsule_pick;
+    box-shadow: $capsule_pick_edge;
+  }
+}
+
+// a box.start or box.end of GtkHeaderBar and AdwHeaderBar; popovers and window buttons stay as they are
+headerbar > windowhandle > box box.start,
+headerbar > windowhandle > box box.end {
+  > box.linked:not(.vertical) {
+    @extend %capsule;
+    margin-top: 3px;
+    margin-bottom: 3px;
+    padding: 2px;
+
+    > button:not(.suggested-action):not(.destructive-action) {
+      &, &:first-child, &:last-child {
+        @extend %capsule_segment;
+        padding-top: 0;
+        padding-bottom: 0;
+      }
+
+      &.image-button { min-width: 34px; }
+    }
+
+    // a text field joined to a button keeps its look but not its own height
+    > entry {
+      min-height: 26px;
+      margin: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      border-radius: 9999px;
+    }
+  }
+
+  > button.image-button,
+  > widget > button.image-button,
+  > menubutton > button.image-button {
+    &:not(.suggested-action):not(.destructive-action) {
+      @extend %capsule;
+      min-width: 30px;
+      min-height: 30px;
+      margin-top: 3px;
+      margin-bottom: 3px;
+      padding: 0;
+
+      &:hover { background-color: $capsule_pick; }
+      &:active,
+      &:checked { background-color: $capsule_pick; box-shadow: inset 0 0 0 1px $capsule_line; }
+    }
+  }
+
+  // a menu button that also shows its arrow is wider than a circle
+  > menubutton > button.image-button:not(.suggested-action) { padding-left: 4px; padding-right: 4px; }
+}
+
+// GtkStackSwitcher is a capsule in the base theme already; here it gets the same fill and height as the others
+headerbar > windowhandle > box stackswitcher.linked:not(.vertical) {
+  @extend %capsule;
+  margin-top: 3px;
+  margin-bottom: 3px;
+  padding: 2px;
+
+  > button {
+    &, &:first-child, &:last-child {
+      @extend %capsule_segment;
+      padding-top: 0;
+      padding-bottom: 0;
+      border-image: none;
+    }
+  }
+}
+
+toggle-group:not(.flat) {
+  @extend %capsule;
+  padding: 2px;
+
+  > toggle { @extend %capsule_segment; }
+
+  > separator {
+    min-width: 1px;
+    margin: 5px 0;
+    background: $capsule_line;
+  }
+}

@@ -1,0 +1,88 @@
+// Header bar buttons in capsules, as in macOS Golden Gate (D-30). Linked groups share one round-ended shape
+// with a pill on the selected button; single icon buttons are circles.
+// The selectors are long on purpose: they have to outrank the .linked corner rules of the base theme.
+
+$capsule_fill: if($variant == 'light', rgba(black, 0.05), rgba(white, 0.07));
+$capsule_rim: if($variant == 'light', rgba(black, 0.07), rgba(white, 0.1));
+$capsule_hover: if($variant == 'light', rgba(black, 0.05), rgba(white, 0.07));
+$capsule_pick: if($variant == 'light', rgba(black, 0.09), rgba(white, 0.115));
+// Dark cannot take a stronger fill and stay readable, so the pill gets an edge
+$capsule_pick_edge: if($variant == 'light', none, inset 0 0 0 1px rgba(white, 0.14));
+$capsule_line: if($variant == 'light', rgba(black, 0.14), rgba(white, 0.16));
+
+%capsule {
+  background-color: $capsule_fill;
+  background-image: none;
+  border: none;
+  border-radius: 9999px;
+  box-shadow: inset 0 0 0 1px $capsule_rim;
+}
+
+%capsule_segment {
+  min-height: 26px;
+  margin: 0;
+  border: none;
+  border-radius: 9999px;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  outline-offset: -2px;
+
+  &:hover { background-color: $capsule_hover; }
+
+  &:active,
+  &:checked {
+    background-color: $capsule_pick;
+    box-shadow: $capsule_pick_edge;
+  }
+}
+
+// GTK 3 stretches header bar children to the bar, so the margins are what make them 30px high
+$capsule_margin: ($headerbar_size - 30px) / 2;
+
+// window buttons (.titlebutton) stay as they are
+headerbar > box.linked:not(.vertical),
+headerbar > box:not(.linked) > box.linked:not(.vertical) {
+  @extend %capsule;
+  margin-top: $capsule_margin;
+  margin-bottom: $capsule_margin;
+  padding: 2px;
+
+  > button:not(.suggested-action):not(.destructive-action) {
+    &, &:first-child, &:last-child {
+      @extend %capsule_segment;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
+    &.image-button { min-width: 34px; }
+  }
+
+  // a text field joined to a button keeps its look but not its own margins
+  > entry {
+    min-height: 26px;
+    margin: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-radius: 9999px;
+  }
+}
+
+// a GTK 3 menu button (.popup) is not always an .image-button
+headerbar > button.image-button,
+headerbar > button.popup:not(.text-button),
+headerbar > box:not(.linked) > button.image-button,
+headerbar > box:not(.linked) > button.popup:not(.text-button) {
+  &:not(.titlebutton):not(.suggested-action):not(.destructive-action) {
+    @extend %capsule;
+    min-width: 30px;
+    min-height: 30px;
+    margin-top: $capsule_margin;
+    margin-bottom: $capsule_margin;
+    padding: 0;
+
+    &:hover { background-color: $capsule_pick; }
+    &:active,
+    &:checked { background-color: $capsule_pick; box-shadow: inset 0 0 0 1px $capsule_line; }
+  }
+}

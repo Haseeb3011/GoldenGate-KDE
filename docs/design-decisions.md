@@ -309,3 +309,18 @@ fallback were not part of this round.
 - **How:** `tools/make-menubar.py` copies the unprefixed pieces; run it again after changing the panel drawing. The
   `south-` pieces are not used: they are taller, and the bar became about 39 px high with them instead of 32.
 
+<a id="d-30"></a>
+## D-30 Toolbar and segmented buttons in capsules (user decision, 2026-12-23)
+
+- **Decision:** toolbar buttons that sit together share one round-ended capsule, a single header button in GTK is a
+  circle, and the selected button is a grey pill with normal text. Capsules are about 30 px high (macOS: 36 pt).
+- **Why:** this is what Golden Gate does, and it was chosen after seeing current, suggested and macOS side by side.
+- **Where:** Kvantum `tbutton-*` (`tools/make-controls.py`) with `group_toolbar_buttons`, `frame.expansion=30` and the
+  text colours in the kvconfig files; the Plasma style `toolbutton-*`; `gtk/sass/gtk/_capsules-3.0.scss` and
+  `_capsules-4.0.scss` for header bars, view switchers and libadwaita toggle groups.
+- **Dark:** the pill has a thin edge instead of a stronger fill, so its label stays at 4.5 : 1 or more over plain white.
+- **Unchanged:** push buttons that stay selected are still blue, as in macOS settings panes.
+- **Limits:** Kvantum joins whatever buttons are neighbours. Inside a capsule it cannot draw a pill: a selected button
+  in the middle is a square block, and one at the end is rounded on its outer side only. Plasma widgets cannot join
+  buttons; only their hover and selected shapes changed.
+

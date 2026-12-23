@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Draw the buttons and text fields of the Kvantum theme and the Plasma style (D-27).
+"""Draw the buttons and text fields of the Kvantum theme and the Plasma style (D-27), and their tool buttons (D-30).
 
 Only those elements are replaced, found by id; everything else in the drawings stays as it is. Heights and
-margins are not set here: see [PanelButtonCommand] and [LineEdit] in the kvconfig files. The GTK theme has
-its own values in gtk/sass/.
+margins are not set here: see [PanelButtonCommand], [PanelButtonTool], [ToolbarButton] and [LineEdit] in the
+kvconfig files. The GTK theme has its own values in gtk/sass/.
 
 Kvantum colours that are blue are recoloured with the accent by bin/goldengate-sync, which expects each
 file's own base blue (KVANTUM_BASE there). The Plasma style uses colour scheme classes instead.
@@ -19,6 +19,11 @@ from pathlib import Path
 # drawing has to be this size too, or borders and rings come out thicker than drawn.
 RADIUS = 6
 EDGE = 32        # length of the stretched pieces
+
+# Tool buttons are round-ended: Kvantum joins neighbours in a toolbar into one capsule (group_toolbar_buttons),
+# and frame.expansion in [PanelButtonTool] and [ToolbarButton] is twice this.
+TOOL_RADIUS = 15
+PLASMA_TOOL_RADIUS = 12
 
 # A shape is a list of layers from the outside in: (width, colour, opacity). The last one, with width None,
 # fills the rest. A colour is "#rrggbb" or the name of a colour scheme class.
@@ -47,6 +52,35 @@ def kvantum_shapes(mode):
         "lineedit-focused": [(3, accent, 0.5 if light else 0.65), (None, field, field_alpha)],
     }
     return buttons, fields
+
+
+def kvantum_tool_shapes(mode):
+    """The capsule a toolbar group sits in, and the pill inside it that marks the selected button."""
+    light = mode == "Light"
+    ink = BLACK if light else WHITE
+    capsule, hover, selected, rim = (0.05, 0.08, 0.11, 0.07) if light else (0.07, 0.10, 0.115, 0.10)
+    # Dark cannot take a stronger fill (the label would drop under 4.5:1 over white), so the pill gets an edge
+    edge = selected if light else 0.14
+    pill = [(1, ink, rim), (2, ink, capsule), (1, ink, edge), (None, ink, selected)]
+    return {
+        "tbutton-normal": [(1, ink, rim), (None, ink, capsule)],
+        "tbutton-normal-inactive": [(1, ink, rim), (None, ink, capsule)],
+        "tbutton-focused": [(1, ink, rim), (None, ink, hover)],
+        "tbutton-pressed": [(1, ink, rim), (None, ink, selected)],
+        "tbutton-toggled": pill,
+        "tbutton-toggled-inactive": pill,
+    }
+
+
+def plasma_tool_shapes(mode):
+    """Flat tool buttons in widgets. Plasma cannot join them into a capsule."""
+    light = mode == "Light"
+    text = "ColorScheme-Text"
+    return {
+        "toolbutton-hover": [(None, text, 0.07 if light else 0.09)],
+        "toolbutton-pressed": [(None, text, 0.11 if light else 0.18)],
+        "toolbutton-focus": [(None, text, 0.07 if light else 0.09)],
+    }
 
 
 def plasma_shapes(mode):
@@ -158,9 +192,12 @@ def draw_kvantum(path, mode):
     # the little triangle Kvantum puts in the corner of a default button
     elements.append(box("button-default-indicator", 2000, 0, 12, 12))
     # Kvantum rounds a frame up to frame.expansion only where the theme has this marker
-    markers = ["expand-button-normal", "expand-button-default", "expand-lineedit-normal"]
+    markers = ["expand-button-normal", "expand-button-default", "expand-lineedit-normal", "expand-tbutton-normal"]
     elements += [box(name, 2000, 20 * (i + 1), 10, 10) for i, name in enumerate(markers)]
-    rewrite(path, names_of([*buttons, *fields], "") + ["button-default-indicator"] + markers, elements)
+    tools = kvantum_tool_shapes(mode)
+    for row, (name, layers) in enumerate(tools.items()):
+        elements += frame(name, layers, TOOL_RADIUS, 1000 + 80 * row, 1600, "")
+    rewrite(path, names_of([*buttons, *fields, *tools], "") + ["button-default-indicator"] + markers, elements)
 
 
 def draw_plasma(path, shapes, margins):
@@ -176,6 +213,14 @@ def draw_plasma(path, shapes, margins):
     rewrite(path, names, elements)
 
 
+def draw_plasma_tools(path, shapes):
+    """Replaces the drawings only; the margin hints of the tool buttons stay as they are."""
+    elements = []
+    for row, (name, layers) in enumerate(shapes.items()):
+        elements += frame(name, layers, PLASMA_TOOL_RADIUS, 1000 + 80 * row, 1600, "-center")
+    rewrite(path, names_of(shapes, "-center"), elements)
+
+
 def main():
     root = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent)
     for mode, name in (("Light", "GoldenGate"), ("Dark", "GoldenGateDark")):
@@ -183,6 +228,7 @@ def main():
         widgets = root / "plasma" / "desktoptheme" / f"GoldenGate-{mode}" / "widgets"
         buttons, fields = plasma_shapes(mode)
         draw_plasma(widgets / "button.svgz", buttons, {n: (4, 10) for n in buttons})
+        draw_plasma_tools(widgets / "button.svgz", plasma_tool_shapes(mode))
         # near-zero margins keep the hover and focus drawings on the field instead of around it
         draw_plasma(widgets / "lineedit.svgz", fields, {"base": (4, 8), "focus": (0.1, 0.1), "hover": (0.1, 0.1)})
 

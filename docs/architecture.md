@@ -32,7 +32,7 @@ qml/                       the Qt Quick style org.goldengate.controls and a logi
 bin/goldengate-sync        the accent/GTK/button sync script (extras)
 tools/make-slider-handles.py       draws the slider handles for Kvantum, the Plasma style and GTK (re-runnable)
 tools/make-corners.py      draws the continuous corners of the Plasma pop-ups and panels (re-runnable)
-tools/make-controls.py     draws the buttons and text fields for Kvantum and the Plasma style (re-runnable)
+tools/make-controls.py     draws the buttons, text fields and tool buttons for Kvantum and the Plasma style (re-runnable)
 tools/make-menubar.py      draws the Plasma top panel from the panel drawing, with a stronger tint (re-runnable)
 tools/make-wallpapers.py   draws the wallpapers and the splash and login backgrounds (re-runnable)
 tools/roundtrip.sh         install and uninstall round trip, in a throwaway home (dev only)

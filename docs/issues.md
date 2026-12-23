@@ -61,6 +61,7 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 | [GG-049](#gg-049) | look | Menu bar text can disappear into the wallpaper | fixed |
 | [GG-050](#gg-050) | look | Light: the default button in Qt apps was barely marked | fixed |
 | [GG-051](#gg-051) | look | GTK 3 apps showed orange placeholder text | fixed |
+| [GG-052](#gg-052) | contrast | Light: a selected tool button in Qt apps could not be read | fixed |
 | [DEV-01](#dev-01) | testing | A scratch HOME alone still reaches the real session | fixed (rule) |
 | [DEV-02](#dev-02) | testing | plasmashell black desktop, 0 panels | fixed |
 | [DEV-03](#dev-03) | testing | Screen size and scale ignored | fixed |
@@ -671,6 +672,17 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
   inherited from the MacTahoe GTK theme.
 - **Fix:** a solid grey (GTK 3 ignores transparency in this colour).
 - **Verified:** GTK 3 renders in Dark and Light.
+
+<a id="gg-052"></a>
+### GG-052 Light: a selected tool button in Qt apps could not be read
+
+- **Found:** 2026-12-23, the toolbar and segmented button review.
+- **Symptom:** in Light, a selected tool button with text had white letters on a pale fill, 1.7 : 1.
+- **Cause:** `[PanelButtonTool]` in `GoldenGate.kvconfig` had `text.toggle.color=#ffffff`, written for a solid fill,
+  over a `tbutton-toggled` drawing that was only a light tint.
+- **Fix:** normal text on a grey pill in Light and Dark ([D-30](design-decisions.md#d-30)).
+- **Verified:** renders in Dark and Light on the Golden Gate wallpaper, and with no blur over plain white (Dark,
+  4.6 : 1) and plain black (Light, 6.7 : 1).
 
 ## Development and testing
 

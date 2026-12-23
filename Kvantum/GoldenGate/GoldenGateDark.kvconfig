@@ -7,7 +7,7 @@ left_tabs=false
 attach_active_tab=false
 mirror_doc_tabs=true
 joined_inactive_tabs=false
-group_toolbar_buttons=false
+group_toolbar_buttons=true
 spread_progressbar=true
 composite=true
 menu_shadow_depth=4
@@ -175,24 +175,25 @@ min_height=28
 
 [PanelButtonTool]
 inherits=PanelButtonCommand
-interior.element=button
+interior.element=tbutton
 frame=true
-frame.element=button
+frame.element=tbutton
 frame.top=3
 frame.bottom=3
 frame.left=3
 frame.right=3
-text.normal.color=#dedede
-text.focus.color=#ffffff
-text.press.color=#ffffff
-text.toggle.color=#ffffff
+text.normal.color=#f2f2f2
+text.focus.color=#f2f2f2
+text.press.color=#f2f2f2
+text.toggle.color=#f2f2f2
 text.normal.inactive.color=#dedede74
-text.toggle.inactive.color=#ffffff74
+text.toggle.inactive.color=#f2f2f299
 indicator.element=arrow
 indicator.size=8
 text.margin.left=6
 text.margin.right=6
 min_height=28
+frame.expansion=30
 
 [Toolbar]
 inherits=PanelButtonCommand
@@ -222,17 +223,18 @@ frame.top=4
 frame.bottom=4
 frame.left=6
 frame.right=6
-text.press.color=#ffffff
-text.toggle.color=#ffffff
-text.normal.color=#dedede
-text.focus.color=#ffffff
+text.press.color=#f2f2f2
+text.toggle.color=#f2f2f2
+text.normal.color=#f2f2f2
+text.focus.color=#f2f2f2
 text.normal.inactive.color=#aaaaaa
-text.toggle.inactive.color=#aaaaaa
+text.toggle.inactive.color=#f2f2f299
 indicator.element=arrow
 indicator.size=8
 text.margin.left=6
 text.margin.right=6
 min_height=28
+frame.expansion=30
 
 [ToolbarLineEdit]
 frame.element=lineedit
