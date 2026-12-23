@@ -120,7 +120,7 @@ What runs `goldengate-sync` ([D-23](design-decisions.md#d-23)):
 
 The login script of `--switches` uses the style only if KDE's `qqc2-desktop-style` is found. It loads it once with the
 Qt 6 `qml` tool, whatever the distribution calls it; without that tool the style is used unchecked, and the installer
-says so.
+says so. It checks again whenever one of the KDE files the style builds on changes, the menu files included.
 
 `--gtk` also changes one setting outside the theme ([D-17](design-decisions.md#d-17)), and only if the theme was built:
 

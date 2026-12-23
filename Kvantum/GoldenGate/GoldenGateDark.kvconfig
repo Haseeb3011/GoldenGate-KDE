@@ -643,8 +643,9 @@ frame.top=3
 frame.bottom=3
 frame.left=3
 frame.right=3
-frame.expansion=0
+frame.expansion=14
 min_height=6
+indicator.size=10
 
 [ComboBox]
 inherits=PanelButtonCommand

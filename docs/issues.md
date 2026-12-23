@@ -65,6 +65,7 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 | [GG-053](#gg-053) | gtk | GTK 4 apps drew the tick, dash and radio dot in black | fixed |
 | [GG-054](#gg-054) | contrast | Light: checked boxes in Qt apps were pale once the accent helper had run | fixed |
 | [GG-055](#gg-055) | controls | A grey sliver beside the knob of a switched-on Plasma switch | fixed |
+| [GG-056](#gg-056) | contrast | Qt and Plasma right-click menus are hard to read over a white or black window | fixed |
 | [DEV-01](#dev-01) | testing | A scratch HOME alone still reaches the real session | fixed (rule) |
 | [DEV-02](#dev-02) | testing | plasmashell black desktop, 0 panels | fixed |
 | [DEV-03](#dev-03) | testing | Screen size and scale ignored | fixed |
@@ -709,8 +710,9 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
   used `#315bef`, the Dark file's blue, so they were shifted past the accent.
 - **Fix:** drawn in `#0860f2` by `tools/make-controls.py`. The tick is now at 5.4 : 1 with the default accent.
 - **Verified:** renders in Dark and Light.
-- **Lesson:** a new blue in a Kvantum file must be that file's base blue (`KVANTUM_BASE`). Menu item drawings in the
-  Light file still use `#315bef`.
+- **Lesson:** a new blue in a Kvantum file must be that file's base blue (`KVANTUM_BASE`). The menu
+  highlight, which used `#315bef` in the Light file, was redrawn in `#0860f2` with the menus
+  ([D-33](design-decisions.md#d-33)).
 
 <a id="gg-055"></a>
 ### GG-055 A grey sliver beside the knob of a switched-on Plasma switch
@@ -721,6 +723,19 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 - **Fix:** the track ends in `widgets/switch.svgz` are drawn 1 px in, so both cover the same area.
 - **Verified:** renders in Dark and Light.
 - **Related:** [D-32](design-decisions.md#d-32).
+
+<a id="gg-056"></a>
+### GG-056 Qt and Plasma right-click menus are hard to read over a white or black window
+
+- **Found:** 2026-12-23, the menu review, rendered over plain white and black with no blur effect.
+- **Symptom:** a Dark menu over a white window has its text at 2.5 : 1, a Light one over a black window at 3.7 : 1,
+  and greyed-out items nearly vanish. GTK menus are not affected.
+- **Cause:** the Kvantum menu fill is only 50% opaque in Dark and 55% in Light.
+- **Fix:** the fill of the menu drawings is 80% opaque in both modes (`MENU_TINT` in `tools/make-controls.py`).
+- **Verified:** renders over white, black and the wallpaper, no blur: 6.7 : 1 (Dark over white) and 7.8 : 1 (Light
+  over black); greyed-out items 2.2 to 2.6 : 1, from 1.1 to 1.8.
+- **Lesson:** judge a translucent fill on plain white and black without the blur effect, not on the wallpaper.
+- **Related:** [D-33](design-decisions.md#d-33).
 
 ## Development and testing
 
@@ -829,7 +844,9 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 - **Menus and tooltips have two sets of frame pieces** in a Kvantum SVG: `*-normal-*` and, for popups with a shadow,
   `*-shadow-*`. Change both ([GG-031](#gg-031)). Only a real window shows the second set: use `popups.sh`.
 - **No popups on Wayland without input.** A `QMenu::popup()` needs an input serial, which a script cannot
-  produce in the nested session, so the menu never appears. A frameless window is not translucent, so it is
+  produce in the nested session, so the menu never appears. GTK is easier: a GTK 4 popover with `autohide` off
+  pops up anyway, and a GTK 3 `popup_at_rect` does if it is called while its window is active (activating another
+  window closes it). Kvantum greys a menu whose window is not active. A frameless window is not translucent, so it is
   not representative either. Check menus with `widgets-test menugrab` (paints the menu offscreen with
   Kvantum on a transparent pixmap) and composite it over a blurred wallpaper crop. Tooltips do work
   (`widgets-test tip`).

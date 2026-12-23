@@ -3678,14 +3678,7 @@
   <g id="radio-normal" transform="matrix(2,0,0,2,1080,2200)"><rect width="16" height="16" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="16" height="16" rx="8" ry="8" style="fill:#ffffff;fill-opacity:0.1;stroke:none"/></g>
   <g id="radio-focused" transform="matrix(2,0,0,2,1120,2200)"><rect width="16" height="16" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="16" height="16" rx="8" ry="8" style="fill:#ffffff;fill-opacity:0.2;stroke:none"/></g>
   <g id="checkbox-focused" transform="matrix(2,0,0,2,1040,2200)"><rect width="16" height="16" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="16" height="16" rx="5" ry="5" style="fill:#ffffff;fill-opacity:0.2;stroke:none"/></g>
-  <use
-     height="100%"
-     width="100%"
-     transform="translate(-1.0000175,109.99997)"
-     id="menu-checkbox-checked-normal"
-     xlink:href="#checkbox-checked-normal"
-     y="0"
-     x="0" />
+  <g id="menu-checkbox-checked-normal" transform="matrix(2,0,0,2,1480,2200)"><rect width="16" height="16" style="fill:#000000;fill-opacity:0"/><path d="M 4.25,8.5 L 6.9,12 L 11.75,4.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="fill:none"/></g>
   <use
      height="100%"
      width="100%"
@@ -3694,46 +3687,11 @@
      xlink:href="#checkbox-tristate-normal"
      y="0"
      x="0" />
-  <use
-     height="100%"
-     width="100%"
-     transform="translate(5.9999456,109.99998)"
-     id="menu-radio-checked-normal"
-     xlink:href="#radio-checked-normal"
-     y="0"
-     x="0" />
-  <use
-     height="100%"
-     width="100%"
-     transform="translate(-1.0000175,109.99997)"
-     id="menu-checkbox-normal"
-     xlink:href="#checkbox-normal"
-     y="0"
-     x="0" />
-  <use
-     height="100%"
-     width="100%"
-     transform="translate(1.9999809,110)"
-     id="menu-radio-normal"
-     xlink:href="#radio-normal"
-     y="0"
-     x="0" />
-  <use
-     height="100%"
-     width="100%"
-     transform="translate(1.9999809,110)"
-     id="menu-radio-focused"
-     xlink:href="#radio-focused"
-     y="0"
-     x="0" />
-  <use
-     height="100%"
-     width="100%"
-     transform="translate(-1.0000175,109.99997)"
-     id="menu-checkbox-focused"
-     xlink:href="#checkbox-focused"
-     y="0"
-     x="0" />
+  <g id="menu-radio-checked-normal" transform="matrix(2,0,0,2,1640,2200)"><rect width="16" height="16" style="fill:#000000;fill-opacity:0"/><path d="M 4.25,8.5 L 6.9,12 L 11.75,4.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="fill:none"/></g>
+  <g id="menu-checkbox-normal" transform="matrix(2,0,0,2,1400,2200)"><rect width="16" height="16" style="fill:#000000;fill-opacity:0"/></g>
+  <g id="menu-radio-normal" transform="matrix(2,0,0,2,1560,2200)"><rect width="16" height="16" style="fill:#000000;fill-opacity:0"/></g>
+  <g id="menu-radio-focused" transform="matrix(2,0,0,2,1600,2200)"><rect width="16" height="16" style="fill:#000000;fill-opacity:0"/></g>
+  <g id="menu-checkbox-focused" transform="matrix(2,0,0,2,1440,2200)"><rect width="16" height="16" style="fill:#000000;fill-opacity:0"/></g>
   <use
      height="100%"
      width="100%"
@@ -4357,13 +4315,13 @@
   <path
      d="m 156,515.99998 h 48 v 48.00004 h -48 z"
      id="menu-normal"
-     style="opacity:0.5;fill:#1c1c1c;fill-opacity:1;fill-rule:evenodd;stroke:none" />
+     style="opacity:0.8;fill:#1c1c1c;fill-opacity:1;fill-rule:evenodd;stroke:none" />
   <g
      transform="matrix(1.499999,0,0,1,-27.38538,-187.75301)"
      id="menu-normal-left">
     <path
        d="m 116.257,703.753 h 6 v 48 h -6 z"
-       style="opacity:0.5;fill:#1c1c1c;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
+       style="opacity:0.8;fill:#1c1c1c;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
        id="path9036" />
     <rect x="116.257" y="703.753" width="0.667" height="48" style="opacity:0.15;fill:#ffffff;stroke:none" id="menu-edge-left" />
   </g>
@@ -4372,7 +4330,7 @@
      id="menu-normal-topleft"
      style="opacity:1;stroke:none;stroke-width:1">
     <path
-       style="opacity:0.5;fill:#1c1c1c;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
+       style="opacity:0.8;fill:#1c1c1c;fill-opacity:1;fill-rule:evenodd;stroke-width:1"
        d="m 122.25573,698.75378 c -3.32289,10e-4 -5.99768,2.6768 -5.99768,6.00001 h 6.00002 z"
        id="path3597" />
     <path d="m 122.25573,698.75378 c -3.32289,10e-4 -5.99768,2.6768 -5.99768,6.00001 h 0.667 c 0,-2.95 2.38,-5.334 5.331,-5.334 z" style="opacity:0.15;fill:#ffffff;stroke:none" id="menu-edge-topleft" />
@@ -4439,7 +4397,7 @@
     <path
        id="path4382-5"
        d="M 62.74998,879.45275 H 112.75 v 5.99991 H 62.74999 Z"
-       style="display:inline;fill:#1c1c1c;fill-opacity:1;stroke:none;stroke-width:0.755926;opacity:0.5" />
+       style="display:inline;fill:#1c1c1c;fill-opacity:1;stroke:none;stroke-width:0.755926;opacity:0.8" />
     <path
        style="display:inline;opacity:0.15;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:0.617115"
        d="M 62.74998,879.45275 H 112.75 v 0.66639 H 62.74999 Z"
@@ -4463,7 +4421,7 @@
        style="color:#000000;clip-rule:nonzero;display:inline;overflow:visible;visibility:visible;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:#000000;solid-opacity:1;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0.506181;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto;enable-background:accumulate;opacity:0.25"
        d="m 109.00005,506.00055 v 1 a 9.0000003,8.9998017 0 0 1 9,9 h 1 a 9.9999931,9.9997724 0 0 0 -10,-10 z" />
     <path
-       style="fill:#1c1c1c;opacity:0.5"
+       style="fill:#1c1c1c;opacity:0.8"
        d="m 118.00004,516 a 9.0000003,8.9998017 0 0 0 -9,-8.9998 V 516 Z"
        id="path4714-2" />
     <path
@@ -4795,74 +4753,6 @@
      id="toolbar-normal-inactive-topright"
      d="m 73.999826,351 3e-4,0.37036 v 0 V 355 h 32.000004 l -3e-4,-4 z"
      style="fill:#242424;fill-opacity:0" />
-  <g
-     id="menuitem-normal-left"
-     transform="translate(64.418654,32.628013)">
-    <path
-       id="menuitem-normal-left2"
-       d="M 184,504.00005 V 512 h -8 v -8 z"
-       style="opacity:1;fill:#315bef;fill-opacity:1" />
-  </g>
-  <g
-     id="menuitem-normal-bottomleft"
-     transform="translate(64.418654,32.628013)">
-    <path
-       id="menuitem-normal-bottomleft2"
-       d="m 184,520 c -8,0 -8,-8 -8,-8 h 8 z"
-       style="opacity:1;fill:#315bef;fill-opacity:1" />
-  </g>
-  <g
-     id="menuitem-normal-topleft"
-     transform="translate(64.418654,32.628013)">
-    <path
-       id="menuitem-normal-topleft2"
-       d="m 176,504 c 0,0 0,-8 8,-8 v 8 z"
-       style="opacity:1;fill:#315bef;fill-opacity:1" />
-  </g>
-  <g
-     id="menuitem-normal-bottom"
-     transform="translate(39.418654,32.628013)">
-    <path
-       id="menuitem-normal-bottom2"
-       d="m 209,512 h 7.99995 v 8 h -8 z"
-       style="opacity:1;fill:#315bef;fill-opacity:1" />
-  </g>
-  <g
-     id="menuitem-normal-top"
-     transform="translate(39.418654,32.628013)">
-    <path
-       id="menuitem-normal-top2"
-       d="M 216.99995,504 H 209 v -8 h 8 z"
-       style="opacity:1;fill:#315bef;fill-opacity:1" />
-  </g>
-  <path
-     id="menuitem-normal"
-     d="m 248.41865,544.62801 v -8 h 8 v 8 z"
-     style="fill:#315bef;fill-opacity:1" />
-  <g
-     id="menuitem-normal-right"
-     transform="translate(64.418654,32.628013)">
-    <path
-       id="menuitem-normal-right2"
-       d="m 192,504 v 7.99995 h 8 v -8 z"
-       style="opacity:1;fill:#315bef;fill-opacity:1" />
-  </g>
-  <g
-     id="menuitem-normal-bottomright"
-     transform="translate(64.418654,32.628013)">
-    <path
-       id="menuitem-normal-bottomright2"
-       d="M 192,519.99989 C 200,520 199.99979,512 199.99979,512 H 192 Z"
-       style="opacity:1;fill:#315bef;fill-opacity:1" />
-  </g>
-  <g
-     id="menuitem-normal-topright"
-     transform="translate(64.418654,32.628013)">
-    <path
-       id="menuitem-normal-topright2"
-       d="M 199.99979,503.99989 C 199.99979,503.99989 200,496 192,496 v 7.99978 z"
-       style="opacity:1;fill:#315bef;fill-opacity:1" />
-  </g>
   <g
      id="tab-normal-topleft"
      transform="matrix(0.75,0,0,1,110.66131,237)">
@@ -6380,7 +6270,7 @@
   <g id="checkbox-tristate-normal-inactive" transform="matrix(2,0,0,2,1320,2200)"><rect width="16" height="16" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="16" height="16" rx="5" ry="5" style="fill:#ffffff;fill-opacity:0.2;stroke:none"/><rect x="4" y="7.5" width="8" height="2" rx="1" ry="1" style="fill:#000000;fill-opacity:0.15;filter:url(#filter4)"/><rect x="4" y="7" width="8" height="2" rx="1" ry="1" style="fill:#ffffff;fill-opacity:1;stroke:none"/></g>
   <g id="checkbox-checked-normal-inactive" transform="matrix(2,0,0,2,1280,2200)"><rect width="16" height="16" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="16" height="16" rx="5" ry="5" style="fill:#ffffff;fill-opacity:0.2;stroke:none"/><path d="M 4.25,8.5 L 6.9,12 L 11.75,4.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="fill:none"/></g>
   <g id="radio-checked-normal-inactive" transform="matrix(2,0,0,2,1360,2200)"><rect width="16" height="16" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="16" height="16" rx="8" ry="8" style="fill:#ffffff;fill-opacity:0.2;stroke:none"/><rect x="5.5" y="6" width="5" height="5" rx="2.5" ry="2.5" style="fill:#000000;fill-opacity:0.15;filter:url(#filter24)"/><rect x="5.5" y="5.5" width="5" height="5" rx="2.5" ry="2.5" style="fill:#ffffff;fill-opacity:1;stroke:none"/></g>
-  <g id="menu-checkbox-checked-focused" transform="matrix(2,0,0,2,1400,2200)"><rect width="16" height="16" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="16" height="16" rx="5" ry="5" style="fill:#597bf2;fill-opacity:1;stroke:none"/><path d="M 4.25,8.5 L 6.9,12 L 11.75,4.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="fill:none"/></g>
+  <g id="menu-checkbox-checked-focused" transform="matrix(2,0,0,2,1520,2200)"><rect width="16" height="16" style="fill:#000000;fill-opacity:0"/><path d="M 4.25,8.5 L 6.9,12 L 11.75,4.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="fill:none"/></g>
   <g
      id="item-checkbox-tristate-focused"
      transform="matrix(2.0000006,0,0,2.0000006,1073,289.27564)">
@@ -6419,7 +6309,7 @@
        y="40.000088"
        ry="1" />
   </g>
-  <g id="menu-radio-checked-focused" transform="matrix(2,0,0,2,1440,2200)"><rect width="16" height="16" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="16" height="16" rx="8" ry="8" style="fill:#597bf2;fill-opacity:1;stroke:none"/><rect x="5.5" y="6" width="5" height="5" rx="2.5" ry="2.5" style="fill:#000000;fill-opacity:0.15;filter:url(#filter24)"/><rect x="5.5" y="5.5" width="5" height="5" rx="2.5" ry="2.5" style="fill:#ffffff;fill-opacity:1;stroke:none"/></g>
+  <g id="menu-radio-checked-focused" transform="matrix(2,0,0,2,1680,2200)"><rect width="16" height="16" style="fill:#000000;fill-opacity:0"/><path d="M 4.25,8.5 L 6.9,12 L 11.75,4.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="fill:none"/></g>
   <g
      id="scrollbarslider-normal-topleft"
      transform="translate(-15,-19)">
@@ -7025,4 +6915,24 @@
 <g id="tbutton-toggled-inactive-topright" transform="matrix(-1,0,0,1,1462,1600)"><rect width="15" height="15" style="fill:#000000;fill-opacity:0"/><path d="M 15,0 A 15 15 0 0 0 0,15 L 1,15 A 14 14 0 0 1 15,1 Z" style="fill:#ffffff;fill-opacity:0.1;stroke:none"/><path d="M 15,1 A 14 14 0 0 0 1,15 L 3,15 A 12 12 0 0 1 15,3 Z" style="fill:#ffffff;fill-opacity:0.07;stroke:none"/><path d="M 15,3 A 12 12 0 0 0 3,15 L 4,15 A 11 11 0 0 1 15,4 Z" style="fill:#ffffff;fill-opacity:0.14;stroke:none"/><path d="M 15,4 A 11 11 0 0 0 4,15 L 15,15 Z" style="fill:#ffffff;fill-opacity:0.115;stroke:none"/></g>
 <g id="tbutton-toggled-inactive-bottomleft" transform="matrix(1,0,0,-1,1400,1662)"><rect width="15" height="15" style="fill:#000000;fill-opacity:0"/><path d="M 15,0 A 15 15 0 0 0 0,15 L 1,15 A 14 14 0 0 1 15,1 Z" style="fill:#ffffff;fill-opacity:0.1;stroke:none"/><path d="M 15,1 A 14 14 0 0 0 1,15 L 3,15 A 12 12 0 0 1 15,3 Z" style="fill:#ffffff;fill-opacity:0.07;stroke:none"/><path d="M 15,3 A 12 12 0 0 0 3,15 L 4,15 A 11 11 0 0 1 15,4 Z" style="fill:#ffffff;fill-opacity:0.14;stroke:none"/><path d="M 15,4 A 11 11 0 0 0 4,15 L 15,15 Z" style="fill:#ffffff;fill-opacity:0.115;stroke:none"/></g>
 <g id="tbutton-toggled-inactive-bottomright" transform="matrix(-1,0,0,-1,1462,1662)"><rect width="15" height="15" style="fill:#000000;fill-opacity:0"/><path d="M 15,0 A 15 15 0 0 0 0,15 L 1,15 A 14 14 0 0 1 15,1 Z" style="fill:#ffffff;fill-opacity:0.1;stroke:none"/><path d="M 15,1 A 14 14 0 0 0 1,15 L 3,15 A 12 12 0 0 1 15,3 Z" style="fill:#ffffff;fill-opacity:0.07;stroke:none"/><path d="M 15,3 A 12 12 0 0 0 3,15 L 4,15 A 11 11 0 0 1 15,4 Z" style="fill:#ffffff;fill-opacity:0.14;stroke:none"/><path d="M 15,4 A 11 11 0 0 0 4,15 L 15,15 Z" style="fill:#ffffff;fill-opacity:0.115;stroke:none"/></g>
+<g id="menuitem-normal" transform="translate(1007,1807)"><rect width="32" height="32" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="32" style="fill:#315bef;fill-opacity:1;stroke:none"/></g>
+<g id="menuitem-normal-top" transform="translate(1007,1800)"><rect width="32" height="7" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="7" style="fill:#315bef;fill-opacity:1;stroke:none"/></g>
+<g id="menuitem-normal-bottom" transform="matrix(1,0,0,-1,1007,1846)"><rect width="32" height="7" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="7" style="fill:#315bef;fill-opacity:1;stroke:none"/></g>
+<g id="menuitem-normal-left" transform="matrix(0,1,1,0,1000,1807)"><rect width="32" height="7" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="7" style="fill:#315bef;fill-opacity:1;stroke:none"/></g>
+<g id="menuitem-normal-right" transform="matrix(0,1,-1,0,1046,1807)"><rect width="32" height="7" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="7" style="fill:#315bef;fill-opacity:1;stroke:none"/></g>
+<g id="menuitem-normal-topleft" transform="translate(1000,1800)"><rect width="7" height="7" style="fill:#000000;fill-opacity:0"/><path d="M 7,0 A 7 7 0 0 0 0,7 L 7,7 Z" style="fill:#315bef;fill-opacity:1;stroke:none"/></g>
+<g id="menuitem-normal-topright" transform="matrix(-1,0,0,1,1046,1800)"><rect width="7" height="7" style="fill:#000000;fill-opacity:0"/><path d="M 7,0 A 7 7 0 0 0 0,7 L 7,7 Z" style="fill:#315bef;fill-opacity:1;stroke:none"/></g>
+<g id="menuitem-normal-bottomleft" transform="matrix(1,0,0,-1,1000,1846)"><rect width="7" height="7" style="fill:#000000;fill-opacity:0"/><path d="M 7,0 A 7 7 0 0 0 0,7 L 7,7 Z" style="fill:#315bef;fill-opacity:1;stroke:none"/></g>
+<g id="menuitem-normal-bottomright" transform="matrix(-1,0,0,-1,1046,1846)"><rect width="7" height="7" style="fill:#000000;fill-opacity:0"/><path d="M 7,0 A 7 7 0 0 0 0,7 L 7,7 Z" style="fill:#315bef;fill-opacity:1;stroke:none"/></g>
+<rect id="expand-menuitem-normal" x="2000" y="200" width="10" height="10" style="fill:#000000;fill-opacity:0"/>
+<g id="menuitem-right-normal" transform="translate(1000,1900)"><rect width="10" height="10" style="fill:#000000;fill-opacity:0"/><path d="M 3,1.5 L 7,5 L 3,8.5" style="fill:none;stroke:#ffffff;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:0.85"/></g>
+<g id="menuitem-right-focused" transform="translate(1020,1900)"><rect width="10" height="10" style="fill:#000000;fill-opacity:0"/><path d="M 3,1.5 L 7,5 L 3,8.5" style="fill:none;stroke:#ffffff;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"/></g>
+<g id="menuitem-right-pressed" transform="translate(1040,1900)"><rect width="10" height="10" style="fill:#000000;fill-opacity:0"/><path d="M 3,1.5 L 7,5 L 3,8.5" style="fill:none;stroke:#ffffff;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"/></g>
+<g id="menuitem-right-toggled" transform="translate(1060,1900)"><rect width="10" height="10" style="fill:#000000;fill-opacity:0"/><path d="M 3,1.5 L 7,5 L 3,8.5" style="fill:none;stroke:#ffffff;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"/></g>
+<g id="menuitem-right-disabled" transform="translate(1080,1900)"><rect width="10" height="10" style="fill:#000000;fill-opacity:0"/><path d="M 3,1.5 L 7,5 L 3,8.5" style="fill:none;stroke:#ffffff;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:0.35"/></g>
+<g id="menuitem-left-normal" transform="translate(1000,1920)"><rect width="10" height="10" style="fill:#000000;fill-opacity:0"/><path d="M 7,1.5 L 3,5 L 7,8.5" style="fill:none;stroke:#ffffff;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:0.85"/></g>
+<g id="menuitem-left-focused" transform="translate(1020,1920)"><rect width="10" height="10" style="fill:#000000;fill-opacity:0"/><path d="M 7,1.5 L 3,5 L 7,8.5" style="fill:none;stroke:#ffffff;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"/></g>
+<g id="menuitem-left-pressed" transform="translate(1040,1920)"><rect width="10" height="10" style="fill:#000000;fill-opacity:0"/><path d="M 7,1.5 L 3,5 L 7,8.5" style="fill:none;stroke:#ffffff;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"/></g>
+<g id="menuitem-left-toggled" transform="translate(1060,1920)"><rect width="10" height="10" style="fill:#000000;fill-opacity:0"/><path d="M 7,1.5 L 3,5 L 7,8.5" style="fill:none;stroke:#ffffff;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1"/></g>
+<g id="menuitem-left-disabled" transform="translate(1080,1920)"><rect width="10" height="10" style="fill:#000000;fill-opacity:0"/><path d="M 7,1.5 L 3,5 L 7,8.5" style="fill:none;stroke:#ffffff;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:0.35"/></g>
 </svg>

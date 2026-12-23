@@ -14,5 +14,12 @@ ApplicationWindow {
         ProgressBar { indeterminate: true }
         BusyIndicator { running: true }
     }
+    Menu {
+        visible: true
+        Action { text: "action"; checkable: true; checked: true }
+        MenuSeparator {}
+        MenuItem { text: "item" }
+        Menu { title: "submenu"; Action { text: "action" } }
+    }
     Timer { interval: 50; running: true; onTriggered: Qt.quit() }
 }

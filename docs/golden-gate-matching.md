@@ -36,7 +36,8 @@ Last updated: 2026-12-23.
 | Buttons and text fields | **applied** | 26 px, [D-27](design-decisions.md#d-27), [GG-050](issues.md#gg-050), [GG-051](issues.md#gg-051) |
 | Toolbar and segmented buttons | **applied** | capsules in Qt and GTK, grey selection (a pill in GTK, square inside a Qt capsule), [D-30](design-decisions.md#d-30), [GG-052](issues.md#gg-052) |
 | Checkboxes, radio buttons and switches | **applied** | 16 px boxes, 36 by 16 switches, [D-32](design-decisions.md#d-32), [GG-053](issues.md#gg-053) to [GG-055](issues.md#gg-055) |
-| Other controls (sliders, tabs, lists, scrollbars, menus) | not started | |
+| Menus and drop-down lists | **applied** | macOS rows, highlight and ticks, 80% fill in Qt apps, [D-33](design-decisions.md#d-33), [GG-056](issues.md#gg-056) |
+| Other controls (sliders, tabs, lists, scrollbars) | not started | |
 
 ## What has been measured in macOS
 
@@ -62,6 +63,9 @@ Measured from 2x captures; "pt" is a logical pixel. Accurate to about 1 pt.
 | Switch in a list | 36 by 16 pt, knob a 21 by 13 pt pill, soft shadow; off track light grey |
 | Switch at the top of a settings pane | 44 by 20 pt (no Dark capture of either size) |
 | Space before a checkbox label | about 5.5 pt |
+| Menu row | 24 pt; separators 1 pt, inset 16 pt, in an 11 pt gap |
+| Menu highlight | solid blue, 5 pt inside the menu, corner radius 7; text 16 pt from the menu edge |
+| Menu items that are on or off | a tick on the left when on, nothing when off; submenus marked by a thin chevron |
 
 ## What KWin can do
 
@@ -120,6 +124,23 @@ What the toolkits allow:
 - **Plasma** draws the unchecked box with the button's drawing, shows partly checked as a faded tick, and sizes a radio
   button from `hint-size`.
 - **Qt widget apps** have no switches.
+
+## Menus
+
+| | Before: Qt / GTK / Qt Quick | Now | macOS |
+| --- | --- | --- | --- |
+| Row (px) | 26 to 28 / 25 to 26 / 30 | 26 / 24 / 24 | 24 |
+| Highlight inside the menu (px) | 10.5 / 6 / 11 | 10.5 / 5 / 5 | 5 |
+| Highlight | corner about 3, pale in Light / solid / pale with an outline | solid accent, radius 7 | solid blue, radius 7 |
+| On and off | boxes and circles | tick and nothing | tick and nothing |
+| Menu fill (Light / Dark) | Qt 55% / 50% | Qt 80% | glass with heavy blur |
+
+What the toolkits allow ([D-33](design-decisions.md#d-33)):
+
+- **Kvantum** keeps items at least a corner radius from the menu edge, greys the text of a window that is not active,
+  and draws the highlight with the `menuitem-normal` pieces.
+- **GTK 4** passes hover on to the tick, so a menu rule has to name `:hover` and `:checked:hover` too.
+- **Qt Quick** menus come from KDE's style; the extras style replaces the menu, its items and separators.
 
 ## Glass settings that measure like macOS
 

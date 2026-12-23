@@ -53,7 +53,7 @@ Check these in **both Dark and Light** after any visual change:
   right and about 28 px;
 - sliders (same handle shape everywhere, clear lens when held, disabled) and right-click menus and tooltips next to
   a pop-up (same tint and edge, [GG-030](issues.md#gg-030));
-- System Settings: switches, sliders, checkboxes and progress bars match the Kvantum ones;
+- System Settings: switches, sliders, checkboxes, progress bars and menus match the Kvantum ones;
 - the system-tray popup: built-in icons present (see [DEV-11](issues.md#dev-11) for opening it);
 - text contrast: secondary text, disabled text and links readable in dark mode;
 - the splash: bridge mark, spinner below it, no overlap.

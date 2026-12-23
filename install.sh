@@ -40,8 +40,8 @@ Extras. Not needed for the theme; each adds a helper to your user account
   --gtk                   GTK 3/4 theme in the same accent (adds --accent; needs sassc). Also lets
                           installed GNOME Flatpak apps read the theme
   --gtk-blur on|off       Translucent GTK windows (default: on if a force-blur effect is enabled)
-  --switches              The same switches and progress bars in System Settings and other
-                          Qt Quick apps
+  --switches              The same switches, progress bars and menus in System Settings and
+                          other Qt Quick apps
   --extras                All of the above
   -h, --help              Show help
 EOF
@@ -778,14 +778,14 @@ AUTOEOF
     fi
   fi
 
-  # macOS switches and progress bars for System Settings and other Qt Quick apps
+  # macOS switches, progress bars and menus for System Settings and other Qt Quick apps
   local envfile="${config}/plasma-workspace/env/goldengate.sh"
   if [[ "${want_switches}" == "true" ]]; then
     mkdir -p "${share}/qml" "$(dirname "${envfile}")"
     cp -r "${SRC_DIR}/qml/org" "${share}/qml/"
     cp "${SRC_DIR}/qml/goldengate-probe.qml" "${share}/goldengate-probe.qml"
     cat > "${envfile}" << 'ENVEOF'
-# GoldenGate switches and progress bars for Qt Quick apps. Delete this file to get KDE's back.
+# GoldenGate switches, progress bars and menus for Qt Quick apps. Delete this file to get KDE's back.
 #
 # The style builds on KDE's qqc2-desktop-style. If an update changes that in a way that breaks
 # it, Qt Quick apps (System Settings among them) would fail to load. So after every change to
@@ -798,7 +798,7 @@ if [ -f "$gg_data/qml/org/goldengate/controls/qmldir" ]; then
   gg_base=""
   for gg_d in /usr/lib/qt6/qml /usr/lib64/qt6/qml /usr/lib/*/qt6/qml /run/current-system/sw/lib/qt-6/qml; do
     [ -e "$gg_d/org/kde/desktop/qmldir" ] && gg_base=yes
-    for gg_f in "$gg_d/org/kde/desktop/qmldir" "$gg_d/org/kde/desktop/Switch.qml" "$gg_d/org/kde/desktop/SwitchDelegate.qml" "$gg_d/org/kde/kirigami/qmldir"; do
+    for gg_f in "$gg_d/org/kde/desktop/qmldir" "$gg_d/org/kde/desktop/Switch.qml" "$gg_d/org/kde/desktop/SwitchDelegate.qml" "$gg_d/org/kde/desktop/Menu.qml" "$gg_d/org/kde/desktop/MenuItem.qml" "$gg_d/org/kde/desktop/MenuSeparator.qml" "$gg_d/org/kde/kirigami/qmldir"; do
       [ -e "$gg_f" ] && gg_key="$gg_key $gg_f:$(stat -c %Y "$gg_f" 2>/dev/null)"
     done
   done

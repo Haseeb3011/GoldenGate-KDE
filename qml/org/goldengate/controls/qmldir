@@ -1,6 +1,9 @@
 module org.goldengate.controls
 import org.kde.desktop
 BusyIndicator 6.0 BusyIndicator.qml
+Menu 6.0 Menu.qml
+MenuItem 6.0 MenuItem.qml
+MenuSeparator 6.0 MenuSeparator.qml
 ProgressBar 6.0 ProgressBar.qml
 Switch 6.0 Switch.qml
 SwitchDelegate 6.0 SwitchDelegate.qml

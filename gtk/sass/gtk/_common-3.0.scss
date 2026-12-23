@@ -2287,6 +2287,43 @@ menu {
     border-radius: $bt_radius;
   }
 
+  // GoldenGate menus, as in macOS: 24 px rows 5 px inside the menu, a tick for what is on and nothing for off
+  .background.csd > &,
+  .background.popup > &,
+  & { padding: 5px; }
+
+  > separator { margin: 5px 11px; }
+
+  > menuitem,
+  .background.csd > & > menuitem {
+    min-height: 24px;
+    padding: 0 11px;
+    border-radius: 7px;
+
+    check, radio,
+    check:checked, radio:checked, check:hover, radio:hover {
+      background-color: transparent;
+      background-image: none;
+      box-shadow: none;
+      border: none;
+    }
+
+    check, radio { color: transparent; }
+
+    check:checked, radio:checked {
+      color: inherit;
+      -gtk-icon-source: -gtk-recolor(url("assets/scalable/checkbox-checked-symbolic.svg"));
+    }
+
+    arrow {
+      -gtk-icon-source: -gtk-icontheme('go-next-symbolic');
+      min-width: 12px;
+      min-height: 12px;
+
+      &:dir(rtl) { -gtk-icon-source: -gtk-icontheme('go-next-symbolic-rtl'); }
+    }
+  }
+
   // overflow buttons
   %menu_overflow_arrow,
   > arrow {

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Draw the controls of the Kvantum theme and the Plasma style: buttons and text fields (D-27), tool buttons
-(D-30), and checkboxes, radio buttons and switches (D-32). The GTK tick and radio dot are written too.
+(D-30), checkboxes, radio buttons and switches (D-32), and menus (D-33). The GTK tick and radio dot are written too.
 
 Only those elements are replaced, found by id; everything else in the drawings stays as it is. Heights and
-margins are not set here: see [PanelButtonCommand], [PanelButtonTool], [ToolbarButton], [LineEdit], [CheckBox]
-and [RadioButton] in the kvconfig files. The GTK theme has its other values in gtk/sass/, and the Qt Quick
-switch is qml/org/goldengate/controls/GGSwitchIndicator.qml.
+margins are not set here: see [PanelButtonCommand], [PanelButtonTool], [ToolbarButton], [LineEdit], [CheckBox],
+[RadioButton] and [MenuItem] in the kvconfig files. The GTK theme has its other values in gtk/sass/, and the Qt
+Quick switch and menus are in qml/org/goldengate/controls/.
 
 Kvantum colours that are blue are recoloured with the accent by bin/goldengate-sync, which expects each
 file's own base blue (KVANTUM_BASE there). The Plasma style uses colour scheme classes instead.
@@ -33,6 +33,11 @@ PLASMA_TOOL_RADIUS = 12
 CHECK_RADIUS = 5
 TICK = [(4.25, 8.5), (6.9, 12), (11.75, 4.5)]
 DOT = 5
+
+# Menus: a fill thick enough to read text over a white or black window, a solid rounded highlight, a plain tick
+# for what is on and a thin chevron for a submenu.
+MENU_TINT = 0.8
+MENU_HIGHLIGHT_RADIUS = 7       # frame.expansion in [MenuItem] is twice this
 
 # A shape is a list of layers from the outside in: (width, colour, opacity). The last one, with width None,
 # fills the rest. A colour is "#rrggbb" or the name of a colour scheme class.
@@ -263,14 +268,14 @@ def rounded(x, y, width, height, radius, look):
     return f'<rect x="{x:g}" y="{y:g}" width="{width:g}" height="{height:g}" rx="{radius:g}" ry="{radius:g}" {look}/>'
 
 
-def stroke(points, width):
+def stroke(points, width, colour=WHITE):
     path = "M " + " L ".join(f"{x:g},{y:g}" for x, y in points)
-    return (f'<path d="{path}" stroke="{WHITE}" stroke-width="{width:g}" stroke-linecap="round" '
+    return (f'<path d="{path}" stroke="{colour}" stroke-width="{width:g}" stroke-linecap="round" '
             f'stroke-linejoin="round" style="fill:none"/>')
 
 
 def kvantum_checks(mode):
-    """Checkboxes and radio buttons on a 16 px square. The menu- ones show on a highlighted menu row."""
+    """Checkboxes and radio buttons on a 16 px square. The menu- ones are for menu items: a tick or nothing."""
     light = mode == "Light"
     accent = "#0860f2" if light else "#315bef"
     ink = BLACK if light else WHITE
@@ -300,12 +305,13 @@ def kvantum_checks(mode):
         "checkbox-checked-normal-inactive": [box(ink, 0.2), tick],
         "checkbox-tristate-normal-inactive": [box(ink, 0.2), dash],
         "radio-checked-normal-inactive": [disc(ink, 0.2), dot],
-        "menu-checkbox-checked-focused": [box("#597bf2", 1), tick],
-        "menu-radio-checked-focused": [disc("#597bf2", 1), dot],
     }
-    if light:  # in Dark these two point at the plain ones
-        shapes["menu-checkbox-focused"] = [box(WHITE, 0.25)]
-        shapes["menu-radio-focused"] = [disc(WHITE, 0.25)]
+    # in menus, a choice of one (radio) is marked like any other item that is on
+    for kind in ("checkbox", "radio"):
+        shapes[f"menu-{kind}-normal"] = []
+        shapes[f"menu-{kind}-focused"] = []
+        shapes[f"menu-{kind}-checked-normal"] = [stroke(TICK, 1.8, ink)]
+        shapes[f"menu-{kind}-checked-focused"] = [stroke(TICK, 1.8, WHITE)]
     return shapes
 
 
@@ -315,6 +321,44 @@ def draw_kvantum_checks(path, mode):
         elements[name] = (f'<g id="{name}" transform="matrix(2,0,0,2,{1000 + 40 * column},2200)">'
                           f'<rect width="16" height="16" style="fill:#000000;fill-opacity:0"/>{"".join(parts)}</g>')
     redraw(path, elements)
+
+
+def draw_kvantum_menus(path, mode):
+    """The menu's fill, the highlight of an item and the submenu arrows."""
+    light = mode == "Light"
+    accent = "#0860f2" if light else "#315bef"
+    ink = BLACK if light else WHITE
+
+    # the surface of the menu drawings, in the middle, edges, corners and shadow set alike; not its edge lines
+    fill, was = (WHITE, "0.55") if light else ("#1c1c1c", "0.5")
+    surface = re.compile(rf"(?<![-\w])opacity:(?:{re.escape(was)}|{MENU_TINT:g})(?![\d.])")
+
+    def thicker(match):
+        return surface.sub(f"opacity:{MENU_TINT:g}", match[0]) if f"fill:{fill}" in match[0] else match[0]
+
+    svg = path.read_text()
+    for name in re.findall(r'id="(menu-(?:normal|shadow)[a-z0-9-]*)"', svg):
+        start, end = span(svg, name)
+        svg = svg[:start] + re.sub(r'style="[^"]*"', thicker, svg[start:end]) + svg[end:]
+    path.write_text(svg)
+
+    # Kvantum draws the highlighted item with the "normal" drawing
+    elements = frame("menuitem-normal", [(None, accent, 1)], MENU_HIGHLIGHT_RADIUS, 1000, 1800, "")
+    elements.append(box("expand-menuitem-normal", 2000, 200, 10, 10))
+    names = names_of(["menuitem-normal"], "") + ["expand-menuitem-normal"]
+    # state -> colour, opacity of the chevron
+    states = {"normal": (ink, 0.85), "focused": (WHITE, 1), "pressed": (WHITE, 1), "toggled": (ink, 1),
+              "disabled": (ink, 0.35)}
+    for row, (side, d) in enumerate((("right", "M 3,1.5 L 7,5 L 3,8.5"), ("left", "M 7,1.5 L 3,5 L 7,8.5"))):
+        for column, (state, (colour, opacity)) in enumerate(states.items()):
+            name = f"menuitem-{side}-{state}"
+            names.append(name)
+            elements.append(
+                f'<g id="{name}" transform="translate({1000 + 20 * column},{1900 + 20 * row})">'
+                '<rect width="10" height="10" style="fill:#000000;fill-opacity:0"/>'
+                f'<path d="{d}" style="fill:none;stroke:{colour};stroke-width:1.4;stroke-linecap:round;'
+                f'stroke-linejoin:round;stroke-opacity:{opacity}"/></g>')
+    rewrite(path, names, elements)
 
 
 def draw_plasma_checks(widgets, mode):
@@ -421,6 +465,7 @@ def main():
         # near-zero margins keep the hover and focus drawings on the field instead of around it
         draw_plasma(widgets / "lineedit.svgz", fields, {"base": (4, 8), "focus": (0.1, 0.1), "hover": (0.1, 0.1)})
         draw_kvantum_checks(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
+        draw_kvantum_menus(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
         draw_plasma_checks(widgets, mode)
         draw_plasma_switch(widgets / "switch.svgz")
     draw_gtk_marks(root / "gtk" / "assets" / "scalable")

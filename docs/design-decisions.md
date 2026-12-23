@@ -349,6 +349,24 @@ fallback were not part of this round.
   `qml/org/goldengate/controls/GGSwitchIndicator.qml`.
 - **Limits:** a partly checked box in Plasma is a faded tick, because Plasma draws it that way. The unchecked Plasma box
   is the button's drawing. Qt widget apps have no switch control.
-- **Left for the menus round:** Light has two blues. The Kvantum file uses `#0860f2` except some menu item drawings,
-  and the colour scheme uses `#315bef`. The accent helper evens this out; without it, Light boxes in Qt apps are
-  `#0860f2` and Plasma's are `#315bef`.
+- **Two blues in Light:** the Kvantum file uses `#0860f2`, the colour scheme `#315bef`. The accent helper evens this
+  out; without it, Light boxes and menu highlights in Qt apps are `#0860f2` and Plasma's are `#315bef`.
+
+<a id="d-33"></a>
+## D-33 Menus: macOS rows and highlight, on a fill that stays readable (user decision, 2026-12-23)
+
+- **Decision:** the highlighted item is a solid accent rectangle with a 7 px corner and white text. An item that is on
+  has a tick (a radio item too) and one that is off has nothing. Submenus have a thin chevron. GTK and Qt Quick rows
+  are 24 px, 5 px inside the menu. The Qt menu fill is 80% opaque, up from 55% (Light) and 50% (Dark).
+- **Why:** macOS does all of this except the opacity. It blurs heavily, which a theme cannot do, so readability over a
+  white or black window with no blur comes first ([GG-056](issues.md#gg-056)). Chosen after seeing current, suggested
+  and macOS side by side.
+- **Where:** `tools/make-controls.py` (Kvantum menu fill, highlight, ticks, chevrons), `[MenuItem]` in the kvconfig
+  files, `gtk/sass/gtk/_common-3.0.scss` and `_common-4.0.scss`, and `Menu.qml`, `MenuItem.qml` and
+  `MenuSeparator.qml` in `qml/org/goldengate/controls/`.
+- **Limits:**
+  - Qt apps: the highlight is about 10 px inside the menu, because Kvantum keeps items at least a corner radius from
+    the edge and the corner stays at 12 ([D-25](#d-25)). Rows are 26 px at the default font, every item is indented
+    once one has an icon or tick, and shortcuts use KDE's key names and are not much greyer than the label.
+  - Qt Quick apps: the menu is opaque, and it has this design only with `--switches` ([D-08](#d-08-core-is-plain-files-extras-are-opt-in-2026-12-18)).
+  - GTK apps: the menu fill is unchanged; in Dark it is a shade lighter than the Qt one.
