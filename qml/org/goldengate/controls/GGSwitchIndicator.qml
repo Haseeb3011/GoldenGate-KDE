@@ -10,16 +10,16 @@ Item {
 
     property T.AbstractButton control
 
-    implicitHeight: Kirigami.Units.gridUnit
-    implicitWidth: Math.round(implicitHeight * 2.1)
+    implicitHeight: Math.round(Kirigami.Units.gridUnit * 8 / 9)   // 36 by 16 at the default font
+    implicitWidth: Math.round(implicitHeight * 2.25)
     opacity: control.enabled ? 1 : 0.5
 
     Kirigami.Theme.colorSet: Kirigami.Theme.View
     Kirigami.Theme.inherit: false
 
-    readonly property real inset: 2
+    readonly property real inset: 1.5
     readonly property real knobHeight: height - inset * 2
-    readonly property real knobWidth: Math.round(knobHeight * 1.5)
+    readonly property real knobWidth: Math.round(knobHeight * 1.6)
 
     Rectangle { // track
         anchors.fill: parent
@@ -39,13 +39,31 @@ Item {
         visible: indicator.control.visualFocus
     }
 
-    Rectangle { // knob shadow
+    Rectangle { // knob shadow, soft
+        x: knob.x - 1.2
+        y: knob.y - 1.2 + 1
+        width: knob.width + 2.4
+        height: knob.height + 2.4
+        radius: height / 2
+        color: Qt.rgba(0, 0, 0, 0.035)
+    }
+
+    Rectangle { // knob shadow, soft
+        x: knob.x - 0.6
+        y: knob.y - 0.6 + 0.8
+        width: knob.width + 1.2
+        height: knob.height + 1.2
+        radius: height / 2
+        color: Qt.rgba(0, 0, 0, 0.05)
+    }
+
+    Rectangle { // knob shadow, soft
         x: knob.x
-        y: knob.y + 1
+        y: knob.y + 0.6
         width: knob.width
         height: knob.height
-        radius: knob.radius
-        color: Qt.rgba(0, 0, 0, 0.22)
+        radius: height / 2
+        color: Qt.rgba(0, 0, 0, 0.07)
     }
 
     Rectangle {

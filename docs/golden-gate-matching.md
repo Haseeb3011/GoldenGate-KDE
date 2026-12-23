@@ -35,7 +35,8 @@ Last updated: 2026-12-23.
 | Blur and glass effect | **decided** | tuned "edge" at strength 1 ([D-26](design-decisions.md#d-26)); used in all comparisons from now on |
 | Buttons and text fields | **applied** | 26 px, [D-27](design-decisions.md#d-27), [GG-050](issues.md#gg-050), [GG-051](issues.md#gg-051) |
 | Toolbar and segmented buttons | **applied** | capsules in Qt and GTK, grey selection (a pill in GTK, square inside a Qt capsule), [D-30](design-decisions.md#d-30), [GG-052](issues.md#gg-052) |
-| Other controls (checkboxes, switches, sliders, tabs, lists, scrollbars, menus) | not started | |
+| Checkboxes, radio buttons and switches | **applied** | 16 px boxes, 36 by 16 switches, [D-32](design-decisions.md#d-32), [GG-053](issues.md#gg-053) to [GG-055](issues.md#gg-055) |
+| Other controls (sliders, tabs, lists, scrollbars, menus) | not started | |
 
 ## What has been measured in macOS
 
@@ -56,6 +57,11 @@ Measured from 2x captures; "pt" is a logical pixel. Accurate to about 1 pt.
 | Focus ring | about 3 pt, the accent at half strength |
 | Toolbar capsule | 36 pt tall, fully round; single buttons are circles; 8 pt between groups |
 | Selected pill in a capsule | 28 pt tall, 4 pt inside; light grey, normal text; separators 1 by 20 pt between the others |
+| Checkbox | 16 pt, corner radius 5; unchecked flat grey, no border; checked solid blue, white tick about 2 pt thick |
+| Radio button | 16 pt; white dot about 5 pt |
+| Switch in a list | 36 by 16 pt, knob a 21 by 13 pt pill, soft shadow; off track light grey |
+| Switch at the top of a settings pane | 44 by 20 pt (no Dark capture of either size) |
+| Space before a checkbox label | about 5.5 pt |
 
 ## What KWin can do
 
@@ -98,6 +104,22 @@ What the toolkits allow:
   ([D-31](design-decisions.md#d-31)). macOS has none. `indicator.size=0` in `[PanelButtonTool]` and `[ToolbarButton]`
   removes them; tried in a scratch Dolphin (Dark), where press-and-hold is then the only sign of the menu.
 - The Plasma focus ring is placed outward by its own margins, so they must be near zero for it to sit on the field.
+
+## Checkboxes, radio buttons and switches
+
+| | Before: Qt / GTK / Plasma / System Settings | Now | macOS |
+| --- | --- | --- | --- |
+| Box (px) | 16 (Plasma radio button 18) | 16 | 16 |
+| Switch in a list (px) | none / 42 by 18 / 38 by 17 / 38 by 18 | 36 by 16 | 36 by 16 |
+| Space before the label (px) | 12 / 4 / 5 / 7 | 6 (Plasma 5, System Settings 7) | about 5.5 |
+
+What the toolkits allow:
+
+- **Kvantum** puts 6 px between box and label itself; `text.margin.left` adds to it, so it is 0.
+- **GTK** takes the space from the box's own right margin, not from the label.
+- **Plasma** draws the unchecked box with the button's drawing, shows partly checked as a faded tick, and sizes a radio
+  button from `hint-size`.
+- **Qt widget apps** have no switches.
 
 ## Glass settings that measure like macOS
 

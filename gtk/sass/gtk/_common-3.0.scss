@@ -2659,11 +2659,11 @@ scrollbar {
 switch {
   transition: $longer_transition;
   border-radius: $circular_radius;
-  background-color: gtkalpha($fg_color, 0.06);
+  background-color: gtkalpha($fg_color, 0.21);
   background-clip: padding-box;
   color: transparent;
-  min-width: 42px;
-  min-height: 18px;
+  min-width: 36px;
+  min-height: 16px;
   padding: 0;
   font-size: 0;
   box-shadow: none;
@@ -2675,7 +2675,7 @@ switch {
     box-shadow: none;
   }
 
-  &:hover { background-color: gtkalpha($fg_color, 0.1); }
+  &:hover { background-color: gtkalpha($fg_color, 0.27); }
 
   &:checked {
     background-color: $selected_bg_color;
@@ -2701,9 +2701,9 @@ switch {
 
   slider {
     transition: $longer_transition, margin 0;
-    min-width: 20px;
-    min-height: 14px;
-    margin: 2px -6px 2px 2px;
+    min-width: 21px;
+    min-height: 13px;
+    margin: 1.5px -6px 1.5px 1.5px;
     padding: 0;
     border-radius: $circular_radius;
     -gtk-outline-radius: $circular_radius;
@@ -2712,7 +2712,7 @@ switch {
   }
 
   &:checked slider {
-    margin: 2px 2px 2px -6px;
+    margin: 1.5px 1.5px 1.5px -6px;
     background-color: white;
   }
 
@@ -2727,6 +2727,10 @@ switch {
 //
 
 checkbutton, radiobutton {
+  // 6 px between the box and its label, as in macOS
+  &.text-button > check:first-child,
+  &.text-button > radio:first-child { margin-right: 5px; }
+
   // this is for a nice focus on check and radios text
   &.text-button {
     padding: 2px 0;
@@ -2760,13 +2764,13 @@ radio {
 
 %check_and_radio {
   color: transparent;
-  background-color: $button_bg;
+  background-color: gtkalpha($fg_color, 0.11);
   transition: $button_transition;
   background-clip: padding-box;
   border: none;
 
   &:hover {
-    background-color: $button_hover_bg;
+    background-color: gtkalpha($fg_color, 0.16);
   }
 
   &:active {
@@ -2791,8 +2795,8 @@ radio {
     }
 
     &:disabled {
-      color: $alt_disabled_fg_color;
-      background-color: $button_disabled_bg;
+      color: gtkalpha($selected_fg_color, 0.8);
+      background-color: gtkalpha($selected_bg_color, 0.45);
     }
   }
 }

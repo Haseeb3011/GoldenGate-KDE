@@ -334,3 +334,21 @@ fallback were not part of this round.
   so item spacing would break the capsules, and writing an app's toolbar file is more than a theme does. The README
   says how to add a separator by hand.
 
+<a id="d-32"></a>
+## D-32 Checkboxes, radio buttons and switches: one macOS design (user decision, 2026-12-23)
+
+- **Decision:** a 16 px box or circle, flat grey with no border when off, solid accent with a white 2 px tick or 5 px
+  dot when on, 6 px before the label (5 in Plasma, 7 in System Settings). Switches are 36 by 16 px with a 21 by 13 px
+  pill knob and a soft shadow.
+- **Why:** this is what Golden Gate does, and it was chosen after seeing current, suggested and macOS side by side.
+- **Kept from before:** the off track of a switch stays darker than in macOS, so it can be seen in Light.
+- **One switch size:** only the 36 by 16 size of a settings list. macOS also has 44 by 20 at the top of a pane; a theme
+  cannot tell those two places apart.
+- **Where:** `tools/make-controls.py` (Kvantum boxes, Plasma boxes and switch, the GTK tick and dot), `[CheckBox]` and
+  `[RadioButton]` in the kvconfig files, `gtk/sass/gtk/_common-3.0.scss` and `_common-4.0.scss`, and
+  `qml/org/goldengate/controls/GGSwitchIndicator.qml`.
+- **Limits:** a partly checked box in Plasma is a faded tick, because Plasma draws it that way. The unchecked Plasma box
+  is the button's drawing. Qt widget apps have no switch control.
+- **Left for the menus round:** Light has two blues. The Kvantum file uses `#0860f2` except some menu item drawings,
+  and the colour scheme uses `#315bef`. The accent helper evens this out; without it, Light boxes in Qt apps are
+  `#0860f2` and Plasma's are `#315bef`.

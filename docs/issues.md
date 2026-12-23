@@ -62,6 +62,9 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 | [GG-050](#gg-050) | look | Light: the default button in Qt apps was barely marked | fixed |
 | [GG-051](#gg-051) | look | GTK 3 apps showed orange placeholder text | fixed |
 | [GG-052](#gg-052) | contrast | Light: a selected tool button in Qt apps could not be read | fixed |
+| [GG-053](#gg-053) | gtk | GTK 4 apps drew the tick, dash and radio dot in black | fixed |
+| [GG-054](#gg-054) | contrast | Light: checked boxes in Qt apps were pale once the accent helper had run | fixed |
+| [GG-055](#gg-055) | controls | A grey sliver beside the knob of a switched-on Plasma switch | fixed |
 | [DEV-01](#dev-01) | testing | A scratch HOME alone still reaches the real session | fixed (rule) |
 | [DEV-02](#dev-02) | testing | plasmashell black desktop, 0 panels | fixed |
 | [DEV-03](#dev-03) | testing | Screen size and scale ignored | fixed |
@@ -683,6 +686,41 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 - **Fix:** normal text on a grey pill in Light and Dark ([D-30](design-decisions.md#d-30)).
 - **Verified:** renders in Dark and Light on the Golden Gate wallpaper, and with no blur over plain white (Dark,
   4.6 : 1) and plain black (Light, 6.7 : 1).
+
+<a id="gg-053"></a>
+### GG-053 GTK 4 apps drew the tick, dash and radio dot in black
+
+- **Found:** 2026-12-23, the checkbox and switch review.
+- **Symptom:** checked boxes and radio buttons in GTK 4 apps had a black mark on the accent, in Light and Dark.
+- **Cause:** the theme gave `-gtk-icon-source` as `-gtk-scaled(-gtk-recolor(..), -gtk-recolor(..))`. GTK 4.24 does not
+  recolour the pictures inside `-gtk-scaled`, so they stayed black. A plain `-gtk-recolor(url(..))` comes out white.
+- **Fix:** the four rules in `gtk/sass/gtk/_common-4.0.scss` use `-gtk-recolor` alone. The pictures are SVG, so they
+  stay sharp at 200%.
+- **Verified:** both forms tried in a small GTK 4 window, then renders of the theme in Dark and Light.
+- **Related:** [D-32](design-decisions.md#d-32).
+
+<a id="gg-054"></a>
+### GG-054 Light: checked boxes in Qt apps were pale once the accent helper had run
+
+- **Found:** 2026-12-23, the checkbox and switch review.
+- **Symptom:** in Light, checked boxes and radio buttons in Qt apps and System Settings were a pale blue, with the white
+  tick at 3.9 : 1. Only with the accent helper (extras).
+- **Cause:** `bin/goldengate-sync` recolours each Kvantum file from its base blue, `#0860f2` in Light. These drawings
+  used `#315bef`, the Dark file's blue, so they were shifted past the accent.
+- **Fix:** drawn in `#0860f2` by `tools/make-controls.py`. The tick is now at 5.4 : 1 with the default accent.
+- **Verified:** renders in Dark and Light.
+- **Lesson:** a new blue in a Kvantum file must be that file's base blue (`KVANTUM_BASE`). Menu item drawings in the
+  Light file still use `#315bef`.
+
+<a id="gg-055"></a>
+### GG-055 A grey sliver beside the knob of a switched-on Plasma switch
+
+- **Found:** 2026-12-23, a close-up comparing switches.
+- **Symptom:** a thin grey edge of the off track showed around the right end of a switch that was on.
+- **Cause:** Plasma's `SwitchIndicator` draws the accent fill 1 px inside the track.
+- **Fix:** the track ends in `widgets/switch.svgz` are drawn 1 px in, so both cover the same area.
+- **Verified:** renders in Dark and Light.
+- **Related:** [D-32](design-decisions.md#d-32).
 
 ## Development and testing
 

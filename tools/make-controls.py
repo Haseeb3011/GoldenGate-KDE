@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Draw the buttons and text fields of the Kvantum theme and the Plasma style (D-27), and their tool buttons (D-30).
+"""Draw the controls of the Kvantum theme and the Plasma style: buttons and text fields (D-27), tool buttons
+(D-30), and checkboxes, radio buttons and switches (D-32). The GTK tick and radio dot are written too.
 
 Only those elements are replaced, found by id; everything else in the drawings stays as it is. Heights and
-margins are not set here: see [PanelButtonCommand], [PanelButtonTool], [ToolbarButton] and [LineEdit] in the
-kvconfig files. The GTK theme has its own values in gtk/sass/.
+margins are not set here: see [PanelButtonCommand], [PanelButtonTool], [ToolbarButton], [LineEdit], [CheckBox]
+and [RadioButton] in the kvconfig files. The GTK theme has its other values in gtk/sass/, and the Qt Quick
+switch is qml/org/goldengate/controls/GGSwitchIndicator.qml.
 
 Kvantum colours that are blue are recoloured with the accent by bin/goldengate-sync, which expects each
 file's own base blue (KVANTUM_BASE there). The Plasma style uses colour scheme classes instead.
@@ -11,6 +13,7 @@ file's own base blue (KVANTUM_BASE there). The Plasma style uses colour scheme c
 usage: make-controls.py [theme folder]     (default: this repository; running it again is safe)
 """
 import gzip
+import math
 import re
 import sys
 from pathlib import Path
@@ -24,6 +27,12 @@ EDGE = 32        # length of the stretched pieces
 # and frame.expansion in [PanelButtonTool] and [ToolbarButton] is twice this.
 TOOL_RADIUS = 15
 PLASMA_TOOL_RADIUS = 12
+
+# Checkboxes, radio buttons and switches, as measured in macOS: a 16 px box with a 5 px corner, a 2 px tick,
+# a 5 px dot, and a 36 by 16 switch with a 21 by 13 knob.
+CHECK_RADIUS = 5
+TICK = [(4.25, 8.5), (6.9, 12), (11.75, 4.5)]
+DOT = 5
 
 # A shape is a list of layers from the outside in: (width, colour, opacity). The last one, with width None,
 # fills the rest. A colour is "#rrggbb" or the name of a colour scheme class.
@@ -221,6 +230,186 @@ def draw_plasma_tools(path, shapes):
     rewrite(path, names_of(shapes, "-center"), elements)
 
 
+def span(svg, name):
+    """Where the element with this id starts and ends, with whatever it holds."""
+    match = re.search(rf'<([\w:]+)(?=\s)[^<>]*?\sid="{re.escape(name)}"[^<>]*?(/?)>', svg)
+    if not match:
+        raise SystemExit(f"no element {name}")
+    end = match.end()
+    if not match[2]:
+        depth = 1
+        for tag in re.finditer(rf'<(/?){re.escape(match[1])}(?=[\s/>])[^<>]*?(/?)>', svg[end:]):
+            depth += -1 if tag[1] else (0 if tag[2] else 1)
+            if not depth:
+                end += tag.end()
+                break
+    return match.start(), end
+
+
+def redraw(path, elements):
+    """Replace elements where they stand: other elements point at some of them with <use>."""
+    raw = path.read_bytes()
+    packed = raw[:2] == b"\x1f\x8b"
+    svg = (gzip.decompress(raw) if packed else raw).decode()
+    for name, markup in elements.items():
+        start, end = span(svg, name)
+        svg = svg[:start] + markup + svg[end:]
+    data = svg.encode()
+    path.write_bytes(gzip.compress(data, mtime=0) if packed else data)
+    print(f"{len(elements):3d} elements  {path}")
+
+
+def rounded(x, y, width, height, radius, look):
+    return f'<rect x="{x:g}" y="{y:g}" width="{width:g}" height="{height:g}" rx="{radius:g}" ry="{radius:g}" {look}/>'
+
+
+def stroke(points, width):
+    path = "M " + " L ".join(f"{x:g},{y:g}" for x, y in points)
+    return (f'<path d="{path}" stroke="{WHITE}" stroke-width="{width:g}" stroke-linecap="round" '
+            f'stroke-linejoin="round" style="fill:none"/>')
+
+
+def kvantum_checks(mode):
+    """Checkboxes and radio buttons on a 16 px square. The menu- ones show on a highlighted menu row."""
+    light = mode == "Light"
+    accent = "#0860f2" if light else "#315bef"
+    ink = BLACK if light else WHITE
+
+    def box(colour, opacity):
+        return rounded(0, 0, 16, 16, CHECK_RADIUS, paint(colour, opacity))
+
+    def disc(colour, opacity):
+        return rounded(0, 0, 16, 16, 8, paint(colour, opacity))
+
+    def shaded(x, y, width, height, radius, blur):
+        """A white mark over its faint shadow."""
+        shadow = f'style="fill:{BLACK};fill-opacity:0.15;filter:url(#{blur})"'
+        return rounded(x, y + 0.5, width, height, radius, shadow) + rounded(x, y, width, height, radius, paint(WHITE, 1))
+
+    tick = stroke(TICK, 2)
+    dash = shaded(4, 7, 8, 2, 1, "filter4")
+    dot = shaded(8 - DOT / 2, 8 - DOT / 2, DOT, DOT, DOT / 2, "filter24")
+    shapes = {
+        "checkbox-normal": [box(ink, 0.1)],
+        "checkbox-focused": [box(ink, 0.2)],
+        "radio-normal": [disc(ink, 0.1)],
+        "radio-focused": [disc(ink, 0.2)],
+        "checkbox-checked-normal": [box(accent, 1), tick],
+        "checkbox-tristate-normal": [box(accent, 1), dash],
+        "radio-checked-normal": [disc(accent, 1), dot],
+        "checkbox-checked-normal-inactive": [box(ink, 0.2), tick],
+        "checkbox-tristate-normal-inactive": [box(ink, 0.2), dash],
+        "radio-checked-normal-inactive": [disc(ink, 0.2), dot],
+        "menu-checkbox-checked-focused": [box("#597bf2", 1), tick],
+        "menu-radio-checked-focused": [disc("#597bf2", 1), dot],
+    }
+    if light:  # in Dark these two point at the plain ones
+        shapes["menu-checkbox-focused"] = [box(WHITE, 0.25)]
+        shapes["menu-radio-focused"] = [disc(WHITE, 0.25)]
+    return shapes
+
+
+def draw_kvantum_checks(path, mode):
+    elements = {}
+    for column, (name, parts) in enumerate(kvantum_checks(mode).items()):
+        elements[name] = (f'<g id="{name}" transform="matrix(2,0,0,2,{1000 + 40 * column},2200)">'
+                          f'<rect width="16" height="16" style="fill:#000000;fill-opacity:0"/>{"".join(parts)}</g>')
+    redraw(path, elements)
+
+
+def draw_plasma_checks(widgets, mode):
+    ink = BLACK if mode == "Light" else WHITE
+    highlight = 'class="ColorScheme-Highlight" fill="currentColor" style="fill:currentColor"'
+    # the tick of a check box; a partly checked one is the same drawing at half strength, which Plasma decides
+    redraw(widgets / "checkmarks.svgz", {"checkbox": (
+        '<g id="checkbox" transform="matrix(2,0,0,2,-198,-22)">'
+        '<rect x="99" y="11" width="16" height="16" style="fill:none"/>'
+        + rounded(99, 11, 16, 16, CHECK_RADIUS, highlight)
+        + rounded(99.25, 11.25, 15.5, 15.5, CHECK_RADIUS - 0.25,
+                  'stroke="#000000" stroke-opacity="0.12" stroke-width="0.5" style="fill:none"')
+        + f'<g filter="url(#filter0_d)" transform="translate(99,11)">{stroke(TICK, 2)}</g></g>')})
+
+    def disc(name, x, y, look, move=""):
+        return f'<g id="{name}"{move}>{rounded(x, y, 16, 16, 8, look)}</g>'
+
+    faint = f'style="fill:{ink};opacity:0.1"'
+    redraw(widgets / "radiobutton.svgz", {
+        "hint-size": '<circle id="hint-size" cx="11" cy="-10" r="8" style="fill:#ff0000"/>',
+        "symbol": f'<circle id="symbol" cx="30" cy="10" r="{DOT / 2:g}" style="fill:{WHITE}"/>',
+        "shadow": ('<g id="shadow" transform="translate(28,5)">'
+                   '<rect x="40" y="0" width="20" height="20" style="fill:#0000ff;fill-opacity:0.01;opacity:0.001"/></g>'),
+        "normal": disc("normal", 2, 2, faint),
+        "checked": disc("checked", 2, 22, highlight),
+        "hover": disc("hover", 2, 2, faint, ' transform="translate(21,20)"'),
+        "focus": disc("focus", 2, 2, faint, ' transform="translate(41,20)"'),
+    })
+
+
+def draw_plasma_switch(path):
+    elements = {"hint-bar-size": '<rect id="hint-bar-size" x="0" y="4" width="40" height="16" style="fill:none"/>'}
+    for prefix, y, colour, opacity in (("inactive", 30, "ColorScheme-Text", 0.22), ("active", 52, "ColorScheme-Highlight", 1)):
+        look = f'class="{colour}" fill="currentColor" style="opacity:{opacity}"'
+
+        def end(side, d, pad):
+            """A round end. With pad it is drawn 1 px in from the edge of its piece."""
+            name = f"{prefix}-{side}"
+            if pad is None:
+                return f'<path id="{name}" d="{d}" {look}/>'
+            return (f'<g id="{name}"><rect x="{pad}" y="{y}" width="9" height="16" style="fill:none"/>'
+                    f'<path d="{d}" {look}/></g>')
+
+        # Plasma starts the accent 1 px inside the track, so the track is drawn 1 px in too: no grey beside it
+        elements[f"{prefix}-left"] = end("left", f"M 9,{y} A 8,8 0 0 0 9,{y + 16} Z", 0 if prefix == "inactive" else None)
+        elements[f"{prefix}-center"] = f'<rect id="{prefix}-center" x="12" y="{y}" width="14" height="16" {look}/>'
+        elements[f"{prefix}-right"] = end("right", f"M 30,{y} A 8,8 0 0 1 30,{y + 16} Z", 30)
+
+    def area(x, y):
+        return f'<rect x="{x}" y="{y}" width="28" height="16" style="fill:none"/>'
+
+    def knob(x, y, look, width=21, height=13):
+        return rounded(x, y, width, height, height / 2, look)
+
+    def soft(x, y):
+        shade = 'style="fill:#000000;opacity:{}"'.format
+        return (knob(x - 1.2, y - 0.2, shade(0.035), 23.4, 15) + knob(x - 0.6, y + 0.2, shade(0.05), 22.2, 14)
+                + knob(x, y + 0.6, shade(0.07)))
+
+    white = f'style="fill:{WHITE}"'
+    ring = 'class="ColorScheme-Highlight" fill="currentColor" style="opacity:0.45"'
+    handles = {
+        "handle": area(0, 80) + knob(3.5, 81.5, white),
+        "handle-hover": area(32, 80) + knob(35.5, 81.5, white),
+        "handle-pressed": area(64, 80) + knob(67.5, 81.5, 'style="fill:#e8e8e8"'),
+        "handle-shadow": area(0, 102) + soft(3.5, 103.5),
+        "handle-focus": area(32, 102) + knob(34.5, 102.5, ring, 23, 15) + knob(35.5, 103.5, white),
+    }
+    elements.update({name: f'<g id="{name}">{shapes}</g>' for name, shapes in handles.items()})
+    redraw(path, elements)
+
+
+def outline(points, radius):
+    """A line with round ends as filled shapes: GTK recolours what a symbolic icon fills, not its strokes."""
+    parts = []
+    for (px, py), (qx, qy) in zip(points, points[1:]):
+        length = math.hypot(qx - px, qy - py)
+        nx, ny = -(qy - py) / length * radius, (qx - px) / length * radius
+        arc = f"A {radius} {radius} 0 0 0"
+        parts.append(f"M {px + nx:.3f},{py + ny:.3f} L {qx + nx:.3f},{qy + ny:.3f} {arc} {qx - nx:.3f},{qy - ny:.3f} "
+                     f"L {px - nx:.3f},{py - ny:.3f} {arc} {px + nx:.3f},{py + ny:.3f} Z")
+    return " ".join(parts)
+
+
+def draw_gtk_marks(assets):
+    """The tick and the radio dot. GTK draws them in a 14 px square inside a 16 px box."""
+    dot = f"M {7 - DOT / 2:g},7 a {DOT / 2:g},{DOT / 2:g} 0 1 0 {DOT},0 a {DOT / 2:g},{DOT / 2:g} 0 1 0 -{DOT},0 Z"
+    marks = {"checkbox-checked": outline([(x - 1, y - 1) for x, y in TICK], 1), "radio-checked": dot}
+    for name, d in marks.items():
+        for suffix, scale in (("", 1), ("@2", 2)):
+            (assets / f"{name}-symbolic{suffix}.svg").write_text(
+                f'<svg xmlns="http://www.w3.org/2000/svg" width="{14 * scale}" height="{14 * scale}" '
+                f'viewBox="0 0 14 14"><path d="{d}"/></svg>\n')
+
+
 def main():
     root = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent)
     for mode, name in (("Light", "GoldenGate"), ("Dark", "GoldenGateDark")):
@@ -231,6 +420,10 @@ def main():
         draw_plasma_tools(widgets / "button.svgz", plasma_tool_shapes(mode))
         # near-zero margins keep the hover and focus drawings on the field instead of around it
         draw_plasma(widgets / "lineedit.svgz", fields, {"base": (4, 8), "focus": (0.1, 0.1), "hover": (0.1, 0.1)})
+        draw_kvantum_checks(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
+        draw_plasma_checks(widgets, mode)
+        draw_plasma_switch(widgets / "switch.svgz")
+    draw_gtk_marks(root / "gtk" / "assets" / "scalable")
 
 
 if __name__ == "__main__":

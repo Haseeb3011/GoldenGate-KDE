@@ -3273,11 +3273,11 @@ scrollbar {
 switch {
   transition: $longer_transition;
   border-radius: $circular_radius;
-  background-color: gtkalpha($fg_color, 0.06);
+  background-color: gtkalpha($fg_color, 0.21);
   background-clip: padding-box;
   color: $fg_color;
-  min-width: 42px;
-  min-height: 18px;
+  min-width: 36px;
+  min-height: 16px;
   font-size: 0;
   padding: 0;
   box-shadow: none;
@@ -3289,7 +3289,7 @@ switch {
     box-shadow: none;
   }
 
-  &:hover { background-color: gtkalpha($fg_color, 0.1); }
+  &:hover { background-color: gtkalpha($fg_color, 0.27); }
 
   &:checked {
     background-color: $selected_bg_color;
@@ -3311,9 +3311,9 @@ switch {
 
   > slider {
     transition: $longer_transition, margin 0;
-    min-width: 20px;
-    min-height: 14px;
-    margin: 2px -6px 2px 2px;
+    min-width: 21px;
+    min-height: 13px;
+    margin: 1.5px -6px 1.5px 1.5px;
     padding: 0;
     border-radius: $circular_radius;
     background-color: white;
@@ -3322,7 +3322,7 @@ switch {
   }
 
   &:checked > slider {
-    margin: 2px 2px 2px -6px;
+    margin: 1.5px 1.5px 1.5px -6px;
     background-color: white;
   }
 
@@ -3355,6 +3355,10 @@ switch {
 }
 
 checkbutton, radiobutton {
+  // 6 px between the box and its label, as in macOS
+  &.text-button > check:first-child,
+  &.text-button > radio:first-child { margin-right: 5px; }
+
   padding: 2px 0;
 
   // this is for a nice focus on check and radios text
@@ -3379,7 +3383,7 @@ radio {
   margin: 3px;
   padding: 1px;
   color: $fg_color;
-  background-color: $button_bg;
+  background-color: gtkalpha($fg_color, 0.11);
   transition: $button_transition;
   background-clip: padding-box;
   border: none;
@@ -3388,7 +3392,7 @@ radio {
 
   &:hover {
     color: $fg_color;
-    background-color: $button_hover_bg;
+    background-color: gtkalpha($fg_color, 0.16);
   }
 
   &:active {
@@ -3414,8 +3418,8 @@ radio {
     }
 
     &:disabled {
-      color: $alt_disabled_fg_color;
-      background-color: $button_disabled_bg;
+      color: gtkalpha($selected_fg_color, 0.8);
+      background-color: gtkalpha($selected_bg_color, 0.45);
     }
   }
 }
@@ -3424,20 +3428,16 @@ radio {
 check {
   border-radius: 5px;
 
-  &:active, &:checked { -gtk-icon-source: -gtk-scaled(-gtk-recolor(url("assets/scalable/checkbox-checked-symbolic.svg")),
-                                                      -gtk-recolor(url("assets/scalable/checkbox-checked-symbolic@2.svg"))); }
-  &:indeterminate { -gtk-icon-source: -gtk-scaled(-gtk-recolor(url("assets/scalable/checkbox-mixed-symbolic.svg")),
-                                                  -gtk-recolor(url("assets/scalable/checkbox-mixed-symbolic@2.svg"))); }
+  &:active, &:checked { -gtk-icon-source: -gtk-recolor(url("assets/scalable/checkbox-checked-symbolic.svg")); }
+  &:indeterminate { -gtk-icon-source: -gtk-recolor(url("assets/scalable/checkbox-mixed-symbolic.svg")); }
 }
 
 %radio,
 radio {
   border-radius: $circular_radius;
 
-  &:active, &:checked { -gtk-icon-source: -gtk-scaled(-gtk-recolor(url("assets/scalable/radio-checked-symbolic.svg")),
-                                                      -gtk-recolor(url("assets/scalable/radio-checked-symbolic@2.svg"))); }
-  &:indeterminate { -gtk-icon-source: -gtk-scaled(-gtk-recolor(url("assets/scalable/radio-mixed-symbolic.svg")),
-                                                  -gtk-recolor(url("assets/scalable/radio-mixed-symbolic@2.svg"))); }
+  &:active, &:checked { -gtk-icon-source: -gtk-recolor(url("assets/scalable/radio-checked-symbolic.svg")); }
+  &:indeterminate { -gtk-icon-source: -gtk-recolor(url("assets/scalable/radio-mixed-symbolic.svg")); }
 }
 
 //
