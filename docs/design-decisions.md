@@ -324,3 +324,13 @@ fallback were not part of this round.
   in the middle is a square block, and one at the end is rounded on its outer side only. Plasma widgets cannot join
   buttons; only their hover and selected shapes changed.
 
+<a id="d-31"></a>
+## D-31 Menu arrows stay, and toolbars are left to the user (user decision, 2026-12-23)
+
+- **Arrows:** Back, Forward and other buttons that open a menu on press-and-hold keep their small arrow, for now.
+  Finder has none. Removing them (`indicator.size=0` for `PanelButtonTool` and `ToolbarButton`) applies to every Qt
+  app and leaves no sign that a menu is there.
+- **Gap beside Dolphin's location bar:** not set by the theme or the installer. Kvantum joins only buttons that touch,
+  so item spacing would break the capsules, and writing an app's toolbar file is more than a theme does. The README
+  says how to add a separator by hand.
+

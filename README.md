@@ -269,6 +269,11 @@ GTK windows stay nearly opaque.
 
 ## Known limits
 
+- A toolbar button with a hidden menu, such as Back and Forward in Dolphin, has a small arrow. Press and hold the
+  button to open the menu.
+- Toolbar capsules touch the widget next to them, such as Dolphin's location bar, and the installer does not change
+  any app's toolbar. To add space after the location bar: **Settings → Configure Toolbars…**, add
+  **--- separator ---**, move it just below **Location Bar**, then open Dolphin again.
 - The SDDM login theme does not work on Plasma 6.8. See [Login screen](#login-screen).
 - The blur has one corner radius for all GTK windows. Apps that don't use the theme have smaller corners, so a
   translucent one can have a sliver without blur at each corner.

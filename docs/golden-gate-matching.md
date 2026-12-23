@@ -91,6 +91,12 @@ What the toolkits allow:
 - **Kvantum** rounds a frame up to `frame.expansion` only if the theme has `expand-<element>-normal`; drawings must be
   the size of that radius (6), or borders come out thicker than drawn.
 - **The Plasma style** has no drawing for a default button, and one drawing for both pressed and checked.
+- **Kvantum joins only toolbar buttons that touch**, so toolbar item spacing would break the capsules, and the theme
+  adds no gap beside a widget such as Dolphin's location bar. A gap seen before that bar is Dolphin lining it up with
+  the file view. For one after it, the user adds a separator in *Configure Toolbars*.
+- **Arrows on buttons with a hidden menu** (Back, Forward, the view button) stay for now
+  ([D-31](design-decisions.md#d-31)). macOS has none. `indicator.size=0` in `[PanelButtonTool]` and `[ToolbarButton]`
+  removes them; tried in a scratch Dolphin (Dark), where press-and-hold is then the only sign of the menu.
 - The Plasma focus ring is placed outward by its own margins, so they must be near zero for it to sit on the field.
 
 ## Glass settings that measure like macOS
