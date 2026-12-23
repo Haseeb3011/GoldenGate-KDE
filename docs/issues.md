@@ -57,6 +57,10 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 | [GG-045](#gg-045) | installer | Uninstall needed `cmp` and left two contrast settings behind | fixed |
 | [GG-046](#gg-046) | look | Dark notch at the top-right and bottom-left corners of panels and the dock | fixed |
 | [GG-047](#gg-047) | icons | The Plasma style still drew the Apple logo as its launcher icon | fixed |
+| [GG-048](#gg-048) | look | Window, menu, pop-up and dock corners did not match Golden Gate | fixed |
+| [GG-049](#gg-049) | look | Menu bar text can disappear into the wallpaper | fixed |
+| [GG-050](#gg-050) | look | Light: the default button in Qt apps was barely marked | fixed |
+| [GG-051](#gg-051) | look | GTK 3 apps showed orange placeholder text | fixed |
 | [DEV-01](#dev-01) | testing | A scratch HOME alone still reaches the real session | fixed (rule) |
 | [DEV-02](#dev-02) | testing | plasmashell black desktop, 0 panels | fixed |
 | [DEV-03](#dev-03) | testing | Screen size and scale ignored | fixed |
@@ -428,7 +432,8 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 - **Symptom:** a blurred square shows behind each rounded corner of the window.
 - **Cause:** GTK apps round their own corners and do not tell KWin, so a force-blur effect blurs the whole rectangle.
   Better Blur DX has a setting for this, `CornerRadius` in `kwinrc [Effect-better-blur-dx]`, which is 0 by default.
-- **Fix:** set Corner Radius to 24, the window radius in `gtk/`, in the effect's settings. The README says so, and
+- **Fix:** set Corner Radius to 24, the window radius in `gtk/`, in the effect's settings (16 since
+  [GG-048](#gg-048)). The README says so, and
   `install.sh --gtk` prints a tip if Better Blur DX is enabled and has no radius. The installer does not set it: it is
   another project's setting ([D-17](design-decisions.md#d-17)). Other force-blur effects need their own corner setting.
 - **Verified:** Mission Center in the isolated session with 0 and 24, Dark and Light. Dolphin is pixel-identical with
@@ -616,6 +621,56 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 - **Fix:** the file is deleted (it held nothing else), so Plasma takes `start-here-kde` from the icon theme. An upgrade
   drops the old copy, because `install.sh` removes the installed style before copying it again.
 - **Verified:** no tracked file names `start.svgz`; the installer copies the icon folder as a whole.
+
+<a id="gg-048"></a>
+### GG-048 Window, menu, pop-up and dock corners did not match Golden Gate
+
+- **Found:** 2026-12-23, comparing each corner with macOS 27 captures.
+- **Symptom:** GTK windows were much rounder than macOS and than Qt windows (24 against 14 px), menus were sharper
+  (9 px), and the pop-up and dock corners were circle arcs where macOS uses a softer, continuous curve.
+- **Cause:** every toolkit had its own radius, inherited from MacTahoe.
+- **Fix:** radii from the captures, per [D-25](design-decisions.md#d-25): Klassy 16, GTK windows 16, menus 12, and
+  superellipse corners for pop-ups and the dock, drawn by `tools/make-corners.py`. The Light menu's blur radius was
+  6 for a 9 px corner; both themes now blur with 12. The blur tip in `README.md` and `install.sh` says 16.
+- **Verified:** renders at 200% in Dark and Light, shown to the user beside the macOS captures before the change.
+- **For users who upgrade:** a blur effect set to 24 for [GG-033](#gg-033) should now be set to 16.
+- **Related:** [GG-033](#gg-033), [D-25](design-decisions.md#d-25).
+
+<a id="gg-049"></a>
+### GG-049 Menu bar text can disappear into the wallpaper
+
+- **Found:** 2026-12-23, review renders over plain white, plain black and the Golden Gate wallpaper with no blur effect.
+- **Symptom:** in Dark mode the menu bar text and icons are invisible on a white wallpaper, in Light mode on a black one.
+  Light mode on the Golden Gate wallpaper is already weak (about 1.9:1).
+- **Cause:** the top panel draws no background (every `north-*` part of `widgets/panel-background.svgz` is
+  `fill:none`). macOS also has none, but changes its text colour to suit the wallpaper; a theme cannot.
+- **Fix:** a shade on the top panel, 70% in Dark and 55% in Light (4.6 : 1 in the worst case), drawn by
+  `tools/make-menubar.py` with the dock's shape and light edge ([D-29](design-decisions.md#d-29)).
+- **Verified:** renders in Dark and Light: attached, attached and solid, a dock moved to the top, and attached over
+  plain white (Dark) and black (Light).
+- **Related:** [golden-gate-matching.md](golden-gate-matching.md).
+
+<a id="gg-050"></a>
+### GG-050 Light: the default button in Qt apps was barely marked
+
+- **Found:** 2026-12-23, control review (and the review sheet before it).
+- **Symptom:** in Light, the button that Enter presses looked like the others except for a small triangle in its corner.
+- **Cause:** `GoldenGate.svg` had no `button-default` drawing, only the indicator. It also lacked
+  `expand-button-default` and `expand-lineedit-normal`, so Kvantum rounded Light fields to 4 px and Dark ones to 6.
+- **Fix:** a blue tint with an outline, the triangle made invisible, and the two markers added
+  (`tools/make-controls.py`). Solid blue is not possible: the text on it would stay dark.
+- **Verified:** renders in Dark and Light, and the whole Qt widget gallery before and after.
+- **Related:** [D-27](design-decisions.md#d-27).
+
+<a id="gg-051"></a>
+### GG-051 GTK 3 apps showed orange placeholder text
+
+- **Found:** 2026-12-23, rendering the new text fields in GTK 3.
+- **Symptom:** "Search" and other placeholders were orange, in Light and Dark.
+- **Cause:** `gtk/sass/gtk/_colors-public.scss` set `placeholder_text_color` to the drag-and-drop target colour,
+  inherited from the MacTahoe GTK theme.
+- **Fix:** a solid grey (GTK 3 ignores transparency in this colour).
+- **Verified:** GTK 3 renders in Dark and Light.
 
 ## Development and testing
 

@@ -6,7 +6,9 @@ var panelScreen = panel.screen
 // For an Icons-Only Task Manager on the bottom, *3 is too much, *2 is too little
 // Round down to next highest even number since the Panel size widget only displays
 // even numbers
-panel.height = Math.floor(gridUnit * 1.6)
+// a menu bar: 30 px, attached to the screen edge
+panel.height = 2 * Math.round(gridUnit * 5 / 6)
+panel.floating = false
 
 // Restrict horizontal panel to a maximum size of a 21:9 monitor
 const maximumAspectRatio = 21/9;
@@ -20,6 +22,12 @@ if (panel.formFactor === "horizontal") {
         panel.maximumLength = maximumWidth;
     }
 }
+
+// small fixed spacers keep about 20 px at each end
+var lead = panel.addWidget("org.kde.plasma.panelspacer")
+lead.currentConfigGroup = ["General"]
+lead.writeConfig("expanding", false)
+lead.writeConfig("length", 8)
 
 var kickoff = panel.addWidget("org.kde.plasma.kickoff")
 kickoff.currentConfigGroup = ["Shortcuts"]
@@ -78,3 +86,7 @@ panel.addWidget("org.kde.plasma.marginsseparator")
 panel.addWidget("org.kde.plasma.digitalclock")
 panel.addWidget("org.kde.milou")
 panel.addWidget("org.kde.plasma.showdesktop")
+var trail = panel.addWidget("org.kde.plasma.panelspacer")
+trail.currentConfigGroup = ["General"]
+trail.writeConfig("expanding", false)
+trail.writeConfig("length", 3)

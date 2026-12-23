@@ -220,6 +220,8 @@ reached Kvantum or GTK ([GG-041](issues.md#gg-041)). Polling needs no dependency
 <a id="d-24"></a>
 ## D-24 The panel rim is a diagonal sheen: bright top-right and bottom-left (user decision, 2026-12-21)
 
+**Replaced** by [D-28](#d-28) on 2026-12-23.
+
 **Decided.** The light edge of panels and the dock is one continuous line. Each corner has one value: white 0.50 at
 the top-right and bottom-left, 0.15 at the top-left and bottom-right. Each straight edge is a linear gradient between
 the values of its two ends, so every join matches. It holds in Dark and Light, in `widgets/` and `solid/`, and in the
@@ -230,3 +232,78 @@ glass edge catches light on opposite corners rather than along the top only.
 vanished against the dark glass.
 **Not checked.** The user chose top-right and bottom-left; no Golden Gate reference was at hand, and Apple's own
 highlights are usually described as top-left and bottom-right. Change the corner pair here if a reference differs.
+
+<a id="d-25"></a>
+## D-25 Corner radii follow Golden Gate, within what each toolkit can draw (user decision, 2026-12-23)
+
+**Decided.** Logical pixels: windows 16 (Klassy and GTK), menus 12, pop-ups a continuous curve as round as a 20 px
+circle, the dock the same curve at about 18 px.
+**Why.** Measured from macOS 27 captures: windows about 16, menus about 12, notifications and popovers about 20,
+the dock 22 on a 76 px dock, all with continuous curves.
+**Middle ground.**
+- KWin and GTK only round windows with circle arcs, so windows match in size but not in curve.
+- Kvantum uses the menu's frame size for both the corner and the padding, so menu items sit 12 px in, further than on
+  macOS (about 5 px).
+- The GoldenGate dock is 64 px tall, so it keeps the macOS proportion, not the number.
+
+Only the Plasma style's corners can be continuous: `tools/make-corners.py` draws them. Tooltips and the Aurorae
+fallback were not part of this round.
+
+<a id="d-26"></a>
+## D-26 Comparisons use glass settings that measure like macOS (user decision, 2026-12-23)
+
+- **Decision:** Better Blur DX tuned to "Basic (Bulge)" refraction at blur strength 1, with 170% saturation. The values
+  are in [golden-gate-matching.md](golden-gate-matching.md#glass-settings-that-measure-like-macos). Every comparison with
+  macOS from here on is rendered with them.
+- **Why:** they measure like the macOS dock in blur width, colour strength and edge bend. "Concave (Lens)" shifts what is
+  behind sideways, which macOS does not do.
+- **Not the theme's job:** blur and glass stay the user's desktop setting. The installer does not set them
+  ([D-17](#d-17)), and `CornerRadius` still follows the window corners actually installed ([GG-033](issues.md#gg-033)).
+
+
+<a id="d-27"></a>
+## D-27 Buttons and text fields: one 26 px design in all three toolkits (user decision, 2026-12-23)
+
+- **Decision:** push buttons and text fields are 26 px high with a 6 px corner in Kvantum, the GTK theme and the Plasma
+  style. A field is white (darker in Dark) with a 1 px border, so it does not read as a button. The focus ring is 3 px
+  of the accent at half strength (65% in Dark). A pressed button is grey.
+- **Why:** they were 26 to 30 px, and fields had the same grey fill as buttons. macOS uses 24 px; 26 keeps a little
+  more room and was chosen over it.
+- **Where:** `tools/make-controls.py` draws the Kvantum and Plasma shapes; sizes are in the kvconfig files
+  (`[PanelButtonCommand]`, `[LineEdit]`) and in `gtk/sass/` (`$control_height`, `$field_*`).
+- **Kept as it was:** every other Kvantum section that inherited from `[PanelButtonCommand]` now states its old values,
+  so menus, checkboxes, tabs and scroll bars do not move. Combo and spin boxes follow the new sizes.
+- **Limits:** Kvantum keeps the normal text colour on the default button, so in Light it is a blue tint with an outline,
+  not solid blue. The Plasma style has no drawing for a default button, and draws checked and pressed buttons alike, so
+  checked buttons in Plasma widgets are grey now, not blue.
+
+<a id="d-28"></a>
+## D-28 Dock rim like macOS, a lighter dock, a 30 px menu bar (user decision, 2026-12-23)
+
+- **Dock and panel rim:** even light along the top and bottom (white 0.28 in Dark, 0.65 in Light), a thin dark line
+  down the sides, fading round the corners. This replaces the diagonal sheen of [D-24](#d-24), and was chosen after
+  seeing both beside a Golden Gate capture.
+- **Dock tint:** 35% in Dark and Light (was 50% and 55%), with a thin ring under each running-app dot so the dot does
+  not depend on what is behind the glass. The dock no longer shares one tint with pop-ups ([D-01](#d-01-one-glass-material-2026-12-17)).
+  macOS in Dark is nearer 45%; 35% was chosen.
+- **Menu bar:** 30 px, attached to the top edge, about 20 px at each end. It is panel configuration in the global
+  theme's desktop layout and the *GoldenGate Panel* template, not part of the Plasma style: it reaches a desktop only
+  when the layout is applied or the panel is added. The installer does neither, so existing panels do not change.
+- **Separate drawings:** the Plasma style draws top panels (`north-*`) apart from bottom ones (`south-*`), so the
+  menu bar and the dock can differ. It goes by screen edge, not by what the panel holds.
+- **Menu bar background:** a shade, 70% in Dark and 55% in Light, chosen over macOS's clear bar because a theme cannot
+  change the text colour to suit the wallpaper ([GG-049](issues.md#gg-049)).
+
+<a id="d-29"></a>
+## D-29 The top panel has the dock's shape and light edge, with a stronger tint (user decision, 2026-12-23)
+
+- **Decision:** the `north-*` drawing is the dock's shape, rim and blur mask at 70% tint in Dark and 55% in Light (the
+  dock is 35%). The layouts keep the menu bar attached, so it shows the shade and a thin light line along its bottom.
+- **Why:** a dock moved to the top now looks like the bottom one, only darker. Plasma picks a panel's drawing by screen
+  edge alone, floating or not (`Panel.qml`), so a theme cannot tell a top dock from a menu bar.
+- **Why not the dock's tint too:** menu text falls to about 2 : 1 over plain white in Dark or plain black in Light; at
+  70% and 55% it is 4.6 : 1.
+- **Floating** stays a panel setting that anyone can change. The theme only draws what a floating panel looks like.
+- **How:** `tools/make-menubar.py` copies the unprefixed pieces; run it again after changing the panel drawing. The
+  `south-` pieces are not used: they are taller, and a 30 px bar became about 39 px high with them.
+

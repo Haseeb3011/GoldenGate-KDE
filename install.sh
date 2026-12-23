@@ -646,7 +646,7 @@ hint_blur_corners() {
   local config="${1}"
   grep -qsE '^better_blur_dx[a-z_]*Enabled=true' "${config}/kwinrc" || return 0
   case "$(kreadconfig6 --file kwinrc --group Effect-better-blur-dx --key CornerRadius --default 0)" in
-    0|0.0) echo "Tip: for round corners on GTK windows, set Corner Radius to 24 in the settings of Better Blur DX." ;;
+    0|0.0) echo "Tip: for round corners on GTK windows, set Corner Radius to 16 in the settings of Better Blur DX." ;;
   esac
 }
 

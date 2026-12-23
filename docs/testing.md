@@ -46,11 +46,13 @@ wallpaper; a real popup cannot be opened in the nested session.
 
 Check these in **both Dark and Light** after any visual change:
 
-- the panel (menu bar) and dock: same tint and outline as popups, no dark outlines;
+- the dock: clearer than the pop-ups, a light rim along top and bottom, no dark outlines
+  ([D-28](design-decisions.md#d-28)); a top panel: the same shape with a stronger shade, its text readable on white
+  and black ([D-29](design-decisions.md#d-29));
 - Dolphin: glass sidebar and toolbar over an opaque file area, rounded on all four corners, buttons on the
   right and about 28 px;
 - sliders (same handle shape everywhere, clear lens when held, disabled) and right-click menus and tooltips next to
-  the dock (same tint and edge, [GG-030](issues.md#gg-030));
+  a pop-up (same tint and edge, [GG-030](issues.md#gg-030));
 - System Settings: switches, sliders, checkboxes and progress bars match the Kvantum ones;
 - the system-tray popup: built-in icons present (see [DEV-11](issues.md#dev-11) for opening it);
 - text contrast: secondary text, disabled text and links readable in dark mode;
@@ -80,6 +82,19 @@ scratch home, never your real one:
 `env.sh bash -c 'cd /path/to/MacTahoe-icon-theme && ./install.sh -d $HOME/.local/share/icons -t default'`,
 then render with `ICONS=MacTahoe-dark` or `MacTahoe-light`. The previews also override the menu-bar launcher
 icon to `plasma-symbolic` so no Apple logo shows ([GG-016](issues.md#gg-016)).
+
+## Comparing with macOS Golden Gate
+
+For [golden-gate-matching.md](golden-gate-matching.md). Everything here stays in a temporary folder, never in the repo.
+
+- **Screen:** 2816x1762 at 200%, the size of the macOS captures used as reference, so sizes compare pixel for pixel.
+- **Wallpaper:** the Golden Gate wallpaper, fetched for testing only. Scaled to the screen width and lined up with the
+  captures, so the same picture lies behind our dock as behind theirs.
+- **Icons:** MacTahoe, installed into a throwaway home only (see the [preview harness](../tools/preview/README.md)).
+- **Windows:** keep them away from the dock. Their shadow darkens what is behind it and spoils the comparison.
+- **Worst cases:** plain white, plain black and a busy picture, with the blur effect off.
+- **Check every render** shows the intended wallpaper: setting it has failed once without an error.
+- **Blur width:** compare a sharp line just outside a surface with the same line inside it, and fit a Gaussian.
 
 ## Install round trip test
 

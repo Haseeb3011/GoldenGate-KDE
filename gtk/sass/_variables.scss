@@ -42,6 +42,7 @@ $small_size: if($laptop == 'false', 24px, 20px);
 $medium_size: if($laptop == 'false', 36px, 32px);
 $large_size: if($laptop == 'false', 48px, 44px);
 $menuitem_size: if($laptop == 'false', 32px, 28px);
+$control_height: 26px; // push buttons and text fields, the same as in Kvantum and the Plasma style (D-27)
 $container_padding: if($laptop == 'false', 7px, 6px);
 $headerbar_size: if($laptop == 'false', 50px, 48px);
 
@@ -54,8 +55,8 @@ $base_spacing: if($laptop == 'false', 6px, 4px);
 $circular_radius: 9999px;
 $bt_radius: if($laptop == 'false', 6px, 6px);
 $bd_radius: if($laptop == 'false', 10px, 8px);
-$wm_radius: if($laptop == 'false', 26px, 24px);
-$mn_radius: if($laptop == 'false', 14px, 12px);
+$wm_radius: if($laptop == 'false', 16px, 16px);
+$mn_radius: if($laptop == 'false', 12px, 12px);
 $po_radius: if($laptop == 'false', 16px, 14px);
 $dash_radius: if($laptop == 'false', 24px, 18px);
 $base_border_radius: if($laptop == 'false', 8px, 8px);

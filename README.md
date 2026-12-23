@@ -17,8 +17,10 @@ apps look like one system.
 
 ## How it differs from MacTahoe KDE
 
-- **One glass material.** Dock, panel, popups, tooltips and windows use the same tint and outline. The
-  lighter dock and panel tint, and the dark black outlines, of the original are gone.
+- **One glass material.** Popups, tooltips and windows share one tint and outline. The dock is clearer, with a
+  light rim along its top and bottom like the macOS dock. The dark black outlines of the original are gone.
+- **A slim menu bar.** A top panel has the dock's shape and light edge with a stronger shade, so its text stays
+  readable on any wallpaper. The theme's desktop layout makes it 30 px high.
 - **Rounded windows with traffic lights.** A Klassy preset gives rounded corners on all four sides and
   macOS-coloured close, minimize and maximize buttons, on the right. Dolphin gets a Kvantum-only look
   with a glass sidebar and toolbar over an opaque file area.
@@ -26,6 +28,8 @@ apps look like one system.
   design in Plasma popups, Kvantum apps and System Settings. MacTahoe had three different switches. Slider
   handles are white squircles that turn into a clear glass lens while you drag them, and right-click menus
   and tooltips use the same glass tint as the dock.
+- **One button and field design.** Buttons and text fields are the same height and shape in Qt apps, GTK apps
+  and Plasma widgets, with white (in Dark: dark) bordered fields and a soft focus ring.
 - **One loading spinner.** Eight grey spokes, as on macOS, in the Plasma panel and popups and on the login
   splash. With the extras, GTK apps and Qt Quick apps such as System Settings use it too.
 - **Optional extras.** The theme itself is plain files. If you want, the accent can follow your wallpaper
@@ -212,7 +216,7 @@ left alone.
 
   **System Settings → Window Management → Desktop Effects → Better Blur DX**, then in its settings, under
   **Force blur**, choose `Blur all except matching` and leave the list of window classes empty. Set **Corner
-  Radius** to 24 so the blur follows the rounded corners of GTK windows.
+  Radius** to 16 so the blur follows the rounded corners of GTK windows.
 
 - **Icons and cursors.** The global theme expects the MacTahoe [icon theme](https://github.com/vinceliuice/MacTahoe-icon-theme)
   and [cursor theme](https://github.com/vinceliuice/MacTahoe-icon-theme/tree/main/cursors) by Vince Liuice.
@@ -247,7 +251,7 @@ matching*. With such an effect enabled, the installer builds the translucent GTK
 GTK windows stay nearly opaque.
 
 - **Corners.** GTK apps don't tell the compositor how round they are, so the blur can show as a square behind each
-  corner. To fix it, set the corner radius in your blur effect to **24**, the radius of the theme's GTK windows. In
+  corner. To fix it, set the corner radius in your blur effect to **16**, the radius of the theme's GTK windows. In
   Better Blur DX: **System Settings → Window Management → Desktop Effects → Better Blur DX → Corner Radius**. The
   installer leaves this to you because it belongs to the effect, not the theme. Other force-blur effects have their
   own setting, if they support it.
@@ -273,7 +277,8 @@ GTK windows stay nearly opaque.
 
 ## Panel layout used in the previews
 
-Add the two panels from **Add Panel**, then use the settings shown. They are what the layouts set by default.
+Add the two panels from **Add Panel**, then use the settings shown. The picture predates the current menu bar: it is
+now 30 px high and not floating. The layouts set this themselves.
 
 ![panel_settings](panel_settings.jpg)
 

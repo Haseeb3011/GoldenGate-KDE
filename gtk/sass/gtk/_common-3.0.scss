@@ -510,9 +510,9 @@ spinner {
 }
 
 entry {
-  min-height: $menuitem_size - 4px;
+  min-height: $control_height;
   border: none;
-  padding: 2px $container_padding + 2px;
+  padding: 0 $container_padding + 2px;
   border-radius: $bt_radius;
   caret-color: currentColor;
   transition: all 300ms $ease-out-quad;
@@ -761,13 +761,17 @@ button {
   }
 
   &.text-button {
-    min-height: $menuitem_size - 4px;
+    min-height: $control_height;
+    padding-top: 0;
+    padding-bottom: 0;
     padding-left: $container_padding * 2;
     padding-right: $container_padding * 2;
   }
 
   &.text-button.image-button {
-    min-height: $menuitem_size - 4px;
+    min-height: $control_height;
+    padding-top: 0;
+    padding-bottom: 0;
     padding-left: $container_padding;
     padding-right: $container_padding;
 
