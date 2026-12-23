@@ -278,7 +278,7 @@ fallback were not part of this round.
   checked buttons in Plasma widgets are grey now, not blue.
 
 <a id="d-28"></a>
-## D-28 Dock rim like macOS, a lighter dock, a 30 px menu bar (user decision, 2026-12-23)
+## D-28 Dock rim like macOS, a lighter dock, a slim menu bar (user decision, 2026-12-23)
 
 - **Dock and panel rim:** even light along the top and bottom (white 0.28 in Dark, 0.65 in Light), a thin dark line
   down the sides, fading round the corners. This replaces the diagonal sheen of [D-24](#d-24), and was chosen after
@@ -286,9 +286,11 @@ fallback were not part of this round.
 - **Dock tint:** 35% in Dark and Light (was 50% and 55%), with a thin ring under each running-app dot so the dot does
   not depend on what is behind the glass. The dock no longer shares one tint with pop-ups ([D-01](#d-01-one-glass-material-2026-12-17)).
   macOS in Dark is nearer 45%; 35% was chosen.
-- **Menu bar:** 30 px, attached to the top edge, about 20 px at each end. It is panel configuration in the global
-  theme's desktop layout and the *GoldenGate Panel* template, not part of the Plasma style: it reaches a desktop only
-  when the layout is applied or the panel is added. The installer does neither, so existing panels do not change.
+- **Menu bar:** 32 px, attached to the top edge, about 20 px at each end. The layouts ask for 30 px, but Plasma does
+  not make a panel lower than its drawing's corners allow (`minimumDrawingHeight` in `Panel.qml`): 32 px here. It is
+  panel configuration in the global theme's desktop layout and the *GoldenGate Panel* template, not part of the Plasma
+  style: it reaches a desktop only when the layout is applied or the panel is added. The installer does neither, so
+  existing panels do not change.
 - **Separate drawings:** the Plasma style draws top panels (`north-*`) apart from bottom ones (`south-*`), so the
   menu bar and the dock can differ. It goes by screen edge, not by what the panel holds.
 - **Menu bar background:** a shade, 70% in Dark and 55% in Light, chosen over macOS's clear bar because a theme cannot
@@ -305,5 +307,5 @@ fallback were not part of this round.
   70% and 55% it is 4.6 : 1.
 - **Floating** stays a panel setting that anyone can change. The theme only draws what a floating panel looks like.
 - **How:** `tools/make-menubar.py` copies the unprefixed pieces; run it again after changing the panel drawing. The
-  `south-` pieces are not used: they are taller, and a 30 px bar became about 39 px high with them.
+  `south-` pieces are not used: they are taller, and the bar became about 39 px high with them instead of 32.
 

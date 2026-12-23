@@ -6,6 +6,7 @@ var panelScreen = panel.screen
 // For an Icons-Only Task Manager on the bottom, *3 is too much, *2 is too little
 // Round down to next highest even number since the Panel size widget only displays
 // even numbers
+// Menu bar: asks for 30 px; Plasma gives 32 with this theme's corners
 panel.height = 2 * Math.round(gridUnit * 5 / 6)
 panel.location = "top"
 panel.floating = false

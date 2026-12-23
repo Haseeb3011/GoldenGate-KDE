@@ -68,13 +68,16 @@ meant to be invisible must produce an identical image.
 | `contents/previews/fullscreenpreview.jpg` | 3840x2160, JPEG q90 | `PAGE=kcm_animations render.sh ... full` at the default size |
 | `contents/previews/preview.png` | 688x420 | `render.sh` with `OW=3200 OH=1953 PLACE=place-small PAGE=kcm_animations`, resized to 688x420 |
 | `contents/previews/splash.png` | 688x420 | `splash.sh`, the frame at 3 s, resized |
-| `panel_settings.jpg` | 3840x2160 | a full render with two Panel Settings dialog crops and captions |
+| `panel_settings.jpg` | 3840x2160 | the project's Dark wallpaper, the menu bar and dock of a full render, the two dialogs of a `panels` render, captions in Inter Medium |
 | `sddm/images/Preview-*.jpeg` | 1920x1080 | the real `Main.qml` in a small test host that supplies SDDM's data |
 
 Before rendering, give the scratch home the usual folders (Desktop, Documents, ...) and hide removable drives in
 `user-places.xbel` (`GroupState-RemovableDevices-IsHidden`), or your own drives show in Dolphin. Run `splash.sh` after
 `render.sh`, so that it uses the same screen scale. After changing the wallpaper, run `tools/make-wallpapers.py`, then
 `setup.sh`, then redo every preview.
+
+`tools/preview/blur.ini` is the glass the previews are drawn with. Shipped pictures use the project's own wallpapers:
+Apple's stay out of the repository, so renders over a Golden Gate wallpaper are for comparison only.
 
 The previews use the Animations page because its speed slider is enabled; the Mouse page's sliders are disabled in
 the nested session (no mouse device), so they would not show the handle. They show the **MacTahoe icon theme** on purpose (the intended look). Install it only into the

@@ -4,7 +4,7 @@
 A theme can only tell panels apart by screen edge, so a menu bar and a dock at the top share one drawing. It is a
 copy of the unprefixed panel (same shape and rim as the dock) with a stronger tint, which keeps menu text
 readable. The north-* elements are replaced; nothing else changes. The south- (dock) pieces are not used: they
-are taller, and Plasma would then make a 30 px bar about 39 px high.
+are taller, and Plasma would then make the menu bar about 39 px high instead of 32.
 
 Run it again after changing the panel's drawing.
 

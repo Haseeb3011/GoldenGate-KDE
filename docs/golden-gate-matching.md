@@ -30,7 +30,7 @@ Last updated: 2026-12-23.
 | Corners (windows, menus, pop-ups, dock) | **applied** | [D-25](design-decisions.md), [GG-048](issues.md#gg-048) |
 | Dock edge lighting | **applied** | like macOS, [D-28](design-decisions.md#d-28) |
 | Dock glass tint | **applied** | 35% in Dark and Light, dots ringed, [D-28](design-decisions.md#d-28) |
-| Menu bar size | **applied** | 30 px, attached; reaches a desktop only with the layout, [D-28](design-decisions.md#d-28) |
+| Menu bar size | **applied** | 32 px, attached (30 asked for, Plasma's floor for this shape is 32); reaches a desktop only with the layout, [D-28](design-decisions.md#d-28) |
 | Menu bar background | **applied** | shaded 70% Dark / 55% Light, dock's shape and edge, [D-29](design-decisions.md#d-29), [GG-049](issues.md#gg-049) |
 | Blur and glass effect | **decided** | tuned "edge" at strength 1 ([D-26](design-decisions.md#d-26)); used in all comparisons from now on |
 | Buttons and text fields | **applied** | 26 px, [D-27](design-decisions.md#d-27), [GG-050](issues.md#gg-050), [GG-051](issues.md#gg-051) |

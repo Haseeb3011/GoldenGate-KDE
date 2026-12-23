@@ -20,7 +20,7 @@ apps look like one system.
 - **One glass material.** Popups, tooltips and windows share one tint and outline. The dock is clearer, with a
   light rim along its top and bottom like the macOS dock. The dark black outlines of the original are gone.
 - **A slim menu bar.** A top panel has the dock's shape and light edge with a stronger shade, so its text stays
-  readable on any wallpaper. The theme's desktop layout makes it 30 px high.
+  readable on any wallpaper. The theme's desktop layout makes it 32 px high.
 - **Rounded windows with traffic lights.** A Klassy preset gives rounded corners on all four sides and
   macOS-coloured close, minimize and maximize buttons, on the right. Dolphin gets a Kvantum-only look
   with a glass sidebar and toolbar over an opaque file area.
@@ -277,8 +277,7 @@ GTK windows stay nearly opaque.
 
 ## Panel layout used in the previews
 
-Add the two panels from **Add Panel**, then use the settings shown. The picture predates the current menu bar: it is
-now 30 px high and not floating. The layouts set this themselves.
+Add the two panels from **Add Panel**, then use the settings shown. The layouts set the same themselves.
 
 ![panel_settings](panel_settings.jpg)
 
