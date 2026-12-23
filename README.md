@@ -34,6 +34,8 @@ apps look like one system.
   submenus, and a menu fill that stays readable over white or black windows.
 - **Toolbar buttons in capsules.** As on macOS, neighbouring toolbar buttons in Qt and GTK apps share one
   round-ended shape, and the selected one is marked in grey.
+- **Tabs like macOS.** The tabs of a Qt or GTK app sit in one grey capsule that ends with them, with a round pill
+  on the selected one, and Plasma widgets mark it the same way.
 - **One loading spinner.** Eight grey spokes, as on macOS, in the Plasma panel and popups and on the login
   splash. With the extras, GTK apps and Qt Quick apps such as System Settings use it too.
 - **Optional extras.** The theme itself is plain files. If you want, the accent can follow your wallpaper

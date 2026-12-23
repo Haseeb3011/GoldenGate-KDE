@@ -2027,12 +2027,6 @@
        height="6"
        id="spin-separator-bottom-pressed-8" />
   </g>
-  <rect
-     width="10"
-     x="30"
-     y="13"
-     height="10"
-     id="expand-tab-normal" />
   <path
      d="m 560,739.9999 v 32.4998 h -7.5 v -32.5 z"
      id="progress-pattern-normal-left"
@@ -4666,537 +4660,6 @@
      id="toolbar-normal-inactive-topright"
      d="m 73.999826,351 3e-4,0.37036 v 0 V 355 h 32.000004 l -3e-4,-4 z"
      style="fill:#242424;fill-opacity:0" />
-  <g
-     id="tab-normal-topleft"
-     transform="matrix(0.75,0,0,1,110.66131,237)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.06666;stroke-linecap:round;stroke-linejoin:round"
-       id="rect84735"
-       width="8"
-       height="8"
-       x="20"
-       y="-60"
-       rx="0"
-       ry="0" />
-    <path
-       id="rect84877"
-       style="opacity:0;fill:#ffffff;fill-opacity:1;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"
-       d="m 28,-57 c -2.77,0 -5,2.23 -5,5 h 5 z" />
-  </g>
-  <g
-     id="tab-normal-top"
-     transform="translate(105.66131,237)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.50849;stroke-linecap:round;stroke-linejoin:round"
-       id="rect84999"
-       width="16"
-       height="8"
-       x="28"
-       y="-60"
-       rx="0"
-       ry="0" />
-    <rect
-       style="opacity:0;fill:#ffffff;fill-opacity:1;stroke-width:1.19257;stroke-linecap:round;stroke-linejoin:round"
-       id="rect85001"
-       width="16"
-       height="5"
-       x="28"
-       y="-57"
-       rx="0"
-       ry="0" />
-  </g>
-  <g
-     id="tab-normal-topright"
-     transform="matrix(0.75,0,0,1,116.66131,237)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.06666;stroke-linecap:round;stroke-linejoin:round"
-       id="rect85021"
-       width="8"
-       height="8"
-       x="44"
-       y="-60"
-       rx="0"
-       ry="0" />
-    <use
-       x="0"
-       y="0"
-       xlink:href="#rect84877"
-       id="use85035"
-       transform="matrix(-1,0,0,1,72,0)"
-       width="100%"
-       height="100%" />
-  </g>
-  <g
-     id="tab-normal-bottomright"
-     transform="matrix(0.75,0,0,1,116.66131,237)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.06666;stroke-linecap:round;stroke-linejoin:round"
-       id="rect85029"
-       width="8"
-       height="8"
-       x="44"
-       y="-44"
-       rx="0"
-       ry="0" />
-    <use
-       x="0"
-       y="0"
-       xlink:href="#rect84877"
-       id="use85037"
-       transform="matrix(0,-1,-1,0,-8,-16)"
-       width="100%"
-       height="100%" />
-  </g>
-  <g
-     id="tab-normal-bottomleft"
-     transform="matrix(0.75,0,0,1,110.66131,237)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.06666;stroke-linecap:round;stroke-linejoin:round"
-       id="rect85027"
-       width="8"
-       height="8"
-       x="20"
-       y="-44"
-       rx="0"
-       ry="0" />
-    <use
-       x="0"
-       y="0"
-       xlink:href="#rect84877"
-       id="use85039"
-       transform="matrix(1,0,0,-1,0,-96)"
-       width="100%"
-       height="100%" />
-  </g>
-  <g
-     id="tab-normal-bottom"
-     transform="translate(105.66131,237)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.50849;stroke-linecap:round;stroke-linejoin:round"
-       id="rect85033"
-       width="16"
-       height="8"
-       x="28"
-       y="-44"
-       rx="0"
-       ry="0" />
-    <use
-       x="0"
-       y="0"
-       xlink:href="#rect85001"
-       id="use85127"
-       transform="translate(0,13)"
-       width="100%"
-       height="100%" />
-  </g>
-  <g
-     id="tab-normal-left"
-     transform="matrix(0.75,0,0,1,110.66131,237)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.06666;stroke-linecap:round;stroke-linejoin:round"
-       id="rect85023"
-       width="8"
-       height="8"
-       x="20"
-       y="-52"
-       rx="0"
-       ry="0" />
-    <use
-       x="0"
-       y="0"
-       xlink:href="#rect85001"
-       id="use85129"
-       transform="matrix(0,0.5,-1,0,-29,-66)"
-       width="100%"
-       height="100%" />
-  </g>
-  <g
-     id="tab-normal-right"
-     transform="matrix(0.75,0,0,1,116.66131,237)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.06666;stroke-linecap:round;stroke-linejoin:round"
-       id="rect85025"
-       width="8"
-       height="8"
-       x="44"
-       y="-52"
-       rx="0"
-       ry="0" />
-    <use
-       x="0"
-       y="0"
-       xlink:href="#rect85001"
-       id="use85131"
-       transform="matrix(0,0.5,-1,0,-8,-66)"
-       width="100%"
-       height="100%" />
-  </g>
-  <g
-     id="tab-normal"
-     transform="translate(105.66131,237)">
-    <use
-       x="0"
-       y="0"
-       xlink:href="#rect85001"
-       id="use85133"
-       transform="matrix(1,0,0,1.6,0,39.2)"
-       width="100%"
-       height="100%" />
-  </g>
-  <g
-     id="tab-pressed-topleft"
-     transform="translate(181,236.95219)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.06666;stroke-linecap:round;stroke-linejoin:round"
-       id="rect84735-5-3"
-       width="6"
-       height="8"
-       x="22"
-       y="-60"
-       rx="0"
-       ry="0" />
-    <path
-       id="rect84877-6-6"
-       style="opacity:0.2;fill:#ffffff;fill-opacity:1;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"
-       d="m 28,-57 c -2.77,0 -5,2.23 -5,5 h 5 z" />
-  </g>
-  <g
-     id="tab-pressed-top"
-     transform="translate(181,236.95219)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.50849;stroke-linecap:round;stroke-linejoin:round"
-       id="rect84999-2-7"
-       width="16"
-       height="8"
-       x="28"
-       y="-60"
-       rx="0"
-       ry="0" />
-    <rect
-       style="opacity:0.2;fill:#ffffff;fill-opacity:1;stroke-width:1.19257;stroke-linecap:round;stroke-linejoin:round"
-       id="rect85001-9-5"
-       width="16"
-       height="5"
-       x="28"
-       y="-57"
-       rx="0"
-       ry="0" />
-  </g>
-  <g
-     id="tab-pressed-topright"
-     transform="translate(181,236.95219)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.06666;stroke-linecap:round;stroke-linejoin:round"
-       id="rect85021-1-3"
-       width="6"
-       height="8"
-       x="44"
-       y="-60"
-       rx="0"
-       ry="0" />
-    <use
-       x="0"
-       y="0"
-       xlink:href="#rect84877-6-6"
-       id="use85035-2-5"
-       transform="matrix(-1,0,0,1,72,0)"
-       width="100%"
-       height="100%" />
-  </g>
-  <g
-     id="tab-pressed-bottomright"
-     transform="translate(181,236.95219)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.06666;stroke-linecap:round;stroke-linejoin:round"
-       id="rect85029-7-6"
-       width="6"
-       height="8"
-       x="44"
-       y="-44"
-       rx="0"
-       ry="0" />
-    <use
-       x="0"
-       y="0"
-       xlink:href="#rect84877-6-6"
-       id="use85037-0-2"
-       transform="matrix(0,-1,-1,0,-8,-16)"
-       width="100%"
-       height="100%" />
-  </g>
-  <g
-     id="tab-pressed-bottomleft"
-     transform="translate(181,236.95219)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.06666;stroke-linecap:round;stroke-linejoin:round"
-       id="rect85027-9-9"
-       width="6"
-       height="8"
-       x="22"
-       y="-44"
-       rx="0"
-       ry="0" />
-    <use
-       x="0"
-       y="0"
-       xlink:href="#rect84877-6-6"
-       id="use85039-3-1"
-       transform="matrix(1,0,0,-1,0,-96)"
-       width="100%"
-       height="100%" />
-  </g>
-  <g
-     id="tab-pressed-bottom"
-     transform="translate(181,236.95219)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.50849;stroke-linecap:round;stroke-linejoin:round"
-       id="rect85033-6-2"
-       width="16"
-       height="8"
-       x="28"
-       y="-44"
-       rx="0"
-       ry="0" />
-    <use
-       x="0"
-       y="0"
-       xlink:href="#rect85001-9-5"
-       id="use85127-0-7"
-       transform="translate(0,13)"
-       width="100%"
-       height="100%" />
-  </g>
-  <g
-     id="tab-pressed-left"
-     transform="translate(181,236.95219)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.06666;stroke-linecap:round;stroke-linejoin:round"
-       id="rect85023-6-0"
-       width="6"
-       height="8"
-       x="22"
-       y="-52"
-       rx="0"
-       ry="0" />
-    <use
-       x="0"
-       y="0"
-       xlink:href="#rect85001-9-5"
-       id="use85129-2-9"
-       transform="matrix(0,0.5,-1,0,-29,-66)"
-       width="100%"
-       height="100%" />
-  </g>
-  <g
-     id="tab-pressed-right"
-     transform="translate(181,236.95219)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.06666;stroke-linecap:round;stroke-linejoin:round"
-       id="rect85025-6-3"
-       width="6"
-       height="8"
-       x="44"
-       y="-52"
-       rx="0"
-       ry="0" />
-    <use
-       x="0"
-       y="0"
-       xlink:href="#rect85001-9-5"
-       id="use85131-1-6"
-       transform="matrix(0,0.5,-1,0,-8,-66)"
-       width="100%"
-       height="100%" />
-  </g>
-  <g
-     id="tab-pressed"
-     transform="translate(181,236.95219)">
-    <use
-       x="0"
-       y="0"
-       xlink:href="#rect85001-9-5"
-       id="use85133-8-0"
-       transform="matrix(1,0,0,1.6,0,39.2)"
-       width="100%"
-       height="100%" />
-  </g>
-  <g
-     id="tab-toggled-topleft"
-     transform="translate(217,236.95219)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.06666;stroke-linecap:round;stroke-linejoin:round"
-       id="rect84735-5-6"
-       width="6"
-       height="8"
-       x="22"
-       y="-60"
-       rx="0"
-       ry="0" />
-    <path
-       id="rect84877-6-2"
-       style="opacity:0.15;fill:#ffffff;fill-opacity:1;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"
-       d="m 28,-57 c -2.77,0 -5,2.23 -5,5 h 5 z" />
-  </g>
-  <g
-     id="tab-toggled-top"
-     transform="translate(217,236.95219)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.50849;stroke-linecap:round;stroke-linejoin:round"
-       id="rect84999-2-6"
-       width="16"
-       height="8"
-       x="28"
-       y="-60"
-       rx="0"
-       ry="0" />
-    <rect
-       style="opacity:0.15;fill:#ffffff;fill-opacity:1;stroke-width:1.19257;stroke-linecap:round;stroke-linejoin:round"
-       id="rect85001-9-1"
-       width="16"
-       height="5"
-       x="28"
-       y="-57"
-       rx="0"
-       ry="0" />
-  </g>
-  <g
-     id="tab-toggled-topright"
-     transform="translate(217,236.95219)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.06666;stroke-linecap:round;stroke-linejoin:round"
-       id="rect85021-1-8"
-       width="6"
-       height="8"
-       x="44"
-       y="-60"
-       rx="0"
-       ry="0" />
-    <use
-       x="0"
-       y="0"
-       xlink:href="#rect84877-6-2"
-       id="use85035-2-7"
-       transform="matrix(-1,0,0,1,72,0)"
-       width="100%"
-       height="100%" />
-  </g>
-  <g
-     id="tab-toggled-bottomright"
-     transform="translate(217,236.95219)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.06666;stroke-linecap:round;stroke-linejoin:round"
-       id="rect85029-7-9"
-       width="6"
-       height="8"
-       x="44"
-       y="-44"
-       rx="0"
-       ry="0" />
-    <use
-       x="0"
-       y="0"
-       xlink:href="#rect84877-6-2"
-       id="use85037-0-20"
-       transform="matrix(0,-1,-1,0,-8,-16)"
-       width="100%"
-       height="100%" />
-  </g>
-  <g
-     id="tab-toggled-bottomleft"
-     transform="translate(217,236.95219)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.06666;stroke-linecap:round;stroke-linejoin:round"
-       id="rect85027-9-2"
-       width="6"
-       height="8"
-       x="22"
-       y="-44"
-       rx="0"
-       ry="0" />
-    <use
-       x="0"
-       y="0"
-       xlink:href="#rect84877-6-2"
-       id="use85039-3-3"
-       transform="matrix(1,0,0,-1,0,-96)"
-       width="100%"
-       height="100%" />
-  </g>
-  <g
-     id="tab-toggled-bottom"
-     transform="translate(217,236.95219)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.50849;stroke-linecap:round;stroke-linejoin:round"
-       id="rect85033-6-7"
-       width="16"
-       height="8"
-       x="28"
-       y="-44"
-       rx="0"
-       ry="0" />
-    <use
-       x="0"
-       y="0"
-       xlink:href="#rect85001-9-1"
-       id="use85127-0-5"
-       transform="translate(0,13)"
-       width="100%"
-       height="100%" />
-  </g>
-  <g
-     id="tab-toggled-left"
-     transform="translate(217,236.95219)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.06666;stroke-linecap:round;stroke-linejoin:round"
-       id="rect85023-6-9"
-       width="6"
-       height="8"
-       x="22"
-       y="-52"
-       rx="0"
-       ry="0" />
-    <use
-       x="0"
-       y="0"
-       xlink:href="#rect85001-9-1"
-       id="use85129-2-2"
-       transform="matrix(0,0.5,-1,0,-29,-66)"
-       width="100%"
-       height="100%" />
-  </g>
-  <g
-     id="tab-toggled-right"
-     transform="translate(217,236.95219)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.06666;stroke-linecap:round;stroke-linejoin:round"
-       id="rect85025-6-2"
-       width="6"
-       height="8"
-       x="44"
-       y="-52"
-       rx="0"
-       ry="0" />
-    <use
-       x="0"
-       y="0"
-       xlink:href="#rect85001-9-1"
-       id="use85131-1-8"
-       transform="matrix(0,0.5,-1,0,-8,-66)"
-       width="100%"
-       height="100%" />
-  </g>
-  <g
-     id="tab-toggled"
-     transform="translate(217,236.95219)">
-    <use
-       x="0"
-       y="0"
-       xlink:href="#rect85001-9-1"
-       id="use85133-8-9"
-       transform="matrix(1,0,0,1.6,0,39.2)"
-       width="100%"
-       height="100%" />
-  </g>
   <use
      x="0"
      y="0"
@@ -6000,177 +5463,6 @@
      id="tabbar-normal-topright"
      d="m 229.99986,222 3e-4,0.37036 v 0 V 226 h 32 l -3e-4,-4 z"
      style="fill:none;fill-opacity:1" />
-  <g
-     id="tab-focused-topleft"
-     transform="translate(145, 237)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.06666;stroke-linecap:round;stroke-linejoin:round"
-       id="rect375"
-       width="6"
-       height="8"
-       x="22"
-       y="-60"
-       rx="0"
-       ry="0" />
-    <path
-       id="path375"
-       style="opacity:0.1;fill:#ffffff;fill-opacity:1;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"
-       d="m 28,-57 c -2.77,0 -5,2.23 -5,5 h 5 z" />
-  </g>
-  <g
-     id="tab-focused-top"
-     transform="translate(145, 237)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.50849;stroke-linecap:round;stroke-linejoin:round"
-       id="rect376"
-       width="16"
-       height="8"
-       x="28"
-       y="-60"
-       rx="0"
-       ry="0" />
-    <rect
-       style="opacity:0.1;fill:#ffffff;fill-opacity:1;stroke-width:1.19257;stroke-linecap:round;stroke-linejoin:round"
-       id="rect377"
-       width="16"
-       height="5"
-       x="28"
-       y="-57"
-       rx="0"
-       ry="0" />
-  </g>
-  <g
-     id="tab-focused-topright"
-     transform="translate(145, 237)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.06666;stroke-linecap:round;stroke-linejoin:round"
-       id="rect378"
-       width="6"
-       height="8"
-       x="44"
-       y="-60"
-       rx="0"
-       ry="0" />
-    <path
-       id="path378"
-       style="opacity:0.1;fill:#ffffff;fill-opacity:1;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"
-       d="m 44,-57 c 2.77,0 5,2.23 5,5 h -5 z" />
-  </g>
-  <g
-     id="tab-focused-bottomright"
-     transform="translate(145, 237)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.06666;stroke-linecap:round;stroke-linejoin:round"
-       id="rect379"
-       width="6"
-       height="8"
-       x="44"
-       y="-44"
-       rx="0"
-       ry="0" />
-    <path
-       id="path379"
-       style="opacity:0.1;fill:#ffffff;fill-opacity:1;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"
-       d="m 49,-44 c 0,2.77 -2.23,5 -5,5 v -5 z" />
-  </g>
-  <g
-     id="tab-focused-bottomleft"
-     transform="translate(145, 237)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.06666;stroke-linecap:round;stroke-linejoin:round"
-       id="rect380"
-       width="6"
-       height="8"
-       x="22"
-       y="-44"
-       rx="0"
-       ry="0" />
-    <path
-       id="path380"
-       style="opacity:0.1;fill:#ffffff;fill-opacity:1;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"
-       d="m 28,-39 c -2.77,0 -5,-2.23 -5,-5 h 5 z" />
-  </g>
-  <g
-     id="tab-focused-bottom"
-     transform="translate(145, 237)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.50849;stroke-linecap:round;stroke-linejoin:round"
-       id="rect381"
-       width="16"
-       height="8"
-       x="28"
-       y="-44"
-       rx="0"
-       ry="0" />
-    <rect
-       style="opacity:0.1;fill:#ffffff;fill-opacity:1;stroke-width:1.19257;stroke-linecap:round;stroke-linejoin:round"
-       id="rect382"
-       width="16"
-       height="5"
-       x="28"
-       y="-44"
-       rx="0"
-       ry="0" />
-  </g>
-  <g
-     id="tab-focused-left"
-     transform="translate(145, 237)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.06666;stroke-linecap:round;stroke-linejoin:round"
-       id="rect383"
-       width="6"
-       height="8"
-       x="22"
-       y="-52"
-       rx="0"
-       ry="0" />
-    <rect
-       style="opacity:0.1;fill:#ffffff;fill-opacity:1;stroke-width:0.843274;stroke-linecap:round;stroke-linejoin:round"
-       id="rect384"
-       width="8"
-       height="5"
-       x="-52"
-       y="-28"
-       rx="0"
-       ry="0"
-       transform="rotate(90)" />
-  </g>
-  <g
-     id="tab-focused-right"
-     transform="translate(145, 237)">
-    <rect
-       style="opacity:1;fill:none;fill-opacity:1;stroke-width:1.06666;stroke-linecap:round;stroke-linejoin:round"
-       id="rect385"
-       width="6"
-       height="8"
-       x="44"
-       y="-52"
-       rx="0"
-       ry="0" />
-    <rect
-       style="opacity:0.1;fill:#ffffff;fill-opacity:1;stroke-width:0.843274;stroke-linecap:round;stroke-linejoin:round"
-       id="rect386"
-       width="8"
-       height="5"
-       x="-52"
-       y="-49"
-       rx="0"
-       ry="0"
-       transform="rotate(90)" />
-  </g>
-  <g
-     id="tab-focused"
-     transform="translate(145, 237)">
-    <rect
-       style="opacity:0.1;fill:#ffffff;fill-opacity:1;stroke-width:1.50849;stroke-linecap:round;stroke-linejoin:round"
-       id="rect387"
-       width="16"
-       height="8"
-       x="28"
-       y="-52"
-       rx="0"
-       ry="0" />
-  </g>
   
   
   
@@ -6876,4 +6168,59 @@
 <g id="slider-toggled-inactive-bottomleft" transform="matrix(1,0,0,-1,1200,2438)"><rect width="3" height="3" style="fill:#000000;fill-opacity:0"/><path d="M 3,0 A 3 3 0 0 0 0,3 L 3,3 Z" style="fill:#315bef;fill-opacity:0.5;stroke:none"/></g>
 <g id="slider-toggled-inactive-bottomright" transform="matrix(-1,0,0,-1,1238,2438)"><rect width="3" height="3" style="fill:#000000;fill-opacity:0"/><path d="M 3,0 A 3 3 0 0 0 0,3 L 3,3 Z" style="fill:#315bef;fill-opacity:0.5;stroke:none"/></g>
 <g id="slider-tick-normal" transform="translate(1000,2500)"><rect width="5" height="1" style="fill:none"/><circle cx="1" cy="0.5" r="1" style="fill:#ffffff;fill-opacity:0.45"/></g>
+<g id="tab-normal" transform="translate(1012,2812)"><rect width="32" height="32" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="32" style="fill:#333333;fill-opacity:1;stroke:none"/></g>
+<g id="tab-normal-top" transform="translate(1012,2800)"><rect width="32" height="12" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="12" style="fill:#333333;fill-opacity:1;stroke:none"/></g>
+<g id="tab-normal-bottom" transform="matrix(1,0,0,-1,1012,2856)"><rect width="32" height="12" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="12" style="fill:#333333;fill-opacity:1;stroke:none"/></g>
+<g id="tab-normal-left" transform="matrix(0,1,1,0,1000,2812)"><rect width="32" height="12" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="12" style="fill:#333333;fill-opacity:1;stroke:none"/></g>
+<g id="tab-normal-right" transform="matrix(0,1,-1,0,1056,2812)"><rect width="32" height="12" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="12" style="fill:#333333;fill-opacity:1;stroke:none"/></g>
+<g id="tab-normal-topleft" transform="translate(1000,2800)"><rect width="12" height="12" style="fill:#000000;fill-opacity:0"/><path d="M 0,12 A 12 12 0 0 1 12,0 L 12,12 Z" style="fill:#333333;fill-opacity:1;stroke:none"/></g>
+<g id="tab-normal-topright" transform="matrix(-1,0,0,1,1056,2800)"><rect width="12" height="12" style="fill:#000000;fill-opacity:0"/><path d="M 0,12 A 12 12 0 0 1 12,0 L 12,12 Z" style="fill:#333333;fill-opacity:1;stroke:none"/></g>
+<g id="tab-normal-bottomleft" transform="matrix(1,0,0,-1,1000,2856)"><rect width="12" height="12" style="fill:#000000;fill-opacity:0"/><path d="M 0,12 A 12 12 0 0 1 12,0 L 12,12 Z" style="fill:#333333;fill-opacity:1;stroke:none"/></g>
+<g id="tab-normal-bottomright" transform="matrix(-1,0,0,-1,1056,2856)"><rect width="12" height="12" style="fill:#000000;fill-opacity:0"/><path d="M 0,12 A 12 12 0 0 1 12,0 L 12,12 Z" style="fill:#333333;fill-opacity:1;stroke:none"/></g>
+<g id="tab-focused" transform="translate(1092,2812)"><rect width="32" height="32" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="32" style="fill:#393939;fill-opacity:1;stroke:none"/></g>
+<g id="tab-focused-top" transform="translate(1092,2800)"><rect width="32" height="12" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="12" style="fill:#393939;fill-opacity:1;stroke:none"/></g>
+<g id="tab-focused-bottom" transform="matrix(1,0,0,-1,1092,2856)"><rect width="32" height="12" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="12" style="fill:#393939;fill-opacity:1;stroke:none"/></g>
+<g id="tab-focused-left" transform="matrix(0,1,1,0,1080,2812)"><rect width="32" height="12" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="12" style="fill:#393939;fill-opacity:1;stroke:none"/></g>
+<g id="tab-focused-right" transform="matrix(0,1,-1,0,1136,2812)"><rect width="32" height="12" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="12" style="fill:#393939;fill-opacity:1;stroke:none"/></g>
+<g id="tab-focused-topleft" transform="translate(1080,2800)"><rect width="12" height="12" style="fill:#000000;fill-opacity:0"/><path d="M 0,12 A 12 12 0 0 1 12,0 L 12,12 Z" style="fill:#393939;fill-opacity:1;stroke:none"/></g>
+<g id="tab-focused-topright" transform="matrix(-1,0,0,1,1136,2800)"><rect width="12" height="12" style="fill:#000000;fill-opacity:0"/><path d="M 0,12 A 12 12 0 0 1 12,0 L 12,12 Z" style="fill:#393939;fill-opacity:1;stroke:none"/></g>
+<g id="tab-focused-bottomleft" transform="matrix(1,0,0,-1,1080,2856)"><rect width="12" height="12" style="fill:#000000;fill-opacity:0"/><path d="M 0,12 A 12 12 0 0 1 12,0 L 12,12 Z" style="fill:#393939;fill-opacity:1;stroke:none"/></g>
+<g id="tab-focused-bottomright" transform="matrix(-1,0,0,-1,1136,2856)"><rect width="12" height="12" style="fill:#000000;fill-opacity:0"/><path d="M 0,12 A 12 12 0 0 1 12,0 L 12,12 Z" style="fill:#393939;fill-opacity:1;stroke:none"/></g>
+<g id="tab-pressed" transform="translate(1172,2812)"><rect width="32" height="32" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="32" style="fill:#333333;fill-opacity:1;stroke:none"/></g>
+<g id="tab-pressed-top" transform="translate(1172,2800)"><rect width="32" height="12" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="12" style="fill:#333333;fill-opacity:1;stroke:none"/></g>
+<g id="tab-pressed-bottom" transform="matrix(1,0,0,-1,1172,2856)"><rect width="32" height="12" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="12" style="fill:#333333;fill-opacity:1;stroke:none"/></g>
+<g id="tab-pressed-left" transform="matrix(0,1,1,0,1160,2812)"><rect width="32" height="12" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="12" style="fill:#333333;fill-opacity:1;stroke:none"/></g>
+<g id="tab-pressed-right" transform="matrix(0,1,-1,0,1216,2812)"><rect width="32" height="12" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="12" style="fill:#333333;fill-opacity:1;stroke:none"/></g>
+<g id="tab-pressed-topleft" transform="translate(1160,2800)"><rect width="12" height="12" style="fill:#000000;fill-opacity:0"/><path d="M 0,12 A 12 12 0 0 1 12,0 L 12,12 Z" style="fill:#333333;fill-opacity:1;stroke:none"/></g>
+<g id="tab-pressed-topright" transform="matrix(-1,0,0,1,1216,2800)"><rect width="12" height="12" style="fill:#000000;fill-opacity:0"/><path d="M 0,12 A 12 12 0 0 1 12,0 L 12,12 Z" style="fill:#333333;fill-opacity:1;stroke:none"/></g>
+<g id="tab-pressed-bottomleft" transform="matrix(1,0,0,-1,1160,2856)"><rect width="12" height="12" style="fill:#000000;fill-opacity:0"/><path d="M 0,12 A 12 12 0 0 1 12,0 L 12,12 Z" style="fill:#333333;fill-opacity:1;stroke:none"/></g>
+<g id="tab-pressed-bottomright" transform="matrix(-1,0,0,-1,1216,2856)"><rect width="12" height="12" style="fill:#000000;fill-opacity:0"/><path d="M 0,12 A 12 12 0 0 1 12,0 L 12,12 Z" style="fill:#333333;fill-opacity:1;stroke:none"/></g>
+<g id="tab-toggled" transform="translate(1252,2812)"><rect width="32" height="32" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="32" style="fill:#434343;fill-opacity:1;stroke:none"/></g>
+<g id="tab-toggled-top" transform="translate(1252,2800)"><rect width="32" height="12" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="3" style="fill:#333333;fill-opacity:1;stroke:none"/><rect x="0" y="3" width="32" height="9" style="fill:#434343;fill-opacity:1;stroke:none"/></g>
+<g id="tab-toggled-bottom" transform="matrix(1,0,0,-1,1252,2856)"><rect width="32" height="12" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="3" style="fill:#333333;fill-opacity:1;stroke:none"/><rect x="0" y="3" width="32" height="9" style="fill:#434343;fill-opacity:1;stroke:none"/></g>
+<g id="tab-toggled-left" transform="matrix(0,1,1,0,1240,2812)"><rect width="32" height="12" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="3" style="fill:#333333;fill-opacity:1;stroke:none"/><rect x="0" y="3" width="32" height="9" style="fill:#434343;fill-opacity:1;stroke:none"/></g>
+<g id="tab-toggled-right" transform="matrix(0,1,-1,0,1296,2812)"><rect width="32" height="12" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="3" style="fill:#333333;fill-opacity:1;stroke:none"/><rect x="0" y="3" width="32" height="9" style="fill:#434343;fill-opacity:1;stroke:none"/></g>
+<g id="tab-toggled-topleft" transform="translate(1240,2800)"><rect width="12" height="12" style="fill:#000000;fill-opacity:0"/><path d="M 0,12 A 12 12 0 0 1 12,0 L 12,12 Z" style="fill:#333333;fill-opacity:1;stroke:none"/><path d="M 3,12 A 9 9 0 0 1 12,3 L 12,12 Z" style="fill:#434343;fill-opacity:1;stroke:none"/></g>
+<g id="tab-toggled-topright" transform="matrix(-1,0,0,1,1296,2800)"><rect width="12" height="12" style="fill:#000000;fill-opacity:0"/><path d="M 0,12 A 12 12 0 0 1 12,0 L 12,12 Z" style="fill:#333333;fill-opacity:1;stroke:none"/><path d="M 3,12 A 9 9 0 0 1 12,3 L 12,12 Z" style="fill:#434343;fill-opacity:1;stroke:none"/></g>
+<g id="tab-toggled-bottomleft" transform="matrix(1,0,0,-1,1240,2856)"><rect width="12" height="12" style="fill:#000000;fill-opacity:0"/><path d="M 0,12 A 12 12 0 0 1 12,0 L 12,12 Z" style="fill:#333333;fill-opacity:1;stroke:none"/><path d="M 3,12 A 9 9 0 0 1 12,3 L 12,12 Z" style="fill:#434343;fill-opacity:1;stroke:none"/></g>
+<g id="tab-toggled-bottomright" transform="matrix(-1,0,0,-1,1296,2856)"><rect width="12" height="12" style="fill:#000000;fill-opacity:0"/><path d="M 0,12 A 12 12 0 0 1 12,0 L 12,12 Z" style="fill:#333333;fill-opacity:1;stroke:none"/><path d="M 3,12 A 9 9 0 0 1 12,3 L 12,12 Z" style="fill:#434343;fill-opacity:1;stroke:none"/></g>
+<g id="tab-normal-inactive" transform="translate(1332,2812)"><rect width="32" height="32" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="32" style="fill:#333333;fill-opacity:1;stroke:none"/></g>
+<g id="tab-normal-inactive-top" transform="translate(1332,2800)"><rect width="32" height="12" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="12" style="fill:#333333;fill-opacity:1;stroke:none"/></g>
+<g id="tab-normal-inactive-bottom" transform="matrix(1,0,0,-1,1332,2856)"><rect width="32" height="12" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="12" style="fill:#333333;fill-opacity:1;stroke:none"/></g>
+<g id="tab-normal-inactive-left" transform="matrix(0,1,1,0,1320,2812)"><rect width="32" height="12" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="12" style="fill:#333333;fill-opacity:1;stroke:none"/></g>
+<g id="tab-normal-inactive-right" transform="matrix(0,1,-1,0,1376,2812)"><rect width="32" height="12" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="12" style="fill:#333333;fill-opacity:1;stroke:none"/></g>
+<g id="tab-normal-inactive-topleft" transform="translate(1320,2800)"><rect width="12" height="12" style="fill:#000000;fill-opacity:0"/><path d="M 0,12 A 12 12 0 0 1 12,0 L 12,12 Z" style="fill:#333333;fill-opacity:1;stroke:none"/></g>
+<g id="tab-normal-inactive-topright" transform="matrix(-1,0,0,1,1376,2800)"><rect width="12" height="12" style="fill:#000000;fill-opacity:0"/><path d="M 0,12 A 12 12 0 0 1 12,0 L 12,12 Z" style="fill:#333333;fill-opacity:1;stroke:none"/></g>
+<g id="tab-normal-inactive-bottomleft" transform="matrix(1,0,0,-1,1320,2856)"><rect width="12" height="12" style="fill:#000000;fill-opacity:0"/><path d="M 0,12 A 12 12 0 0 1 12,0 L 12,12 Z" style="fill:#333333;fill-opacity:1;stroke:none"/></g>
+<g id="tab-normal-inactive-bottomright" transform="matrix(-1,0,0,-1,1376,2856)"><rect width="12" height="12" style="fill:#000000;fill-opacity:0"/><path d="M 0,12 A 12 12 0 0 1 12,0 L 12,12 Z" style="fill:#333333;fill-opacity:1;stroke:none"/></g>
+<g id="tab-toggled-inactive" transform="translate(1412,2812)"><rect width="32" height="32" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="32" style="fill:#434343;fill-opacity:1;stroke:none"/></g>
+<g id="tab-toggled-inactive-top" transform="translate(1412,2800)"><rect width="32" height="12" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="3" style="fill:#333333;fill-opacity:1;stroke:none"/><rect x="0" y="3" width="32" height="9" style="fill:#434343;fill-opacity:1;stroke:none"/></g>
+<g id="tab-toggled-inactive-bottom" transform="matrix(1,0,0,-1,1412,2856)"><rect width="32" height="12" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="3" style="fill:#333333;fill-opacity:1;stroke:none"/><rect x="0" y="3" width="32" height="9" style="fill:#434343;fill-opacity:1;stroke:none"/></g>
+<g id="tab-toggled-inactive-left" transform="matrix(0,1,1,0,1400,2812)"><rect width="32" height="12" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="3" style="fill:#333333;fill-opacity:1;stroke:none"/><rect x="0" y="3" width="32" height="9" style="fill:#434343;fill-opacity:1;stroke:none"/></g>
+<g id="tab-toggled-inactive-right" transform="matrix(0,1,-1,0,1456,2812)"><rect width="32" height="12" style="fill:#000000;fill-opacity:0"/><rect x="0" y="0" width="32" height="3" style="fill:#333333;fill-opacity:1;stroke:none"/><rect x="0" y="3" width="32" height="9" style="fill:#434343;fill-opacity:1;stroke:none"/></g>
+<g id="tab-toggled-inactive-topleft" transform="translate(1400,2800)"><rect width="12" height="12" style="fill:#000000;fill-opacity:0"/><path d="M 0,12 A 12 12 0 0 1 12,0 L 12,12 Z" style="fill:#333333;fill-opacity:1;stroke:none"/><path d="M 3,12 A 9 9 0 0 1 12,3 L 12,12 Z" style="fill:#434343;fill-opacity:1;stroke:none"/></g>
+<g id="tab-toggled-inactive-topright" transform="matrix(-1,0,0,1,1456,2800)"><rect width="12" height="12" style="fill:#000000;fill-opacity:0"/><path d="M 0,12 A 12 12 0 0 1 12,0 L 12,12 Z" style="fill:#333333;fill-opacity:1;stroke:none"/><path d="M 3,12 A 9 9 0 0 1 12,3 L 12,12 Z" style="fill:#434343;fill-opacity:1;stroke:none"/></g>
+<g id="tab-toggled-inactive-bottomleft" transform="matrix(1,0,0,-1,1400,2856)"><rect width="12" height="12" style="fill:#000000;fill-opacity:0"/><path d="M 0,12 A 12 12 0 0 1 12,0 L 12,12 Z" style="fill:#333333;fill-opacity:1;stroke:none"/><path d="M 3,12 A 9 9 0 0 1 12,3 L 12,12 Z" style="fill:#434343;fill-opacity:1;stroke:none"/></g>
+<g id="tab-toggled-inactive-bottomright" transform="matrix(-1,0,0,-1,1456,2856)"><rect width="12" height="12" style="fill:#000000;fill-opacity:0"/><path d="M 0,12 A 12 12 0 0 1 12,0 L 12,12 Z" style="fill:#333333;fill-opacity:1;stroke:none"/><path d="M 3,12 A 9 9 0 0 1 12,3 L 12,12 Z" style="fill:#434343;fill-opacity:1;stroke:none"/></g>
+<rect id="expand-tab-normal" x="2000" y="240" width="10" height="10" style="fill:#000000;fill-opacity:0"/>
 </svg>

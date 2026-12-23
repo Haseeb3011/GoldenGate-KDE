@@ -38,7 +38,8 @@ Last updated: 2026-12-23.
 | Checkboxes, radio buttons and switches | **applied** | 16 px boxes, 36 by 16 switches, [D-32](design-decisions.md#d-32), [GG-053](issues.md#gg-053) to [GG-055](issues.md#gg-055) |
 | Menus and drop-down lists | **applied** | macOS rows, highlight and ticks, 80% fill in Qt apps, [D-33](design-decisions.md#d-33), [GG-056](issues.md#gg-056) |
 | Sliders | **applied** | 20 by 16 knob, 6 px track, dot tick marks, [D-34](design-decisions.md#d-34), [GG-057](issues.md#gg-057), [GG-058](issues.md#gg-058) |
-| Other controls (tabs, lists, scrollbars) | not started | |
+| Tabs | **applied** | a round pill in a 24 px capsule with round ends in Qt apps, normal label colour in GTK apps, [D-35](design-decisions.md#d-35), [GG-059](issues.md#gg-059), [GG-060](issues.md#gg-060); in GTK apps the capsule ends with the tabs |
+| Other controls (lists, scrollbars) | not started | |
 
 ## What has been measured in macOS
 
@@ -70,6 +71,8 @@ Measured from 2x captures; "pt" is a logical pixel. Accurate to about 1 pt.
 | Slider | knob 20 by 16 pt, track 6 pt; filled part in the accent, empty part light grey (about 1.4 : 1 in Light) |
 | Slider tick marks | dots 2 by 2 pt, 3 pt below the track; black at about 25% in Light, white at about 24% in Dark |
 | Control Center slider | a thin white bar with no knob |
+| Tab view | one round capsule, 26 to 30 pt tall, a grey pill on the selected tab, normal text on all, thin lines between the others |
+| Window tabs | a 28 pt capsule across the window, the selected tab white and 24 pt, tabs share the width |
 
 ## What KWin can do
 
@@ -161,6 +164,25 @@ What the toolkits allow ([D-34](design-decisions.md#d-34)):
   of track beside the knob at 0% and 100%.
 - **Plasma** cannot enlarge the knob while it is held, and cannot show a knob only during a drag, so there is no
   Control Center style.
+
+## Tabs
+
+| | Before: Qt / GTK / Plasma | Now | macOS |
+| --- | --- | --- | --- |
+| Around the tabs | none / capsule / none | capsule (Qt, GTK), round ends | capsule, round ends |
+| Selected tab | box, corners about 6 / pill / box, small corners | round pill | round pill |
+| Height in Qt apps (px) | 30 | 24 | 26 to 30 |
+| Unselected label, contrast | normal / 2.6 : 1 / normal | 9.4 : 1 or better in Qt | normal text |
+| Lines between the others | none | none | thin |
+
+What the toolkits allow ([D-35](design-decisions.md#d-35)):
+
+- **Kvantum** draws each tab by itself. A capsule is possible only by joining the unselected tabs and sliding them
+  under the selected one; with separator lines it joins the selected tab too, which then gets square sides.
+- **Plasma** draws only the highlight of the selected tab.
+- **System Settings** adds its own space around tabs, so they are taller there.
+- **GTK** makes a notebook's tab strip as wide as its page, so each tab paints its own part of the capsule, and the
+  round pill is an image.
 
 ## Glass settings that measure like macOS
 

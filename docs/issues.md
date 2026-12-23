@@ -68,6 +68,8 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 | [GG-056](#gg-056) | contrast | Qt and Plasma right-click menus are hard to read over a white or black window | fixed |
 | [GG-057](#gg-057) | contrast | The empty part of a slider was almost invisible in Dark GTK apps | fixed |
 | [GG-058](#gg-058) | controls | Light: the slider track in Qt apps was thinner than in the rest | fixed |
+| [GG-059](#gg-059) | gtk | Unselected tabs in GTK apps looked disabled | fixed |
+| [GG-060](#gg-060) | gtk | The tab capsule in GTK apps ran the width of the page | fixed |
 | [DEV-01](#dev-01) | testing | A scratch HOME alone still reaches the real session | fixed (rule) |
 | [DEV-02](#dev-02) | testing | plasmashell black desktop, 0 panels | fixed |
 | [DEV-03](#dev-03) | testing | Screen size and scale ignored | fixed |
@@ -760,6 +762,32 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
   has the same frame as Light so the ends stay round.
 - **Verified:** renders in Dark and Light.
 - **Related:** [D-34](design-decisions.md#d-34).
+
+<a id="gg-059"></a>
+### GG-059 Unselected tabs in GTK apps looked disabled
+
+- **Found:** 2026-12-23, the tab review.
+- **Symptom:** in GTK 3, GTK 4 and libadwaita apps the labels of the tabs that are not selected were faint (2.6 : 1).
+- **Cause:** the tab rules inherited from MacTahoe used the disabled text colour for them.
+- **Fix:** they use the normal text colour, and only disabled tabs use the disabled one (`%tabs_tab` in
+  `_common-3.0.scss` and `_common-4.0.scss`, `%tabbar_tab` in `_libadwaita.scss`).
+- **Verified:** GTK 3 and GTK 4 renders in Dark and Light.
+- **Related:** [D-35](design-decisions.md#d-35).
+
+<a id="gg-060"></a>
+### GG-060 The tab capsule in GTK apps ran the width of the page
+
+- **Found:** 2026-12-23, user report in the tab review.
+- **Symptom:** in GTK 3 and GTK 4 notebooks the grey capsule went on past the last tab to the end of the page, while Qt
+  apps end it with the tabs.
+- **Cause:** the theme painted it on the notebook's header. GTK makes the header, and the `tabs` node inside it, as wide
+  as the page, so neither can be shrunk from CSS.
+- **Fix:** each tab paints its own part, and the selected and hovered pills come from nine-slice images. Scroll arrows
+  carry the round ends when there are any. The LibreOffice toolbar rule in `apps/_misc.scss` is taken off it.
+  Gradients were tried first and drew a soft, lumpy pill in GTK 3.
+- **Verified:** GTK 3 and GTK 4 renders in Dark and Light: top and bottom tabs, first, middle, last and single tab,
+  scroll arrows and hover (GTK 4). A plain window that is one notebook looks as before (Light).
+- **Related:** [D-35](design-decisions.md#d-35).
 
 ## Development and testing
 

@@ -3013,7 +3013,7 @@ popover.menu {
 //
 
 %tabs_tab {
-  color: $disabled_fg_color;
+  color: $fg_color;
   background-color: transparent;
   border: none;
   transition: all 150ms ease-out;
@@ -3023,7 +3023,7 @@ popover.menu {
   box-shadow: none;
 
   &:hover {
-    color: $hint_fg_color;
+    color: $fg_color;
     background-color: $divider_color;
   }
 
@@ -3037,6 +3037,8 @@ popover.menu {
     background-color: if($variant == 'light', $bg_color, $visit_color);
     box-shadow: 0 2px 3px rgba(black, 0.08), inset 1px 2px 1px -1px $button_outline, inset -1px -1px 1px -1px $button_highlight;
   }
+
+  &:disabled { color: $disabled_fg_color; }
 }
 
 notebook {
@@ -3158,6 +3160,63 @@ notebook {
           background-color: gtkalpha($fg_color, 0.2);
         }
       }
+    }
+  }
+}
+
+// The capsule of tabs at the top or bottom ends where the tabs end (D-35). GTK makes the header, and the tabs node in
+// it, as wide as the page, so each tab paints its own part: a colour, or an image where there is a round pill. The
+// images are drawn by tools/make-controls.py.
+@each $_side in top, bottom {
+  notebook > header.#{$_side} {
+    background-color: transparent;
+    padding: 0;
+
+    > tabs > tab {
+      margin: 0;
+      min-height: 24px;
+      padding: 5px 13px;
+      border-radius: 0;
+      box-shadow: none;
+      background-color: $fill_color;
+
+      + tab { margin-left: 0; }
+      &:first-child { border-radius: 17px 0 0 17px; }
+      &:last-child { border-radius: 0 17px 17px 0; }
+      &:only-child { border-radius: 17px; }
+
+      &:hover, &:checked, &:checked:hover, &:selected {
+        background-color: transparent;
+        border-image-slice: 34 fill;
+        border-image-width: 17px;
+        border-image-repeat: stretch;
+      }
+
+      &:hover { border-image-source: url("assets/scalable/tab-middle-hover-#{$variant}.svg"); }
+      &:checked, &:checked:hover, &:selected { border-image-source: url("assets/scalable/tab-middle-#{$variant}.svg"); }
+
+      // the end tabs; "checked" comes after "hover" to win over it
+      @each $_end, $_name in (first-child, first), (last-child, last), (only-child, only) {
+        &:#{$_end}:hover { border-image-source: url("assets/scalable/tab-#{$_name}-hover-#{$variant}.svg"); }
+      }
+
+      @each $_end, $_name in (first-child, first), (last-child, last), (only-child, only) {
+        &:#{$_end}:checked { border-image-source: url("assets/scalable/tab-#{$_name}-#{$variant}.svg"); }
+      }
+    }
+
+    // with scroll arrows the arrows are first and last, so they carry the ends of the capsule
+    > tabs > arrow {
+      margin: 0;
+      min-width: 24px;
+      min-height: 34px;
+      padding: 0;
+      // not $fill_color: that follows the text colour, which is faint on an arrow
+      background-color: gtkalpha($fg_color, if($variant == 'light', 0.06, 0.05));
+
+      &:first-child { border-radius: 17px 0 0 17px; }
+      &:last-child { border-radius: 0 17px 17px 0; }
+      &.up:first-child, &.up:last-child, &.down:first-child, &.down:last-child { margin: 0; }
     }
   }
 }

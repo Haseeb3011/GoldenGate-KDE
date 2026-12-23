@@ -416,7 +416,7 @@ headerbar > windowhandle > box viewswitcher {
 //
 
 %tabbar_tab {
-  color: $disabled_fg_color;
+  color: $fg_color;
   background-color: transparent;
   border: none;
   transition: all 150ms ease-out;
@@ -425,7 +425,7 @@ headerbar > windowhandle > box viewswitcher {
   margin: 0;
 
   &:hover {
-    color: $hint_fg_color;
+    color: $fg_color;
     background-color: $divider_color;
   }
 
@@ -439,6 +439,8 @@ headerbar > windowhandle > box viewswitcher {
     background-color: if($variant == 'light', $bg_color, $visit_color);
     box-shadow: 0 2px 3px rgba(black, 0.08), inset 1px 2px 1px -1px $button_outline, inset -1px -1px 1px -1px $button_highlight;
   }
+
+  &:disabled { color: $disabled_fg_color; }
 }
 
 tabbar {

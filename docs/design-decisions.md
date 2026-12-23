@@ -387,3 +387,37 @@ fallback were not part of this round.
   - A smaller knob is a smaller thing to grab, and in Plasma the glass is smaller than before.
   - Qt apps: the dots are small ovals, and a short stub of track shows beside the knob at 0% and 100%.
   - Plasma pop-ups keep a knob; macOS Control Center has none.
+
+<a id="d-35"></a>
+## D-35 Tabs: a round pill in a capsule (user decision, 2026-12-23)
+
+- **Decision:** in Qt apps the tabs sit in one solid grey capsule, 24 px high with round ends, with a round pill on
+  the selected tab. Plasma widgets mark the selected tab with a round pill. GTK apps keep their round pill, their
+  capsule ends at the last tab instead of running the width of the page, and the other labels use the normal text
+  colour.
+- **Why:** chosen after seeing it beside the current tabs, macOS and other designs: a capsule with a square
+  selection, a pill alone, a small-corner capsule, a 26 px capsule with 10 px corners, and a 20 px round one. A round
+  capsule with 16 px sides showed a small notch on each side of the selected tab.
+- **Where:** `tools/make-controls.py` (`draw_kvantum_tabs`, `draw_plasma_tabs`); `[Tab]`, `joined_inactive_tabs` and
+  `active_tab_overlap` in the kvconfig files; `%tabs_tab`, `%tabbar_tab` and the block after `notebook` in
+  `gtk/sass/gtk/`; the `tab-*.svg` images in `gtk/assets/scalable/` (`draw_gtk_tabs`).
+- **How it works:** Kvantum joins only the unselected tabs, ends them round beside the selected one and slides them
+  under it, by at most `frame.left`. So the track colours are solid, and the overlap (20 px) is nearly the height of
+  the capsule, which keeps the two round ends from leaving a notch. GTK makes a notebook's tab strip as wide as its
+  page, so there each tab paints its own part of the capsule, the selected one and the one under the pointer from an
+  image. A version drawn with CSS gradients was turned down: its pill was soft and lumpy in GTK 3.
+- **Limits:**
+  - Tabs are wider than before: about 16 px each in Qt apps and more in System Settings.
+  - In a narrow System Settings style window, tabs that fill the width can run past its edge, and the last one is cut
+    off.
+  - System Settings makes tabs taller, so they end in rounded corners there, not half circles.
+  - No thin lines between the unselected tabs, and the capsule is not see-through.
+  - A disabled tab makes its part of the capsule slightly lighter.
+  - In a very narrow Dolphin window the capsule reaches a few pixels under the + button.
+  - Plasma can only mark the selected tab, so there is no capsule.
+  - GTK: tabs at the left or right side keep the capsule along the whole side. The libadwaita tab bar stays as wide as
+    the window, like macOS window tabs.
+  - GTK: the image colours are written in `tools/make-controls.py`, so a change in `_colors.scss` has to be made there
+    too.
+  - GTK: a few rules for particular apps style tabs their own way (`apps/`). The one for LibreOffice's toolbar is
+    taken off the capsule; those for elementary and old GNOME apps are not tested.

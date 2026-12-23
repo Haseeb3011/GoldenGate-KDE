@@ -338,6 +338,10 @@ window.background:not(.solid-csd):not(.csd) {
         border-radius: $bt_radius;
         border: none;
         box-shadow: none;
+        // not the capsule of the other notebooks (D-35)
+        border-image-source: none;
+        padding: $container_padding - 4px $container_padding + 4px;
+        background-color: transparent;
 
         &:hover {
           background-color: rgba($fg_color, 0.1);
@@ -345,6 +349,10 @@ window.background:not(.solid-csd):not(.csd) {
 
         &:active {
           background-color: rgba($fg_color, 0.2);
+        }
+
+        &:checked {
+          background-color: if($variant == 'light', $bg_color, $visit_color);
         }
 
         &:selected {

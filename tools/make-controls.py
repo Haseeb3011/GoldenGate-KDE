@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Draw the controls of the Kvantum theme and the Plasma style: buttons and text fields (D-27), tool buttons
-(D-30), checkboxes, radio buttons and switches (D-32), menus (D-33), and the track and tick marks of sliders
-(D-34; the handles are make-slider-handles.py). The GTK tick and radio dot are written too.
+(D-30), checkboxes, radio buttons and switches (D-32), menus (D-33), the track and tick marks of sliders
+(D-34; the handles are make-slider-handles.py), and tabs (D-35). The GTK tick, radio dot and tab images are
+written too.
 
 Only those elements are replaced, found by id; everything else in the drawings stays as it is. Heights and
 margins are not set here: see [PanelButtonCommand], [PanelButtonTool], [ToolbarButton], [LineEdit], [CheckBox],
-[RadioButton] and [MenuItem] in the kvconfig files. The GTK theme has its other values in gtk/sass/, and the Qt
+[RadioButton], [MenuItem] and [Tab] in the kvconfig files. The GTK theme has its other values in gtk/sass/, and the Qt
 Quick switch and menus are in qml/org/goldengate/controls/.
 
 Kvantum colours that are blue are recoloured with the accent by bin/goldengate-sync, which expects each
@@ -42,6 +43,17 @@ MENU_HIGHLIGHT_RADIUS = 7       # frame.expansion in [MenuItem] is twice this
 
 # Sliders: a 6 px track with round ends (frame.top and the other sides in [Slider] are this), and round tick marks.
 TRACK_RADIUS = 3
+
+# Tabs: a solid capsule around them and a pill on the selected one, 24 px high with round ends. Kvantum slides the
+# neighbours of the selected tab under it (active_tab_overlap, never more than frame.left in [Tab]) and ends them
+# round. The two curves leave a notch unless the overlap is nearly the height: hence the 20 px sides in [Tab].
+TAB_RADIUS = 12     # half the height, and half of frame.expansion in [Tab]
+TAB_INSET = 3       # from the edge of the capsule to the pill
+PLASMA_TAB_RADIUS = 19
+# GTK cannot make a tab strip as wide as its tabs, so each tab paints its own part of the capsule, and where there is a
+# round pill it is an image cut in nine: 36 px with 17 px corners, written at twice the size so that it stays sharp.
+GTK_TAB = 36
+GTK_TAB_RADIUS = 17
 
 # A shape is a list of layers from the outside in: (width, colour, opacity). The last one, with width None,
 # fills the rest. A colour is "#rrggbb" or the name of a colour scheme class.
@@ -144,13 +156,26 @@ def pieces(layers, size):
     return corner, edge, middle
 
 
+def stacked_corner(layers, size):
+    """A round corner with each inner layer lying on the outer one, so that no seam shows between them."""
+    corner, at = [], 0
+    for width, colour, opacity in layers:
+        radius = size - at
+        corner.append(f'<path d="M {at},{size} A {radius} {radius} 0 0 1 {size},{at} L {size},{size} Z" '
+                      f'{paint(colour, opacity)}/>')
+        at += width or 0
+    return corner
+
+
 def box(name, x, y, width, height):
     return f'<rect id="{name}" x="{x}" y="{y}" width="{width}" height="{height}" style="fill:#000000;fill-opacity:0"/>'
 
 
-def frame(name, layers, size, x, y, middle_suffix):
-    """The nine elements of one shape, placed out of the way at (x, y)."""
-    corner, edge, middle = pieces(layers, size)
+def frame(name, layers, size, x, y, middle_suffix, corner=None):
+    """The nine elements of one shape, placed out of the way at (x, y). "corner" replaces the drawing of the four
+    corners."""
+    drawn, edge, middle = pieces(layers, size)
+    corner = corner or drawn
     far = EDGE + 2 * size
     parts = (
         (middle_suffix, middle, f"translate({x + size},{y + size})", EDGE, EDGE),
@@ -385,6 +410,37 @@ def draw_kvantum_sliders(path, mode):
     rewrite(path, names_of([*tracks, "slider-focus"], "") + ["slider-tick-normal"], elements)
 
 
+def draw_kvantum_tabs(path, mode):
+    """The colours are solid: the unselected tabs lie under the selected one, which would show through."""
+    track, pill, hover = ("#e9e9e9", "#d9d9d9", "#e2e2e2") if mode == "Light" else ("#333333", "#434343", "#393939")
+    plain = [(None, track, 1)]
+    selected = [(TAB_INSET, track, 1), (None, pill, 1)]
+    shapes = {"tab-normal": plain, "tab-focused": [(None, hover, 1)], "tab-pressed": plain, "tab-toggled": selected,
+              "tab-normal-inactive": plain, "tab-toggled-inactive": selected}
+    elements = []
+    for row, (name, layers) in enumerate(shapes.items()):
+        elements += frame(name, layers, TAB_RADIUS, 1000 + 80 * row, 2800, "",
+                          corner=stacked_corner(layers, TAB_RADIUS))
+    elements.append(box("expand-tab-normal", 2000, 240, 10, 10))
+    rewrite(path, names_of(shapes, "") + ["expand-tab-normal"], elements)
+
+
+def draw_plasma_tabs(path, mode):
+    """Plasma can only mark the selected tab: a round pill. The margins are the space around a tab's label."""
+    ink, opacity = (BLACK, 0.10) if mode == "Light" else (WHITE, 0.14)
+    elements, names = [], []
+    for row, (side, upright) in enumerate((("north", 10), ("south", 12))):
+        shape = f"{side}-active-tab"
+        elements += frame(shape, [(2, ink, 0), (None, ink, opacity)], PLASMA_TAB_RADIUS, 1000, 1200 + 80 * row,
+                          "-center")
+        names += names_of([shape], "-center")
+        for column, (edge, value) in enumerate((("top", upright), ("bottom", upright), ("left", 8), ("right", 8))):
+            hint = f"{shape}-hint-{edge}-margin"
+            names.append(hint)
+            elements.append(box(hint, 2000 + 20 * column, 1200 + 80 * row, value, value))
+    rewrite(path, names, elements)
+
+
 def draw_plasma_checks(widgets, mode):
     ink = BLACK if mode == "Light" else WHITE
     highlight = 'class="ColorScheme-Highlight" fill="currentColor" style="fill:currentColor"'
@@ -478,6 +534,51 @@ def draw_gtk_marks(assets):
                 f'viewBox="0 0 14 14"><path d="{d}"/></svg>\n')
 
 
+def capsule(x, y, width, height, radius, left, right):
+    """A box whose left and right ends are round or square."""
+    a, b = radius if left else 0, radius if right else 0
+    path = f"M {x + a},{y} H {x + width - b} "
+    if b:
+        path += (f"A {b} {b} 0 0 1 {x + width},{y + b} V {y + height - b} "
+                 f"A {b} {b} 0 0 1 {x + width - b},{y + height} ")
+    else:
+        path += f"V {y + height} "
+    path += f"H {x + a} "
+    if a:
+        return path + f"A {a} {a} 0 0 1 {x},{y + height - a} V {y + a} A {a} {a} 0 0 1 {x + a},{y} Z"
+    return path + "Z"
+
+
+def draw_gtk_tabs(assets):
+    """A tab of each kind, selected and under the pointer. The colours are $fill_color, $bg_color, $visit_color and
+    $divider_color of gtk/sass/_colors.scss."""
+    size, radius = GTK_TAB, GTK_TAB_RADIUS
+    head = f'<svg xmlns="http://www.w3.org/2000/svg" width="{2 * size}" height="{2 * size}" viewBox="0 0 {size} {size}">'
+    looks = {   # track, pill, hover (colour and opacity), light on the pill's edge, shadow
+        "light": (("#242424", 0.06), ("#f5f5f5", 1), ("#242424", 0.12), 0.9, 0.10),
+        "dark": (("#dedede", 0.05), ("#dedede", 0.12), ("#dedede", 0.10), 0.08, 0.18),
+    }
+    places = {"first": (True, False), "middle": (False, False), "last": (False, True), "only": (True, True)}
+    pill = capsule(2, 2, size - 4, size - 4, radius - 2, True, True)
+    shadow = capsule(2, 3.5, size - 4, size - 4, radius - 2, True, True)
+    rim = capsule(2.5, 2.5, size - 5, size - 5, radius - 2.5, True, True)
+    for variant, (track, chosen, hover, light, shade) in looks.items():
+        for place, (left, right) in places.items():
+            under = (f'<path d="{capsule(0, 0, size, size, radius, left, right)}" fill="{track[0]}" '
+                     f'fill-opacity="{track[1]}"/>')
+            # the mask keeps the shadow from showing through a see-through pill
+            selected = (f'<defs><filter id="s" x="-30%" y="-30%" width="160%" height="160%">'
+                        f'<feGaussianBlur stdDeviation="1.2"/></filter>'
+                        f'<mask id="m"><rect width="{size}" height="{size}" fill="#fff"/>'
+                        f'<path d="{pill}" fill="#000"/></mask></defs>{under}'
+                        f'<g mask="url(#m)"><path d="{shadow}" fill="#000" fill-opacity="{shade}" filter="url(#s)"/></g>'
+                        f'<path d="{pill}" fill="{chosen[0]}" fill-opacity="{chosen[1]}"/>'
+                        f'<path d="{rim}" fill="none" stroke="#fff" stroke-opacity="{light}" stroke-width="1"/>')
+            hovered = f'{under}<path d="{pill}" fill="{hover[0]}" fill-opacity="{hover[1]}"/>'
+            (assets / f"tab-{place}-{variant}.svg").write_text(f"{head}{selected}</svg>\n")
+            (assets / f"tab-{place}-hover-{variant}.svg").write_text(f"{head}{hovered}</svg>\n")
+
+
 def main():
     root = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent)
     for mode, name in (("Light", "GoldenGate"), ("Dark", "GoldenGateDark")):
@@ -491,9 +592,12 @@ def main():
         draw_kvantum_checks(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
         draw_kvantum_menus(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
         draw_kvantum_sliders(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
+        draw_kvantum_tabs(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
+        draw_plasma_tabs(widgets / "tabbar.svgz", mode)
         draw_plasma_checks(widgets, mode)
         draw_plasma_switch(widgets / "switch.svgz")
     draw_gtk_marks(root / "gtk" / "assets" / "scalable")
+    draw_gtk_tabs(root / "gtk" / "assets" / "scalable")
 
 
 if __name__ == "__main__":
