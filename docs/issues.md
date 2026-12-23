@@ -56,6 +56,7 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 | [GG-044](#gg-044) | installer | Custom data and config folders half ignored; `--dest` wrote into the home folder | fixed |
 | [GG-045](#gg-045) | installer | Uninstall needed `cmp` and left two contrast settings behind | fixed |
 | [GG-046](#gg-046) | look | Dark notch at the top-right and bottom-left corners of panels and the dock | fixed |
+| [GG-047](#gg-047) | icons | The Plasma style still drew the Apple logo as its launcher icon | fixed |
 | [DEV-01](#dev-01) | testing | A scratch HOME alone still reaches the real session | fixed (rule) |
 | [DEV-02](#dev-02) | testing | plasmashell black desktop, 0 panels | fixed |
 | [DEV-03](#dev-03) | testing | Screen size and scale ignored | fixed |
@@ -69,6 +70,7 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 | [DEV-11](#dev-11) | testing | Misc. tool gotchas | notes |
 | [DEV-12](#dev-12) | testing | Kvantum handle sizes; popups and held buttons cannot be scripted in the nested session | notes |
 | [DEV-13](#dev-13) | testing | Testing other distributions in containers | notes |
+| [DEV-14](#dev-14) | testing | The first render in a new scratch home ran at 100% instead of 200% | fixed |
 
 ## Theme and installer
 
@@ -604,6 +606,17 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 - **Verified:** renders of the Dark theme as installed in 1.1.1 and with the fix, dock zoomed (one even rim around the
   whole outline), and of Light; the artwork sheet of both sets.
 
+<a id="gg-047"></a>
+### GG-047 The Plasma style still drew the Apple logo as its launcher icon
+
+- **Found:** 2026-12-23, while making a review sheet of every component.
+- **Symptom:** `plasma/desktoptheme/icons/start.svgz` drew the Apple logo (three sizes of `start-here-kde`), against
+  [D-10](design-decisions.md#d-10-no-apple-branding-2026-12-18).
+- **Cause:** inherited from MacTahoe. The earlier cleanup ([GG-016](#gg-016)) covered the splash and the previews only.
+- **Fix:** the file is deleted (it held nothing else), so Plasma takes `start-here-kde` from the icon theme. An upgrade
+  drops the old copy, because `install.sh` removes the installed style before copying it again.
+- **Verified:** no tracked file names `start.svgz`; the installer copies the icon folder as a whole.
+
 ## Development and testing
 
 <a id="dev-01"></a>
@@ -734,3 +747,11 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
   `dbus-run-session`.
 - **Mirrors drop connections;** retry before reading an error as a missing package.
 - **Full desktop installs are 1 to 2 GB each.** `tools/distro-test.sh` installs only what the installer uses.
+
+<a id="dev-14"></a>
+### DEV-14 The first render in a new scratch home ran at 100% instead of 200%
+
+- **Found:** 2026-12-23. Desktop shots read at 200% showed every size at about half its real value.
+- **Cause:** `render.sh` sets the scale in `kwinoutputconfig.json`, which KWin only writes on its first start. In a
+  new scratch home the file was missing, the patch failed, and the script carried on at KWin's default of 100%.
+- **Fix:** `render.sh` starts KWin once when the file is missing, and stops if the patch fails.

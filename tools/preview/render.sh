@@ -11,7 +11,13 @@ printf '[General]\ntheme=GoldenGate%s\n' $([ $V = Dark ] && echo Dark) > $C/Kvan
 printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' > $C/kscreenlockerrc
 { printf '[org.kde.kdecoration2]\nBorderSize=None\nBorderSizeAuto=false\nButtonsOnLeft=\nButtonsOnRight=IAX\nlibrary=org.kde.klassy\ntheme=Klassy\n\n'
   printf '[Plugins]\nblurEnabled=false\ncontrastEnabled=false\n'; cat "$TOOLS/blur.ini"; } > $C/kwinrc
-python3 - <<PY
+# KWin writes the output file on its first start, and the scale below is set in it (DEV-14)
+if [ ! -f "$C/kwinoutputconfig.json" ]; then
+  QT_QPA_PLATFORM=wayland kwin_wayland --virtual --no-lockscreen --socket pv >/dev/null 2>&1 & KW=$!
+  for i in $(seq 100); do [ -f "$C/kwinoutputconfig.json" ] && break; sleep 0.2; done
+  sleep 1; kill $KW; wait $KW 2>/dev/null
+fi
+python3 - <<PY || exit 1
 import json
 f="$C/kwinoutputconfig.json"
 d=json.load(open(f))

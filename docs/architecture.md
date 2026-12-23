@@ -18,7 +18,7 @@ The design has three layers. Each layer is optional on top of the one before it.
 install.sh  uninstall.sh  get.sh   the entry points (see install-and-uninstall.md)
 plasma/
   desktoptheme/GoldenGate-{Dark,Light}/   Plasma style: panel, dock, popups, tooltips (SVGZ)
-  desktoptheme/icons/                     77 Plasma status icons, copied into each style at install
+  desktoptheme/icons/                     76 Plasma status icons, copied into each style at install
   look-and-feel/org.goldengate.GoldenGate-{Dark,Light}/   global themes (see below)
   layout-templates/org.goldengate.desktop.{Dock,Panel}/   the two panels
 color-schemes/GoldenGate{Dark,Light}.colors
