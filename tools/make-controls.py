@@ -2,11 +2,12 @@
 """Draw the controls of the Kvantum theme and the Plasma style: buttons and text fields (D-27), tool buttons
 (D-30), checkboxes, radio buttons and switches (D-32), menus (D-33), the track and tick marks of sliders
 (D-34; the handles are make-slider-handles.py), tabs (D-35), and the selection, tree arrows and Light table
-header of lists (D-36). The GTK tick, radio dot and tab images are written too.
+header of lists (D-36), and scrollbars (D-38). The GTK tick, radio dot and tab images are written too.
 
 Only those elements are replaced, found by id; everything else in the drawings stays as it is. Heights and
 margins are not set here: see [PanelButtonCommand], [PanelButtonTool], [ToolbarButton], [LineEdit], [CheckBox],
-[RadioButton], [MenuItem], [Tab], [ItemView] and [HeaderSection] in the kvconfig files. The GTK theme has its other values in gtk/sass/, and the Qt
+[RadioButton], [MenuItem], [Tab], [ItemView], [HeaderSection] and scroll_width in the kvconfig files. The GTK theme
+has its other values in gtk/sass/, and the Qt
 Quick switch and menus are in qml/org/goldengate/controls/.
 
 Kvantum colours that are blue are recoloured with the accent by bin/goldengate-sync, which expects each
@@ -46,6 +47,12 @@ LIST_RADIUS = 7                 # frame.expansion in [ItemView] is twice this
 
 # Sliders: a 6 px track with round ends (frame.top and the other sides in [Slider] are this), and round tick marks.
 TRACK_RADIUS = 3
+
+# Scrollbars, as in macOS: a grey pill that widens under the pointer, and a faint track of the wider size.
+SCROLL_THUMB, SCROLL_WIDE = 7, 11
+SCROLL_TRACK = 0.06
+KVANTUM_SCROLL = 7      # half of scroll_width in the kvconfig files: the pieces have to fill it
+PLASMA_SCROLL = 6       # half of a 12 px bar; 1.5 px more on each side make the 15 px of macOS
 
 # Tabs: a solid capsule around them and a pill on the selected one, 24 px high with round ends. Kvantum slides the
 # neighbours of the selected tab under it (active_tab_overlap, never more than frame.left in [Tab]) and ends them
@@ -178,7 +185,11 @@ def frame(name, layers, size, x, y, middle_suffix, corner=None):
     """The nine elements of one shape, placed out of the way at (x, y). "corner" replaces the drawing of the four
     corners."""
     drawn, edge, middle = pieces(layers, size)
-    corner = corner or drawn
+    return nine(name, corner or drawn, edge, middle, size, x, y, middle_suffix)
+
+
+def nine(name, corner, edge, middle, size, x, y, middle_suffix):
+    """The nine elements from the drawing of a corner, an edge and the middle."""
     far = EDGE + 2 * size
     parts = (
         (middle_suffix, middle, f"translate({x + size},{y + size})", EDGE, EDGE),
@@ -430,6 +441,53 @@ def draw_kvantum_lists(path, mode):
     rewrite(path, names, elements)
 
 
+def pill(width, size, look, extra=""):
+    """The corner, edge and middle of a round-ended bar "width" wide, centred in two pieces "size" wide, half a
+    pixel short of each end."""
+    radius, end = width / 2, 0.5
+    inset = size - radius
+    corner = (f'<path {extra}d="M {size},{end} A {radius} {radius} 0 0 0 {inset},{end + radius} L {inset},{size} '
+              f'L {size},{size} Z" {look}/>')
+    edge = f'<rect {extra}x="0" y="{inset}" width="{EDGE}" height="{radius}" {look}/>'
+    middle = f'<rect {extra}width="{EDGE}" height="{EDGE}" {look}/>'
+    return [corner], [edge], [middle]
+
+
+def draw_kvantum_scrollbars(path, mode):
+    ink = BLACK if mode == "Light" else WHITE
+    states = (("normal", SCROLL_THUMB, 0.45), ("focused", SCROLL_WIDE, 0.55), ("pressed", SCROLL_WIDE, 0.65))
+    shapes = [(f"scrollbarslider-{state}", width, alpha, 4200) for state, width, alpha in states]
+    shapes.append(("scrollbargroove-normal", SCROLL_WIDE, SCROLL_TRACK, 4280))     # where the bar never hides
+    elements = []
+    for column, (name, width, alpha, y) in enumerate(shapes):
+        corner, edge, middle = pill(width, KVANTUM_SCROLL, paint(ink, alpha))
+        elements += nine(name, corner, edge, middle, KVANTUM_SCROLL, 1000 + 80 * column, y, "")
+    old = [f"{prefix}scrollbarslider-{state}{suffix}" for prefix in ("", "expand-") for state, _, _ in states
+           for suffix in ("", "-inactive")]
+    old += ["scrollbargroove-normal", "scrollbargroove-normal-inactive"]
+    rewrite(path, names_of(old, "") + names_of(old, "-center"), elements)
+
+
+def draw_plasma_scrollbars(path):
+    """The thumb, the thumb under the pointer and the track, without the line Plasma draws beside a bar."""
+    shapes = (("slider", SCROLL_THUMB, 0.5), ("mouseover-slider", SCROLL_WIDE, 0.6),
+              ("background-vertical", SCROLL_WIDE, SCROLL_TRACK), ("background-horizontal", SCROLL_WIDE, SCROLL_TRACK))
+    sides = ("left", "right", "top", "bottom")
+    elements = []
+    for row, (name, width, alpha) in enumerate(shapes):
+        look = f'style="fill:currentColor;opacity:{alpha}"'
+        corner, edge, middle = pill(width, PLASMA_SCROLL, look, 'class="ColorScheme-Text" ')
+        elements += nine(name, corner, edge, middle, PLASMA_SCROLL, 200 + 80 * row, 200, "-center")
+        for column, side in enumerate(sides):
+            across, along = (1.5, 3) if side in ("left", "right") else (3, 1.5)
+            elements.append(f'<rect id="{name}-hint-{side}-inset" x="{200 + 10 * column}" y="{300 + 10 * row}" '
+                            f'width="{across}" height="{along}" style="fill:#ff00ff;opacity:0.5"/>')
+    elements.append(box("hint-scrollbar-size", 200, 360, 2 * PLASMA_SCROLL, 2 * PLASMA_SCROLL))
+    bases = [name for name, _, _ in shapes]
+    old = names_of(bases, "-center") + [f"{name}-hint-{side}-inset" for name in bases for side in sides]
+    rewrite(path, old + ["hint-scrollbar-size", "private-hint-show-separator"], elements)
+
+
 def draw_kvantum_sliders(path, mode):
     """The track of a slider, empty and filled, and its tick marks."""
     light = mode == "Light"
@@ -634,6 +692,8 @@ def main():
         draw_kvantum_sliders(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
         draw_kvantum_tabs(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
         draw_kvantum_lists(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
+        draw_kvantum_scrollbars(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
+        draw_plasma_scrollbars(widgets / "scrollbar.svgz")
         draw_plasma_tabs(widgets / "tabbar.svgz", mode)
         draw_plasma_checks(widgets, mode)
         draw_plasma_switch(widgets / "switch.svgz")

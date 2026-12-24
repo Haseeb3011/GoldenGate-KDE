@@ -40,7 +40,12 @@ Last updated: 2026-12-24.
 | Sliders | **applied** | 20 by 16 knob, 6 px track, dot tick marks, [D-34](design-decisions.md#d-34), [GG-057](issues.md#gg-057), [GG-058](issues.md#gg-058) |
 | Tabs | **applied** | a round pill in a 24 px capsule with round ends in Qt apps, normal label colour in GTK apps, [D-35](design-decisions.md#d-35), [GG-059](issues.md#gg-059), [GG-060](issues.md#gg-060); in GTK apps the capsule ends with the tabs |
 | Lists, trees and sidebars | **applied** | accent on the selected row in Qt and GTK apps, chevrons in trees, [D-36](design-decisions.md#d-36), [D-37](design-decisions.md#d-37), [GG-061](issues.md#gg-061), [GG-062](issues.md#gg-062) |
-| Scrollbars | not started | |
+| Scrollbars | **applied** | a grey pill, 7 px at rest and 11 px under the pointer, [D-38](design-decisions.md#d-38), [GG-063](issues.md#gg-063) |
+| Inactive windows | **next** | includes pale text in inactive Qt windows in Light |
+| Progress bars, combo boxes, spin boxes | not reviewed | the busy spinner is done ([D-20](design-decisions.md)) |
+| Pop-ups: tray, notifications, volume, tooltips, calendar | not reviewed | corners are done |
+| Window buttons, menu bar in a window, dialogs, group boxes, header bars | not reviewed | |
+| Launcher, splash, GTK window frame, fallback window buttons, colours, status icons | not reviewed | |
 
 ## What has been measured in macOS
 
@@ -79,6 +84,8 @@ Measured from 2x captures; "pt" is a logical pixel. Accurate to about 1 pt.
 | Sidebar selection | 10 pt inside the sidebar; accent in System Settings; grey #d7d7d6 with bold text in Finder |
 | Every other row | #f7f7f7 and #efefef (Light table) |
 | Trees | thin chevrons, no branch lines |
+| Scrollbar, always shown (macOS 26, Light) | 11 pt round thumb #7a7a7a in a 15 pt track with an #f3f3f3 pill; Apple gives 15 pt, or 11 pt small |
+| Scrollbar, default | shown while scrolling, thinner (about 7 pt); not measured from a capture |
 
 ## What KWin can do
 
@@ -206,6 +213,24 @@ What the toolkits allow ([D-36](design-decisions.md#d-36)):
 - One style draws every list: a sidebar cannot be told from a table.
 - Kvantum and GTK do not follow the accent on their own; the accent script re-tints them, and picks black or white
   text ([D-37](design-decisions.md#d-37)).
+
+## Scrollbars
+
+| | Before: Qt / GTK / Plasma | Now | macOS |
+| --- | --- | --- | --- |
+| Thumb at rest (px) | about 8 / 4 to 5 / 6 | 7 | about 7 while scrolling, 11 when always shown |
+| Under the pointer | 8 / 10 to 11 / 6 | 11 | 11 |
+| Contrast at rest, Light | 1.2 : 1 / 2.1 / 3.1 | 3.1 to 3.4 : 1 | 4.3 : 1 when always shown |
+| Contrast at rest, Dark | 1.4 : 1 / 2.8 / 4.0 | 4.0 to 4.3 : 1 | not measured |
+| Track under the pointer | none / yes / yes, with a line beside it | none / yes / yes | yes |
+
+The macOS values come from macOS 26 captures; no Golden Gate capture here shows a scrollbar.
+
+What the toolkits allow ([D-38](design-decisions.md#d-38)):
+
+- **Kvantum** draws the groove always or never, so a bar that hides has no track. It widens the thumb only for the
+  state the thumb itself is in.
+- **Plasma** and **GTK** show the track under the pointer.
 
 ## Glass settings that measure like macOS
 

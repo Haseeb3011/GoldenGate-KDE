@@ -3254,8 +3254,8 @@ scrollbar {
     transition: none;
 
     > slider {
-      min-width: $container_padding + 4px;
-      min-height: $container_padding + 4px;
+      min-width: $scrollbar_wide;
+      min-height: $scrollbar_wide;
       margin: 0;
       border: none;
       border-radius: $container_padding * 2;
@@ -3264,15 +3264,9 @@ scrollbar {
       outline: none;
       transition: all 200ms linear;
 
-      @if $gnome_version == 'old' {
-        background-color: gtkmix($fg_color, $bg_color, 40%);
-        &:hover { background-color: gtkmix($fg_color, $bg_color,  30%); }
-        &:hover:active { background-color: gtkmix($fg_color, $bg_color, 50%); }
-      } @else {
-        background-color: color-mix(in srgb, $fg_color 40%, $bg_color);
-        &:hover { background-color: color-mix(in srgb, $fg_color 30%, $bg_color); }
-        &:hover:active { background-color: color-mix(in srgb, $fg_color 50%, $bg_color); }
-      }
+      background-color: gtkalpha($fg_color, 0.5);
+      &:hover { background-color: gtkalpha($fg_color, 0.6); }
+      &:hover:active { background-color: gtkalpha($fg_color, 0.7); }
 
       &:disabled { background-color: transparent; }
     }
@@ -3293,9 +3287,9 @@ scrollbar {
 
     > range > trough {
       outline: none;
-      background-color: $divider_color;
+      background-color: gtkalpha($fg_color, 0.06);
       border-radius: $circular_radius;
-      margin: $container_padding;
+      margin: 2px;
 
       > slider {
         outline: none;
@@ -3303,7 +3297,7 @@ scrollbar {
     }
 
     &:not(.dragging):not(.hovering) {
-      opacity: 0.5;
+      opacity: 1;
       border-color: transparent;
       background-color: transparent;
       box-shadow: none;
@@ -3311,18 +3305,14 @@ scrollbar {
       > range > trough {
         background-color: transparent;
         border: none;
-        margin: $container_padding;
+        margin: 4px;
 
         > slider {
           margin: 0;
-          min-width: $container_padding - 2px;
-          min-height: $container_padding - 2px;
+          min-width: $scrollbar_thumb;
+          min-height: $scrollbar_thumb;
 
-          @if $gnome_version == 'old' {
-            background-color: gtkmix($fg_color, $bg_color, 70%);
-          } @else {
-            background-color: color-mix(in srgb, $fg_color 70%, $bg_color);
-          }
+          background-color: gtkalpha($fg_color, 0.5);
           border: none;
         }
       }

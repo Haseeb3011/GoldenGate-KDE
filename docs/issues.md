@@ -72,6 +72,7 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 | [GG-060](#gg-060) | gtk | The tab capsule in GTK apps ran the width of the page | fixed |
 | [GG-061](#gg-061) | contrast | Light: selected rows in Qt apps could not be read | fixed |
 | [GG-062](#gg-062) | contrast | White text on a light accent could not be read | fixed |
+| [GG-063](#gg-063) | contrast | The scrollbar thumb in Qt apps was almost invisible | fixed |
 | [DEV-01](#dev-01) | testing | A scratch HOME alone still reaches the real session | fixed (rule) |
 | [DEV-02](#dev-02) | testing | plasmashell black desktop, 0 panels | fixed |
 | [DEV-03](#dev-03) | testing | Screen size and scale ignored | fixed |
@@ -815,6 +816,19 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 - **Verified:** yellow accent, Dark and Light: rows, sidebars, menus, menu bar, checked and default buttons, checkbox,
   radio and group labels. With the default blue and a mid accent the text stays white.
 - **Related:** [D-37](design-decisions.md#d-37).
+
+<a id="gg-063"></a>
+### GG-063 The scrollbar thumb in Qt apps was almost invisible
+
+- **Found:** 2026-12-24, scrollbar review.
+- **Symptom:** in Qt apps the thumb read at 1.2 : 1 against the window in Light and 1.4 : 1 in Dark, and GTK apps and
+  Plasma drew other thumbs.
+- **Cause:** the Kvantum drawing was a few percent of black or white; each toolkit had its own sizes and greys.
+- **Fix:** one pill in all three. In GTK 4 the colour has to be set in both branches of `$gnome_version`, or the old
+  grey stays under the pointer. In Plasma the pieces have to be whole pixels, or a line shows across the thumb.
+- **Verified:** Qt, GTK 3, GTK 4 and Plasma test windows in Dark and Light, at rest and under the pointer; Qt Quick,
+  Dolphin and System Settings; the never-hiding Qt bar drawn offscreen.
+- **Related:** [D-38](design-decisions.md#d-38).
 
 ## Development and testing
 

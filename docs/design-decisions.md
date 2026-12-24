@@ -455,3 +455,20 @@ fallback were not part of this round.
   - Extras only: without the script the theme keeps its own blue, where white is right.
   - The white ticks and dots of checkboxes and radio buttons stay white.
   - Plasma and Qt Quick controls that are not Kvantum's follow Plasma's own colours.
+
+<a id="d-38"></a>
+## D-38 Scrollbars: one grey pill that widens under the pointer (user decision, 2026-12-24)
+
+- **Decision:** in Qt apps, GTK apps and Plasma widgets the thumb is a round grey pill, 7 px at rest and 11 px under
+  the pointer, with no arrows, on a faint track of 11 px where there is one. It does not take the accent.
+- **Why:** each toolkit drew its own, and the Qt thumb could hardly be seen ([GG-063](issues.md#gg-063)). macOS uses
+  an 11 pt pill in a 15 pt track and a thinner one while scrolling. The thumbs here read at 3 : 1 or better against
+  the window.
+- **Where:** `tools/make-controls.py` (`draw_kvantum_scrollbars`, `draw_plasma_scrollbars`); `scrollbar` in
+  `gtk/sass/gtk/_common-3.0.scss` and `_common-4.0.scss`, sizes in `$scrollbar_thumb` and `$scrollbar_wide`.
+- **Limits:**
+  - Qt apps: no track under the pointer (Kvantum draws one always or never), and the thumb widens only when the
+    pointer is on the thumb itself.
+  - A dark thumb over dark content in Light, such as a photo, is hard to see. macOS switches its colour there.
+  - The Plasma bar is 15 px wide instead of 12, so lists in pop-ups are 3 px narrower.
+  - Browsers and Electron apps draw their own.
