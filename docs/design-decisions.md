@@ -421,3 +421,37 @@ fallback were not part of this round.
     too.
   - GTK: a few rules for particular apps style tabs their own way (`apps/`). The one for LibreOffice's toolbar is
     taken off the capsule; those for elementary and old GNOME apps are not tested.
+
+<a id="d-36"></a>
+## D-36 Lists, trees and sidebars: the accent on the selected row (user decision, 2026-12-24)
+
+- **Decision:** the selected row in a list, tree or sidebar of a Qt or GTK app is filled with the accent, corners
+  about 7 px, with white text. Trees have thin chevrons and no branch lines. In Light the column header of Qt apps is
+  flat and every other row is #f5f5f5.
+- **Why:** in Light the selected text in Qt apps was 1.6 to 2.4 : 1 ([GG-061](issues.md#gg-061)), and macOS marks the
+  selection in solid accent.
+- **Where:** `tools/make-controls.py` (`draw_kvantum_lists`); `[ItemView]`, `[HeaderSection]` and `tree_branch_line`
+  in the kvconfig files; `BackgroundAlternate` in `GoldenGateLight.colors`; `$row_radius` and the row rules in
+  `gtk/sass/gtk/_common-3.0.scss` and `_common-4.0.scss`.
+- **Limits:**
+  - macOS turns the selection grey in an inactive window; here it keeps the accent.
+  - macOS has a grey selection with bold text in the Finder sidebar; a theme cannot tell that sidebar from others.
+  - Selected rows next to each other are each rounded, not merged into one block.
+  - Icon views keep a tile behind icon and name.
+  - Small grey file icons stay grey on the selected row.
+  - Plasma widgets are not changed.
+
+<a id="d-37"></a>
+## D-37 Black text on a light accent (user decision, 2026-12-24)
+
+- **Decision:** when white text on the accent would read below 4.5 : 1, the accent script writes black text on it, in
+  Qt and GTK apps: selected rows, menu and menu bar highlights, checked buttons. In Dark Qt apps the default button
+  becomes an accent tint.
+- **Why:** the accent follows the wallpaper, and white on a yellow one is 1.7 : 1 ([GG-062](issues.md#gg-062)). Black
+  reads above 4.5 : 1 wherever white does not.
+- **Where:** `bin/goldengate-sync` (`needs_dark_text`, `darken_text`, `ON_ACCENT`, `MARKS_ON_ACCENT`,
+  `DEFAULT_BUTTON`, `build_gtk`).
+- **Limits:**
+  - Extras only: without the script the theme keeps its own blue, where white is right.
+  - The white ticks and dots of checkboxes and radio buttons stay white.
+  - Plasma and Qt Quick controls that are not Kvantum's follow Plasma's own colours.

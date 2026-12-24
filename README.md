@@ -36,6 +36,8 @@ apps look like one system.
   round-ended shape, and the selected one is marked in grey.
 - **Tabs like macOS.** The tabs of a Qt or GTK app sit in one grey capsule that ends with them, with a round pill
   on the selected one, and Plasma widgets mark it the same way.
+- **Lists and sidebars.** In Qt and GTK apps the selected row is filled with the accent and rounded, as on macOS,
+  and trees have thin chevrons instead of branch lines.
 - **One loading spinner.** Eight grey spokes, as on macOS, in the Plasma panel and popups and on the login
   splash. With the extras, GTK apps and Qt Quick apps such as System Settings use it too.
 - **Optional extras.** The theme itself is plain files. If you want, the accent can follow your wallpaper
@@ -191,7 +193,7 @@ leaves the theme.
 
 - **`--accent`** turns on *accent colour from wallpaper* and installs `~/.local/bin/goldengate-sync` with a
   user systemd path unit (without systemd: an autostart entry). When the accent changes it re-tints the Kvantum theme
-  to match.
+  to match. On a light accent, such as yellow or orange, it writes black text on the highlight.
 - **`--gtk`** also builds the GTK theme with `sassc` in the same accent, selects it, and links it for
   libadwaita apps. The sync script rebuilds it when the accent or light/dark mode changes.
   Running apps pick the change up when restarted. It also lets your

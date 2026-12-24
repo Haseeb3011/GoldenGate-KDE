@@ -55,6 +55,7 @@ $base_spacing: if($laptop == 'false', 6px, 4px);
 $circular_radius: 9999px;
 $bt_radius: if($laptop == 'false', 6px, 6px);
 $bd_radius: if($laptop == 'false', 10px, 8px);
+$row_radius: 7px;   // a selected row in a list or sidebar
 $wm_radius: if($laptop == 'false', 16px, 16px);
 $mn_radius: if($laptop == 'false', 12px, 12px);
 $po_radius: if($laptop == 'false', 16px, 14px);

@@ -4104,13 +4104,12 @@ listview.view {
   }
 
   &:selected {
-    &, &:active {
-      color: $fg_color;
-      background-color: $visit_color;
-    }
+    border-radius: $row_radius;
 
-    &.has-open-popup,
-    &:hover { background-color: $track_color; }
+    &, &:active, &.has-open-popup, &:hover {
+      color: $selected_fg_color;
+      background-color: $selected_bg_color;
+    }
   }
 }
 
@@ -4986,7 +4985,7 @@ stacksidebar {
   > row {
     min-height: 32px;
     padding: 0 8px;
-    border-radius: $bd_radius;
+    border-radius: $row_radius;
     margin: 0;
     outline: none;
 
@@ -5003,19 +5002,10 @@ stacksidebar {
     }
 
     &:selected {
-      color: $fg_color;
-      background-color: gtkalpha($fg_color, 0.15);
-
-      &:hover {
-        background-color: gtkalpha($fg_color, 0.2);
-      }
-
-      &:focus-visible:focus-within {
+      &, &:hover, &:active, &:focus-visible:focus-within {
         outline: none;
-        color: $fg_color;
-        background-color: gtkalpha($fg_color, 0.15);
-
-        &:hover { background-color: gtkalpha($fg_color, 0.2); }
+        color: $selected_fg_color;
+        background-color: $selected_bg_color;
       }
     }
 

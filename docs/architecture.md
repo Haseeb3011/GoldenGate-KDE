@@ -32,7 +32,7 @@ qml/                       the Qt Quick style org.goldengate.controls and a logi
 bin/goldengate-sync        the accent/GTK/button sync script (extras)
 tools/make-slider-handles.py       draws the slider handles for Kvantum, the Plasma style and GTK (re-runnable)
 tools/make-corners.py      draws the continuous corners of the Plasma pop-ups and panels (re-runnable)
-tools/make-controls.py     draws buttons, fields, tool buttons, checkboxes, radios, switches, menus, slider tracks, tabs and the GTK tab images (re-runnable)
+tools/make-controls.py     draws buttons, fields, tool buttons, checkboxes, radios, switches, menus, list rows and tree chevrons, slider tracks, tabs and the GTK tab images (re-runnable)
 tools/make-menubar.py      draws the Plasma top panel from the panel drawing, with a stronger tint (re-runnable)
 tools/make-wallpapers.py   draws the wallpapers and the splash and login backgrounds (re-runnable)
 tools/roundtrip.sh         install and uninstall round trip, in a throwaway home (dev only)
@@ -98,7 +98,8 @@ A Python script in `~/.local/bin`, run by the user systemd path unit `goldengate
 
 1. reads the Plasma accent colour and whether the colour scheme is dark;
 2. re-tints the Kvantum theme to that accent (every shade of the drawn blue becomes the matching shade of
-   the accent; link colours are left alone);
+   the accent; link colours are left alone). Where white on the accent would read below 4.5 : 1 it writes black
+   text there, and in Dark makes the default button a tint ([D-37](design-decisions.md#d-37));
 3. with the GTK extra, builds the GTK 3 and GTK 4 themes with `sassc` into `~/.local/share/themes`,
    switches the GTK theme between `GoldenGate-Light` and `GoldenGate-Dark` with the colour scheme, and links
    the GTK 4 theme into `~/.config/gtk-4.0/gtk.css` for libadwaita apps;

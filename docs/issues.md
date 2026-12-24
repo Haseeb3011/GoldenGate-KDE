@@ -70,6 +70,8 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 | [GG-058](#gg-058) | controls | Light: the slider track in Qt apps was thinner than in the rest | fixed |
 | [GG-059](#gg-059) | gtk | Unselected tabs in GTK apps looked disabled | fixed |
 | [GG-060](#gg-060) | gtk | The tab capsule in GTK apps ran the width of the page | fixed |
+| [GG-061](#gg-061) | contrast | Light: selected rows in Qt apps could not be read | fixed |
+| [GG-062](#gg-062) | contrast | White text on a light accent could not be read | fixed |
 | [DEV-01](#dev-01) | testing | A scratch HOME alone still reaches the real session | fixed (rule) |
 | [DEV-02](#dev-02) | testing | plasmashell black desktop, 0 panels | fixed |
 | [DEV-03](#dev-03) | testing | Screen size and scale ignored | fixed |
@@ -788,6 +790,31 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 - **Verified:** GTK 3 and GTK 4 renders in Dark and Light: top and bottom tabs, first, middle, last and single tab,
   scroll arrows and hover (GTK 4). A plain window that is one notebook looks as before (Light).
 - **Related:** [D-35](design-decisions.md#d-35).
+
+<a id="gg-061"></a>
+### GG-061 Light: selected rows in Qt apps could not be read
+
+- **Found:** 2026-12-24, list review.
+- **Symptom:** the selected row in Qt apps had white text on a pale grey fill, 1.6 : 1 in System Settings and 2.4 : 1
+  in Dolphin.
+- **Cause:** Kvantum drew the selection as black at 10 to 35% opacity, while its text colours told apps to write white
+  on it.
+- **Fix:** the selection is filled with the accent.
+- **Verified:** Qt test window, Dolphin details view, System Settings, GTK 3 and GTK 4 in Dark and Light; hovered,
+  focused and inactive states drawn offscreen.
+- **Related:** [D-36](design-decisions.md#d-36).
+
+<a id="gg-062"></a>
+### GG-062 White text on a light accent could not be read
+
+- **Found:** 2026-12-24, after the user asked whether the selection follows the accent.
+- **Symptom:** with a yellow or orange accent, white text on selected rows and menu highlights read at 1.7 to 2.6 : 1.
+- **Cause:** the accent script re-tinted the fills and left the text on them white.
+- **Fix:** below 4.5 : 1 it writes black. Kvantum calls a highlighted menu item "toggled", and widgets inherit the
+  colour of a checked button, so those sections are set one by one.
+- **Verified:** yellow accent, Dark and Light: rows, sidebars, menus, menu bar, checked and default buttons, checkbox,
+  radio and group labels. With the default blue and a mid accent the text stays white.
+- **Related:** [D-37](design-decisions.md#d-37).
 
 ## Development and testing
 

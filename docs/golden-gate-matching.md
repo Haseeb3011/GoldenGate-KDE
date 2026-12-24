@@ -23,7 +23,7 @@ cannot. One-to-one is not required.
 
 ## Where each component stands
 
-Last updated: 2026-12-23.
+Last updated: 2026-12-24.
 
 | Component | State | Notes |
 | --- | --- | --- |
@@ -39,7 +39,8 @@ Last updated: 2026-12-23.
 | Menus and drop-down lists | **applied** | macOS rows, highlight and ticks, 80% fill in Qt apps, [D-33](design-decisions.md#d-33), [GG-056](issues.md#gg-056) |
 | Sliders | **applied** | 20 by 16 knob, 6 px track, dot tick marks, [D-34](design-decisions.md#d-34), [GG-057](issues.md#gg-057), [GG-058](issues.md#gg-058) |
 | Tabs | **applied** | a round pill in a 24 px capsule with round ends in Qt apps, normal label colour in GTK apps, [D-35](design-decisions.md#d-35), [GG-059](issues.md#gg-059), [GG-060](issues.md#gg-060); in GTK apps the capsule ends with the tabs |
-| Other controls (lists, scrollbars) | not started | |
+| Lists, trees and sidebars | **applied** | accent on the selected row in Qt and GTK apps, chevrons in trees, [D-36](design-decisions.md#d-36), [D-37](design-decisions.md#d-37), [GG-061](issues.md#gg-061), [GG-062](issues.md#gg-062) |
+| Scrollbars | not started | |
 
 ## What has been measured in macOS
 
@@ -73,6 +74,11 @@ Measured from 2x captures; "pt" is a logical pixel. Accurate to about 1 pt.
 | Control Center slider | a thin white bar with no knob |
 | Tab view | one round capsule, 26 to 30 pt tall, a grey pill on the selected tab, normal text on all, thin lines between the others |
 | Window tabs | a 28 pt capsule across the window, the selected tab white and 24 pt, tabs share the width |
+| List rows | 22 pt in plain lists and column view, 24 pt in tables (header about 28), 32 pt in sidebars |
+| List selection | solid blue, white text; corner radius about 8 in column view and sidebars, square in boxed lists and tables; grey in an inactive window (#dfdfdf) |
+| Sidebar selection | 10 pt inside the sidebar; accent in System Settings; grey #d7d7d6 with bold text in Finder |
+| Every other row | #f7f7f7 and #efefef (Light table) |
+| Trees | thin chevrons, no branch lines |
 
 ## What KWin can do
 
@@ -183,6 +189,23 @@ What the toolkits allow ([D-35](design-decisions.md#d-35)):
 - **System Settings** adds its own space around tabs, so they are taller there.
 - **GTK** makes a notebook's tab strip as wide as its page, so each tab paints its own part of the capsule, and the
   round pill is an image.
+
+## Lists
+
+| | Before: Qt / GTK 3 / GTK 4 | Now | macOS |
+| --- | --- | --- | --- |
+| Selected row | grey / accent in tables / grey | accent, corners about 7 | accent, corners about 8 or square |
+| Selected text, worst contrast (Light) | 1.6 : 1 / readable / readable | 5 : 1 on the theme's blue | white on blue |
+| Trees | branch lines | thin chevrons | thin chevrons |
+| Every other row (Light, Qt) | #efefef | #f5f5f5 | #f7f7f7 and #efefef |
+
+What the toolkits allow ([D-36](design-decisions.md#d-36)):
+
+- **Kvantum** draws each row by itself, so neighbouring selected rows cannot merge, and its text colours beat the
+  colour scheme's.
+- One style draws every list: a sidebar cannot be told from a table.
+- Kvantum and GTK do not follow the accent on their own; the accent script re-tints them, and picks black or white
+  text ([D-37](design-decisions.md#d-37)).
 
 ## Glass settings that measure like macOS
 

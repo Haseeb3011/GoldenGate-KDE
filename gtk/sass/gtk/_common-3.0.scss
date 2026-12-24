@@ -3463,15 +3463,12 @@ list {
   }
 
   &:selected {
-    &, &:active {
-      color: $fg_color;
-      background-color: if($variant == 'light', rgba(black, 0.15), rgba(white, 0.15));
+    &, &:active, &.has-open-popup, &:hover {
+      color: $selected_fg_color;
+      background-color: $selected_bg_color;
 
-      label { color: $fg_color; }
+      label { color: $selected_fg_color; }
     }
-
-    &.has-open-popup,
-    &:hover { background-color: if($variant == 'light', rgba(black, 0.2), rgba(white, 0.2)); }
   }
 }
 
@@ -3481,10 +3478,10 @@ row {
   // button.circular { @extend %circular_button; }
 
   &:selected {
-    color: $fg_color;
-    background-color: if($variant == 'light', rgba(black, 0.15), rgba(white, 0.15));
+    color: $selected_fg_color;
+    background-color: $selected_bg_color;
 
-    label { color: $fg_color; }
+    label { color: $selected_fg_color; }
   }
 
   &.activatable {
@@ -3755,6 +3752,15 @@ filechooser {
 
 separator.sidebar { &.left, &.right, &.left:dir(rtl), &:dir(rtl), &:dir(ltr), & { border: none; }}
 
+// rows in a sidebar are inset and rounded
+.sidebar row,
+stacksidebar row {
+  margin: 1px 6px;
+  border-radius: $row_radius;
+}
+
+placessidebar row { border-radius: $row_radius; }
+
 stacksidebar {
   &.sidebar {
     &:dir(ltr) list,
@@ -3787,7 +3793,7 @@ placessidebar {
     // Needs overriding of the GtkListBoxRow padding
     min-height: 24px;
     padding: ($container_padding - 4px) ($container_padding + 4px);
-    border-radius: $bt_radius;
+    border-radius: $row_radius;
     margin: 0 6px;
     // Using margins/padding directly in the SidebarRow
     // will make the animation of the new bookmark row jump

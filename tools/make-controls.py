@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Draw the controls of the Kvantum theme and the Plasma style: buttons and text fields (D-27), tool buttons
 (D-30), checkboxes, radio buttons and switches (D-32), menus (D-33), the track and tick marks of sliders
-(D-34; the handles are make-slider-handles.py), and tabs (D-35). The GTK tick, radio dot and tab images are
-written too.
+(D-34; the handles are make-slider-handles.py), tabs (D-35), and the selection, tree arrows and Light table
+header of lists (D-36). The GTK tick, radio dot and tab images are written too.
 
 Only those elements are replaced, found by id; everything else in the drawings stays as it is. Heights and
 margins are not set here: see [PanelButtonCommand], [PanelButtonTool], [ToolbarButton], [LineEdit], [CheckBox],
-[RadioButton], [MenuItem] and [Tab] in the kvconfig files. The GTK theme has its other values in gtk/sass/, and the Qt
+[RadioButton], [MenuItem], [Tab], [ItemView] and [HeaderSection] in the kvconfig files. The GTK theme has its other values in gtk/sass/, and the Qt
 Quick switch and menus are in qml/org/goldengate/controls/.
 
 Kvantum colours that are blue are recoloured with the accent by bin/goldengate-sync, which expects each
@@ -40,6 +40,9 @@ DOT = 5
 # for what is on and a thin chevron for a submenu.
 MENU_TINT = 0.8
 MENU_HIGHLIGHT_RADIUS = 7       # frame.expansion in [MenuItem] is twice this
+
+# Lists and trees: a solid rounded selection, as for menu items.
+LIST_RADIUS = 7                 # frame.expansion in [ItemView] is twice this
 
 # Sliders: a 6 px track with round ends (frame.top and the other sides in [Slider] are this), and round tick marks.
 TRACK_RADIUS = 3
@@ -390,6 +393,43 @@ def draw_kvantum_menus(path, mode):
     rewrite(path, names, elements)
 
 
+def draw_kvantum_lists(path, mode):
+    """The selection and hover of a row, the arrows of a tree, and in Light the flat table header of the Dark theme."""
+    light = mode == "Light"
+    accent = "#0860f2" if light else "#315bef"
+    ink = BLACK if light else WHITE
+
+    states = {"toggled": (accent, 1), "pressed": (accent, 1), "focused": (ink, 0.06)}
+    elements = []
+    for row, (state, (colour, opacity)) in enumerate(states.items()):
+        elements += frame(f"itemview-{state}", [(None, colour, opacity)], LIST_RADIUS, 1000 + 80 * row, 3200, "")
+    elements.append(box("expand-itemview-normal", 2000, 240, 10, 10))
+    names = names_of([f"itemview-{state}" for state in states], "") + ["expand-itemview-normal"]
+
+    # thin chevrons, closed (plus) and open (minus)
+    looks = {"normal": 0.55, "focused": 0.85, "pressed": 0.85, "toggled": 0.55, "disabled": 0.25}
+    for row, (kind, d) in enumerate((("plus", "M 3,1.5 L 7,5 L 3,8.5"), ("minus", "M 1.5,3 L 5,7 L 8.5,3"))):
+        for column, (state, opacity) in enumerate(looks.items()):
+            name = f"tree-{kind}-{state}"
+            names.append(name)
+            elements.append(
+                f'<g id="{name}" transform="translate({1000 + 20 * column},{3500 + 20 * row})">'
+                '<rect width="10" height="10" style="fill:#000000;fill-opacity:0"/>'
+                f'<path d="{d}" style="fill:none;stroke:{ink};stroke-width:1.4;stroke-linecap:round;'
+                f'stroke-linejoin:round;stroke-opacity:{opacity}"/></g>')
+
+    if light:
+        dark = path.with_name("GoldenGateDark.svg").read_text()
+        for name in re.findall(r'id="(header-[a-z-]+)"', dark):
+            start, end = span(dark, name)
+            header = dark[start:end].strip()
+            # the white line between two columns turns black; the surface white and the line under it grey
+            header = header.replace("fill:#ffffff", "fill:#000000")
+            elements.append(header.replace("fill:#242424", "fill:#ffffff").replace("fill:#4f4f4f", "fill:#dcdcdc"))
+            names.append(name)
+    rewrite(path, names, elements)
+
+
 def draw_kvantum_sliders(path, mode):
     """The track of a slider, empty and filled, and its tick marks."""
     light = mode == "Light"
@@ -593,6 +633,7 @@ def main():
         draw_kvantum_menus(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
         draw_kvantum_sliders(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
         draw_kvantum_tabs(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
+        draw_kvantum_lists(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
         draw_plasma_tabs(widgets / "tabbar.svgz", mode)
         draw_plasma_checks(widgets, mode)
         draw_plasma_switch(widgets / "switch.svgz")

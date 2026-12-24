@@ -3,7 +3,8 @@
 
 Kvantum draws its controls from SVG images and the GTK theme is compiled CSS,
 so neither follows the Plasma accent by itself. This re-tints the Kvantum theme
-and rebuilds the GTK theme from the pristine copies kept by install.sh.
+and rebuilds the GTK theme from the pristine copies kept by install.sh. On an accent too light for white text,
+it writes black text where the text sits on the accent.
 
 It also copies the window button layout from KWin to GTK and to the GNOME setting that
 Chromium-based browsers (Brave, Chrome, Edge) read for their own title bars.
@@ -33,6 +34,20 @@ NAME = 'GoldenGate'
 # the blue each Kvantum variant was drawn with; other blues are shades of it
 KVANTUM_BASE = {f'{NAME}': (0x08, 0x60, 0xf2), f'{NAME}Dark': (0x31, 0x5b, 0xef)}
 IMPORT_LINE = "@import 'goldengate.css';"
+
+# Kvantum text that sits on the accent: the keys of each kvconfig section
+ON_ACCENT = {
+    'GeneralColors': ('highlight.text.color', 'inactive.highlight.text.color', 'progress.indicator.text.color'),
+    'PanelButtonCommand': ('text.toggle.color', 'text.toggle.inactive.color'),
+    'ItemView': ('highlight.text.color', 'text.press.color', 'text.toggle.color', 'text.toggle.inactive.color'),
+    'MenuItem': ('highlight.text.color', 'text.focus.color', 'text.press.color', 'text.toggle.color',
+                 'text.toggle.inactive.color'),       # Kvantum calls the highlighted item toggled
+}
+# the marks drawn on the menu highlight
+MARKS_ON_ACCENT = re.compile(r'id="(menuitem-(left|right)-(focused|pressed)|menu-(checkbox|radio)-checked-focused)"')
+# The default button of the Dark variant is filled with the accent, but Kvantum writes the normal pale text on it.
+# On a light accent the fill becomes a tint.
+DEFAULT_BUTTON = re.compile(r'id="button-default(-(top|bottom)?(left|right)?)?"')
 
 
 def kread(group, key):
@@ -110,6 +125,67 @@ def retint(text, base, accent):
     return re.sub(r'#([0-9a-fA-F]{6})\b', shade, text)
 
 
+def needs_dark_text(accent):
+    """Whether white text on the accent would read below 4.5 : 1. Black then reads above it."""
+    r, g, b = (v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in (c / 255 for c in accent))
+    return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05) < 4.5
+
+
+def darken_text(config, light):
+    """The kvconfig with black text on the accent. Widgets that only inherit the colour of a checked button, and
+    are not filled with the accent, keep what they had. Menu items inherit theirs and get black."""
+    sections, order = {}, []
+    for line in config.split('\n'):
+        if line.startswith('['):
+            order.append((line[1:line.index(']')], [line]))
+            sections[order[-1][0]] = {}
+        elif order:
+            order[-1][1].append(line)
+            key, sep, value = line.partition('=')
+            if sep:
+                sections[order[-1][0]][key] = value
+        else:
+            order.append(('', [line]))
+
+    def chain(name):
+        seen = []
+        while name in sections and name not in seen:
+            seen.append(name)
+            name = sections[name].get('inherits')
+        return seen
+
+    def value(name, key):
+        return next((sections[s][key] for s in chain(name) if key in sections[s]), None)
+
+    on_accent = dict(ON_ACCENT)
+    if light:  # the Dark menu bar highlight is grey
+        on_accent['MenuBarItem'] = ('text.focus.color', 'text.toggle.color', 'text.toggle.inactive.color')
+
+    out = []
+    for name, lines in order:
+        keys = on_accent.get(name, ())
+        new = []
+        for line in lines:
+            key, sep, old = line.partition('=')
+            if sep and key in keys:
+                line = f'{key}=#000000{old[7:]}'     # keeps the opacity of an inactive colour
+            new.append(line)
+        if 'PanelButtonCommand' in chain(name)[1:]:
+            filled = value(name, 'interior.element') == 'button' and value(name, 'interior') != 'false'
+            added = []
+            for key in dict.fromkeys(ON_ACCENT['PanelButtonCommand'] + keys):
+                source = next((s for s in chain(name) if key in sections[s]), None)
+                if source in (None, name):
+                    continue
+                if key in keys:
+                    added.append(f'{key}=#000000{value(name, key)[7:]}')
+                elif source == 'PanelButtonCommand' and not filled:
+                    added.append(f'{key}={value(name, key)}')
+            new[1:1] = added
+        out += new
+    return '\n'.join(out)
+
+
 def sync_kvantum(accent):
     src = SHARE / 'kvantum' / NAME
     dst = CONFIG / 'Kvantum' / NAME
@@ -123,9 +199,18 @@ def sync_kvantum(accent):
         tmp = dst / (f.name + '.tmp')
         # Link colours stay link-coloured; everything else in the theme follows the accent.
         keep = ('link.color=', 'link.visited.color=')
-        tmp.write_text('\n'.join(
-            ln if ln.startswith(keep) else retint(ln, base, accent)
-            for ln in f.read_text().split('\n')))
+        text = '\n'.join(ln if ln.startswith(keep) else retint(ln, base, accent) for ln in f.read_text().split('\n'))
+        if needs_dark_text(accent):
+            if f.suffix == '.kvconfig':
+                text = darken_text(text, f.stem == NAME)
+            else:
+                lines = [ln.replace('#ffffff', '#000000') if MARKS_ON_ACCENT.search(ln) else ln
+                         for ln in text.split('\n')]
+                if f.stem != NAME:
+                    lines = [ln.replace('fill-opacity:1;', 'fill-opacity:0.3;') if DEFAULT_BUTTON.search(ln) else ln
+                             for ln in lines]
+                text = '\n'.join(lines)
+        tmp.write_text(text)
         tmp.replace(dst / f.name)
 
 
@@ -154,6 +239,10 @@ def build_gtk(accent, blur):
         # default buttons and links have their own blue upstream
         set_line(sass / '_colors-palette.scss', r'^\$theme_color_blue:.*$', f'$theme_color_blue: {hexa(accent)};')
         set_line(sass / '_colors.scss', r'^\$link_color:.*$', f'$link_color: {hexa(accent)};')
+        if needs_dark_text(accent):
+            set_line(sass / '_colors.scss', r'^\$selected_fg_color:.*$', '$selected_fg_color: #000000;')
+            set_line(sass / 'gtk/_colors-libadwaita.scss', r'^\s*@define-color accent_fg_color .*$',
+                     '  @define-color accent_fg_color #000000;')
         if blur:  # more transparent windows, for a blur effect that also blurs GTK apps
             set_line(sass / '_theme-options-temp.scss', r'^\$blur:.*$', "$blur: 'true';")
             set_line(sass / '_theme-options-temp.scss', r'^\$desktop:.*$', "$desktop: 'plasma';")
