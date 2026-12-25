@@ -75,6 +75,10 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 | [GG-063](#gg-063) | contrast | The scrollbar thumb in Qt apps was almost invisible | fixed |
 | [GG-064](#gg-064) | contrast | Qt apps drew their text very pale in a window behind | fixed |
 | [GG-065](#gg-065) | contrast | Light: Dolphin's sidebar has dark text on the accent in a window behind | not a theme bug |
+| [GG-066](#gg-066) | GTK | GTK 4 drop-downs had no arrow | fixed |
+| [GG-067](#gg-067) | Qt Quick | The number in a spin box touched the edge of the field | fixed |
+| [GG-068](#gg-068) | contrast | Dark: the empty part of a Plasma progress bar was invisible | fixed |
+| [GG-069](#gg-069) | GTK | A switched-off progress bar looked like a working one | fixed |
 | [DEV-01](#dev-01) | testing | A scratch HOME alone still reaches the real session | fixed (rule) |
 | [DEV-02](#dev-02) | testing | plasmashell black desktop, 0 panels | fixed |
 | [DEV-03](#dev-03) | testing | Screen size and scale ignored | fixed |
@@ -1000,3 +1004,32 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
   same selection, while the delegate, which reads `State_Active`, switches to the plain text colour.
 - **Why not fixed here:** no setting or drawing of a theme is told apart between the two cases. Either KIO would pass
   `opt.widget`, or Kvantum would read `State_Active` when it has no widget.
+
+<a id="gg-066"></a>
+### GG-066 GTK 4 drop-downs had no arrow
+
+- **Seen:** a `GtkDropDown` showed its text and nothing to say that it opens.
+- **Cause:** the theme styled the arrow of the older combo box only (`button.combo arrow`); a GTK 4 drop-down is
+  `dropdown > button > box > arrow`, which had no icon.
+- **Fix:** that node gets the two chevrons, in `gtk/sass/gtk/_pickers.scss` ([D-40](design-decisions.md#d-40)).
+
+<a id="gg-067"></a>
+### GG-067 The number in a spin box touched the edge of the field
+
+- **Seen:** in Qt Quick apps (System Settings), with − + stacked at the other end.
+- **Cause:** Kvantum gives Qt Quick the stacked arrows and no margin beside the text.
+- **Fix:** `SpinBox.qml` in the extras style pads the side away from the arrows by 9 px. Core installs keep the old
+  look.
+
+<a id="gg-068"></a>
+### GG-068 Dark: the empty part of a Plasma progress bar was invisible
+
+- **Seen:** 1.05 : 1 against the window.
+- **Cause:** `bar_meter_horizontal.svgz` and `bar_meter_vertical.svgz` of the Dark style drew it in black.
+- **Fix:** white at 14% (1.54 : 1), written by `tools/make-controls.py`.
+
+<a id="gg-069"></a>
+### GG-069 A switched-off progress bar looked like a working one
+
+- **Seen:** GTK apps drew it in the full accent.
+- **Fix:** grey, in `gtk/sass/gtk/_pickers.scss`.

@@ -23,7 +23,7 @@ cannot. One-to-one is not required.
 
 ## Where each component stands
 
-Last updated: 2026-12-24.
+Last updated: 2026-12-25.
 
 | Component | State | Notes |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ Last updated: 2026-12-24.
 | Lists, trees and sidebars | **applied** | accent on the selected row in Qt and GTK apps, chevrons in trees, [D-36](design-decisions.md#d-36), [D-37](design-decisions.md#d-37), [GG-061](issues.md#gg-061), [GG-062](issues.md#gg-062) |
 | Scrollbars | **applied** | a grey pill, 7 px at rest and 11 px under the pointer, [D-38](design-decisions.md#d-38), [GG-063](issues.md#gg-063) |
 | Inactive windows | **applied** | text at full strength, grey instead of the accent, [D-39](design-decisions.md#d-39), [GG-064](issues.md#gg-064); Qt Quick apps and Dolphin's sidebar keep the accent, [GG-065](issues.md#gg-065) |
-| Progress bars, combo boxes, spin boxes | not reviewed | the busy spinner is done ([D-20](design-decisions.md)) |
+| Progress bars, combo boxes, spin boxes | **applied** | 6 px bars, chevrons, stacked stepper, [D-40](design-decisions.md#d-40), [GG-066](issues.md#gg-066) to [GG-069](issues.md#gg-069); the busy spinner is done ([D-20](design-decisions.md)) |
 | Pop-ups: tray, notifications, volume, tooltips, calendar | not reviewed | corners are done |
 | Window buttons, menu bar in a window, dialogs, group boxes, header bars | not reviewed | |
 | Launcher, splash, GTK window frame, fallback window buttons, colours, status icons | not reviewed | |
@@ -88,6 +88,10 @@ Measured from 2x captures; "pt" is a logical pixel. Accurate to about 1 pt.
 | Scrollbar, default | shown while scrolling, thinner (about 7 pt); not measured from a capture |
 | Window behind: content text | unchanged (14.5 : 1 in Light, 9.9 : 1 in Dark) |
 | Window behind: title and toolbar | faded to about 2 : 1 (Light) and 2 to 3 : 1 (Dark); window buttons grey |
+| Progress bar | 6 pt (Apple’s macOS 26 art), 8 pt in the Golden Gate copy window; solid blue; the busy bar fades towards its tail |
+| Pop-up button | 24 pt, radius about 7, grey fill, chevrons up and down about 7.5 by 10.5 pt, 10 pt from the end; in settings lists a 20 pt grey disc |
+| Editable drop-down | a field with a small grey button (23 by 17 pt) holding a down chevron |
+| Stepper | 20 by 24 pt, up and down halves with a line between, 5 pt beside its field (inside it in macOS 26 art) |
 
 ## Inactive windows
 
@@ -105,6 +109,26 @@ user chose grey, as in macOS, over keeping the accent.
 The colour schemes give the inactive title a faded colour, but `plasma-apply-colorscheme` writes the active one into
 `kdeglobals`, so Qt window titles stay at full strength. `[ColorEffects:Inactive]` was tried for Qt Quick selections
 and made no difference.
+
+## Progress bars, drop-downs and spin boxes
+
+Applied 2026-12-25 ([D-40](design-decisions.md#d-40)). The user chose stacked arrows for the spin boxes of Qt apps.
+
+| | Before: Qt / GTK 4 / Qt Quick / Plasma | Now | macOS |
+| --- | --- | --- | --- |
+| Progress bar (px) | 6 / 4 / 6 / 6 | 6 | 6, or 8 in the copy window |
+| Empty part in Plasma, Dark | 1.05 : 1 | 1.54 : 1 | clearly visible |
+| Pop-up button | chevrons in a disc / no arrow / disc / down chevron | chevrons; Plasma as before | chevrons |
+| Editable drop-down | filled triangle / split button / triangle / chevron | down chevron | down chevron on a grey button |
+| Spin box | − + / − + / stacked − + / − + | stacked chevrons in Qt and Qt Quick | stepper, 20 by 24 pt |
+| Click area of each arrow in Qt apps (px) | 24 by 26 | 16 by 13 | about 20 by 12 |
+
+What the toolkits allow ([D-40](design-decisions.md#d-40)):
+
+- **Kvantum** puts stacked arrows inside the field only, and then pads the number by 3 px at most.
+- **Kvantum** draws the arrow of an editable drop-down with the general down arrow, so it cannot get a button of its own.
+- **GTK** and **Plasma** spin boxes cannot stack their buttons in a theme.
+- **Plasma** drop-downs share their arrow with every down arrow in the shell.
 
 ## What KWin can do
 

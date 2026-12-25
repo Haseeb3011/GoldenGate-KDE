@@ -491,3 +491,28 @@ fallback were not part of this round.
   - Qt's default button: Kvantum has no inactive drawing for it.
   - Qt window titles keep full strength: `plasma-apply-colorscheme` writes the active title colour over the faded one
     in the scheme. Toolbar icons in Qt apps do not fade either.
+
+<a id="d-40"></a>
+## D-40 Progress bars, pop-up buttons and steppers as in macOS (user decision, 2026-12-25)
+
+- **Decision:** progress bars are 6 px in the whole accent with a track that shows; a pop-up button has a chevron up
+  and one down, without a disc; an editable drop-down has one down chevron (in GTK apps on a small grey button inside
+  the field); the arrows of a spin box in Qt apps are stacked in a small grey capsule inside the field. The general
+  down and up arrows are chevrons too.
+- **Why:** it is what macOS does. On the spin box the user chose the stacked arrows over keeping − +, knowing that each
+  arrow is a smaller target (16 by 13 px against 24 by 26) and that the number sits closer to the edge (5 px against
+  14).
+- **Where:** `vertical_spin_indicators=true` in both `.kvconfig` files; `draw_kvantum_pickers`, `draw_plasma_progress`
+  and `draw_gtk_chevron` in `tools/make-controls.py`; `gtk/sass/gtk/_pickers.scss`; `SpinBox.qml` in the extras style,
+  which the login check now loads too.
+- **Limits:**
+  - macOS 27 puts the stepper just outside its field. Kvantum only draws it inside, and then leaves 3 px at most
+    beside the number.
+  - Kvantum draws the arrow of an editable drop-down with the general down arrow, so it has no button behind it in Qt
+    apps.
+  - GTK and Plasma spin boxes keep − +; Plasma drop-downs keep their single down chevron. Left and right arrows are
+    unchanged.
+  - The busy bar is solid: Qt apps draw busy and ordinary bars from one drawing.
+  - A switched-off bar is grey in Qt apps in Light and in GTK apps, a faded accent elsewhere.
+  - Qt Quick apps fill the bar with the colour scheme's selection colour, which Plasma makes softer than an accent
+    chosen in System Settings. So do their switches, as before.

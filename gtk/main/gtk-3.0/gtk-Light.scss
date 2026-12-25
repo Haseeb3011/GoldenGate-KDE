@@ -1,4 +1,5 @@
 $variant: 'light';
+$field_focus: ':focus';
 
 @import '../../sass/variables';
 @import '../../sass/colors';
@@ -6,6 +7,7 @@ $variant: 'light';
 @import '../../sass/gtk/common-3.0';
 @import '../../sass/gtk/apps-3.0';
 @import '../../sass/gtk/capsules-3.0';
+@import '../../sass/gtk/pickers';
 @import '../../sass/gtk/inactive';
 @import '../../sass/gtk/colors-public';
 @import '../../sass/gtk/colors-other';

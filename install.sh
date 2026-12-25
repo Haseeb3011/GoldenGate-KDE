@@ -798,7 +798,7 @@ if [ -f "$gg_data/qml/org/goldengate/controls/qmldir" ]; then
   gg_base=""
   for gg_d in /usr/lib/qt6/qml /usr/lib64/qt6/qml /usr/lib/*/qt6/qml /run/current-system/sw/lib/qt-6/qml; do
     [ -e "$gg_d/org/kde/desktop/qmldir" ] && gg_base=yes
-    for gg_f in "$gg_d/org/kde/desktop/qmldir" "$gg_d/org/kde/desktop/Switch.qml" "$gg_d/org/kde/desktop/SwitchDelegate.qml" "$gg_d/org/kde/desktop/Menu.qml" "$gg_d/org/kde/desktop/MenuItem.qml" "$gg_d/org/kde/desktop/MenuSeparator.qml" "$gg_d/org/kde/kirigami/qmldir"; do
+    for gg_f in "$gg_d/org/kde/desktop/qmldir" "$gg_d/org/kde/desktop/Switch.qml" "$gg_d/org/kde/desktop/SwitchDelegate.qml" "$gg_d/org/kde/desktop/Menu.qml" "$gg_d/org/kde/desktop/MenuItem.qml" "$gg_d/org/kde/desktop/MenuSeparator.qml" "$gg_d/org/kde/desktop/SpinBox.qml" "$gg_d/org/kde/kirigami/qmldir"; do
       [ -e "$gg_f" ] && gg_key="$gg_key $gg_f:$(stat -c %Y "$gg_f" 2>/dev/null)"
     done
   done

@@ -13,6 +13,7 @@ ApplicationWindow {
         ProgressBar { value: 0.5 }
         ProgressBar { indeterminate: true }
         BusyIndicator { running: true }
+        SpinBox { value: 5 }
     }
     Menu {
         visible: true

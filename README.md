@@ -39,6 +39,8 @@ apps look like one system.
 - **Lists and sidebars.** In Qt and GTK apps the selected row is filled with the accent and rounded, as on macOS,
   and trees have thin chevrons instead of branch lines.
 - **macOS-style scrollbars.** A grey pill that widens under the pointer, the same in Qt apps, GTK apps and Plasma.
+- **macOS-style drop-downs and spin boxes.** Chevrons on drop-downs, small stacked arrows in spin boxes, and the same
+  slim progress bar everywhere.
 - **Windows behind stay readable.** Their text keeps its full strength, and selections and controls turn grey, as in
   macOS. Selections in System Settings and in Dolphin's sidebar keep the accent; a theme cannot change them.
 - **One loading spinner.** Eight grey spokes, as on macOS, in the Plasma panel and popups and on the login

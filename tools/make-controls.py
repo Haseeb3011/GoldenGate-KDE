@@ -2,11 +2,13 @@
 """Draw the controls of the Kvantum theme and the Plasma style: buttons and text fields (D-27), tool buttons
 (D-30), checkboxes, radio buttons and switches (D-32), menus (D-33), the track and tick marks of sliders
 (D-34; the handles are make-slider-handles.py), tabs (D-35), and the selection, tree arrows and Light table
-header of lists (D-36), scrollbars (D-38) and the look of a window behind (D-39). The GTK tick, radio dot and tab images are written too.
+header of lists (D-36), scrollbars (D-38), the look of a window behind (D-39), and progress bars, pop-up buttons
+and steppers (D-40). The GTK tick, radio dot, chevron and tab images are written too.
 
 Only those elements are replaced, found by id; everything else in the drawings stays as it is. Heights and
 margins are not set here: see [PanelButtonCommand], [PanelButtonTool], [ToolbarButton], [LineEdit], [CheckBox],
-[RadioButton], [MenuItem], [Tab], [ItemView], [HeaderSection] and scroll_width in the kvconfig files. The GTK theme
+[RadioButton], [MenuItem], [Tab], [ItemView], [HeaderSection], scroll_width and vertical_spin_indicators in the
+kvconfig files. The GTK theme
 has its other values in gtk/sass/, and the Qt
 Quick switch and menus are in qml/org/goldengate/controls/.
 
@@ -68,6 +70,15 @@ PLASMA_TAB_RADIUS = 19
 # round pill it is an image cut in nine: 36 px with 17 px corners, written at twice the size so that it stays sharp.
 GTK_TAB = 36
 GTK_TAB_RADIUS = 17
+
+# Pop-up buttons and steppers, as in macOS: chevrons up and down with no disc, and a small grey capsule holding an
+# arrow up over an arrow down. The general arrows up and down are chevrons too, in the colours they had.
+CHEVRON_INK = {"Light": "#262626", "Dark": "#ececec"}
+ARROW_INK = {"Light": {"normal": "#424242", "focused": "#424242", "pressed": "#333333", "toggled": "#ffffff",
+                       "disabled": "#424242"},
+             "Dark": dict.fromkeys(("normal", "focused", "pressed", "toggled", "disabled"), "#dfdfdf")}
+STEPPER_FILL = {"Light": 0.08, "Dark": 0.13}    # of black in Light, of white in Dark
+PROGRESS_TRACK = 0.14                           # of white, the empty part of a Plasma progress bar in Dark
 
 # A shape is a list of layers from the outside in: (width, colour, opacity). The last one, with width None,
 # fills the rest. A colour is "#rrggbb" or the name of a colour scheme class.
@@ -479,6 +490,81 @@ def grey_kvantum_progress(path, mode):
     path.write_text(svg)
 
 
+def chevron(points, width, colour, opacity=1):
+    path = "M " + " L ".join(f"{x:g},{y:g}" for x, y in points)
+    return (f'<path d="{path}" stroke="{colour}" stroke-width="{width:g}" stroke-opacity="{opacity:g}" '
+            f'stroke-linecap="round" stroke-linejoin="round" style="fill:none"/>')
+
+
+def draw_kvantum_pickers(path, mode):
+    """The chevrons of a pop-up button, the general arrows up and down, the stepper of a spin box, and in Light a
+    progress bar filled with the whole accent."""
+    ink = CHEVRON_INK[mode]
+    tint = BLACK if mode == "Light" else WHITE
+    svg = path.read_text()
+    elements = {}
+
+    def put(name, column, row, size, body):
+        elements[name] = (f'<g id="{name}" transform="matrix(2,0,0,2,{1000 + 50 * column},{2500 + 50 * row})">'
+                          f'<rect width="{size}" height="{size}" style="fill:#000000;fill-opacity:0"/>{body}</g>')
+
+    states = ("normal", "focused", "pressed", "toggled", "disabled")
+    for column, state in enumerate(("normal", "pressed", "toggled", "disabled")):
+        opacity = 0.35 if state == "disabled" else 1
+        put(f"comboarrow-{state}", column, 0, 20,
+            chevron([(6.5, 8), (10, 4.5), (13.5, 8)], 1.8, ink, opacity)
+            + chevron([(6.5, 12), (10, 15.5), (13.5, 12)], 1.8, ink, opacity))
+
+    # Kvantum draws these at 9 px in an editable combo box, so the chevron fills its box
+    for row, (direction, points) in enumerate((("up", [(2, 11), (8, 5), (14, 11)]),
+                                               ("down", [(2, 5), (8, 11), (14, 5)])), 1):
+        for flat in ("", "flat-"):
+            for column, state in enumerate(states):
+                name = f"{flat}arrow-{direction}-{state}"
+                if f'id="{name}"' in svg:
+                    put(name, column + (5 if flat else 0), row, 16,
+                        chevron(points, 2.4, ARROW_INK[mode][state], 0.35 if state == "disabled" else 0.85))
+
+    # The stepper: each arrow is one half of the capsule. "plus" and "minus" are what Qt Quick asks for.
+    upper = "M 1,16 L 1,7 Q 1,2 6,2 L 10,2 Q 15,2 15,7 L 15,16 Z"
+    lower = "M 1,0 L 15,0 L 15,9 Q 15,14 10,14 L 6,14 Q 1,14 1,9 Z"
+    line = f'<rect x="3" y="15" width="10" height="1" style="fill:{tint};fill-opacity:0.18"/>'
+    up = (upper, [(4.5, 11), (8, 7.5), (11.5, 11)], line)
+    down = (lower, [(4.5, 5), (8, 8.5), (11.5, 5)], "")
+    for row, (kind, (shape, points, divider)) in enumerate((("up", up), ("down", down), ("plus", up),
+                                                            ("minus", down)), 3):
+        for first, prefix in enumerate(("spin", "arrow") if kind in ("plus", "minus") else ("spin",)):
+            for column, state in enumerate(states):
+                for behind, tail in enumerate(("", "-inactive")):
+                    name = f"{prefix}-{kind}-{state}{tail}"
+                    if state == "toggled" and f'id="{name}"' not in svg:
+                        continue
+                    fill = STEPPER_FILL[mode] * {"pressed": 2, "focused": 1.4}.get(state, 1)
+                    put(name, column + 5 * first, row + 4 * behind, 16,
+                        f'<path d="{shape}" style="fill:{tint};fill-opacity:{fill:g}"/>{divider}'
+                        + chevron(points, 1.6, ink, 0.3 if state == "disabled" else 1))
+
+    if mode == "Light":
+        svg = re.sub(r'(<path\s+style=")opacity:0\.8;(fill:#[0-9a-f]{6};[^"]*"\s+id="progress-pattern-(?:normal|disabled))',
+                     r"\1opacity:1;\2", svg)
+    missing = "".join(f'<g id="{name}"/>' for name in elements if f'id="{name}"' not in svg)
+    end = svg.rindex("</svg>")
+    path.write_text(svg[:end] + missing + svg[end:])
+    redraw(path, elements)
+
+
+def draw_plasma_progress(path):
+    """The empty part of a progress bar, which in Dark was black on a dark window."""
+    svg = gzip.decompress(path.read_bytes()).decode()
+
+    def lighten(match):
+        return (match[0].replace("fill:#000000;opacity:0.1", f"fill:{WHITE};opacity:{PROGRESS_TRACK}")
+                .replace("opacity:0.1;fill:#000000", f"opacity:{PROGRESS_TRACK};fill:{WHITE}"))
+
+    svg = re.sub(r'<[\w:]+\s[^<>]*id="bar-inactive[^"]*"[^<>]*>', lighten, svg)
+    path.write_bytes(gzip.compress(svg.encode(), mtime=0))
+
+
 def draw_kvantum_scrollbars(path, mode):
     ink = BLACK if mode == "Light" else WHITE
     states = (("normal", SCROLL_THUMB, 0.45), ("focused", SCROLL_WIDE, 0.55), ("pressed", SCROLL_WIDE, 0.65))
@@ -658,6 +744,13 @@ def draw_gtk_marks(assets):
                 f'viewBox="0 0 14 14"><path d="{d}"/></svg>\n')
 
 
+def draw_gtk_chevron(assets):
+    """The arrow of an editable combo box. The pop-up button uses combobox-arrow-symbolic.svg as it is."""
+    (assets / "combobox-chevron-down-symbolic.svg").write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">'
+        '<path d="M 3.8,6.9 L 5,5.7 L 8,8.7 L 11,5.7 L 12.2,6.9 L 8,11.1 Z"/></svg>\n')
+
+
 def capsule(x, y, width, height, radius, left, right):
     """A box whose left and right ends are round or square."""
     a, b = radius if left else 0, radius if right else 0
@@ -718,13 +811,18 @@ def main():
         draw_kvantum_sliders(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
         draw_kvantum_tabs(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
         draw_kvantum_lists(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
+        draw_kvantum_pickers(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
         grey_kvantum_progress(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
+        if mode == "Dark":      # Light draws it dark on light, which shows
+            for way in ("horizontal", "vertical"):
+                draw_plasma_progress(widgets / f"bar_meter_{way}.svgz")
         draw_kvantum_scrollbars(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
         draw_plasma_scrollbars(widgets / "scrollbar.svgz")
         draw_plasma_tabs(widgets / "tabbar.svgz", mode)
         draw_plasma_checks(widgets, mode)
         draw_plasma_switch(widgets / "switch.svgz")
     draw_gtk_marks(root / "gtk" / "assets" / "scalable")
+    draw_gtk_chevron(root / "gtk" / "assets" / "scalable")
     draw_gtk_tabs(root / "gtk" / "assets" / "scalable")
 
 

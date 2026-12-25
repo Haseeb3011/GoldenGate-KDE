@@ -1,0 +1,91 @@
+// Progress bars and drop-downs (D-40), as in macOS. Shared by GTK 3 and 4: the file that imports it sets
+// $field_focus, because a focused field is ":focus" in GTK 3 and ":focus-within" in GTK 4.
+
+$picker_icon: -gtk-recolor(url("assets/scalable/combobox-arrow-symbolic.svg"));
+$editable_icon: -gtk-recolor(url("assets/scalable/combobox-chevron-down-symbolic.svg"));
+
+// progress bars: 6 px, a track that shows in Dark, grey when switched off. The thin overlay ones are left alone.
+progressbar.horizontal:not(.osd) > trough,
+progressbar.horizontal:not(.osd) > trough > progress { min-height: 6px; border-radius: 3px; }
+
+progressbar.vertical:not(.osd) > trough,
+progressbar.vertical:not(.osd) > trough > progress { min-width: 6px; border-radius: 3px; }
+
+progressbar:not(.osd) > trough { background-color: gtkalpha($fg_color, if($variant == 'light', 0.11, 0.14)); }
+
+progressbar:disabled > trough > progress,
+progressbar:disabled > trough > progress:backdrop { background-color: gtkalpha($fg_color, 0.25); }
+
+// pop-up buttons: chevrons up and down without a disc (GTK 4 drop-downs had no arrow at all)
+dropdown > button > box > arrow,
+combobox button.combo arrow,
+combobox button.combo:disabled arrow,
+combobox button.combo:backdrop arrow,
+combobox button.combo:checked arrow,
+combobox button.combo:active arrow,
+.background combobox button.combo:disabled arrow,
+.background combobox button.combo:backdrop arrow {
+  -gtk-icon-source: $picker_icon;
+  color: $fg_color;
+  background: none;
+  box-shadow: none;
+  border: none;
+  min-width: 16px;
+  min-height: 16px;
+  margin: 4px -4px 4px 0;
+  padding: 0;
+}
+
+dropdown:disabled > button > box > arrow,
+combobox:disabled button.combo arrow { color: $disabled_fg_color; }
+
+// editable drop-downs: one field with a small grey button inside its end
+combobox > box.linked > entry:not(:only-child),
+combobox > box.linked > entry:disabled:not(:only-child) {
+  border: none;
+  border-radius: $bt_radius 0 0 $bt_radius;
+  box-shadow: inset 1px 1px 0 $field_border, inset 0 -1px 0 $field_border;
+}
+
+combobox > box.linked > entry + button.combo,
+combobox > box.linked > entry + button.combo:hover,
+combobox > box.linked > entry + button.combo:checked,
+combobox > box.linked > entry + button.combo:active,
+combobox > box.linked > entry + button.combo:backdrop {
+  background: $field_bg;
+  border: none;
+  border-radius: 0 $bt_radius $bt_radius 0;
+  box-shadow: inset -1px 1px 0 $field_border, inset 0 -1px 0 $field_border;
+  padding: 0 3px;
+  min-width: 0;
+}
+
+combobox > box.linked > entry:disabled + button.combo { background: $entry_disabled_bg; }
+
+combobox > box.linked:not(.vertical) > entry + button.combo arrow,
+combobox > box.linked:not(.vertical) > entry + button.combo:checked arrow,
+combobox > box.linked:not(.vertical) > entry + button.combo:active arrow,
+combobox > box.linked:not(.vertical) > entry + button.combo:backdrop arrow {
+  -gtk-icon-source: $editable_icon;
+  color: $fg_color;
+  background-color: gtkalpha($fg_color, 0.08);
+  border-radius: 5px;
+  min-width: 18px;
+  min-height: 18px;
+  margin: 3px 0;
+  padding: 0;
+}
+
+combobox:disabled > box.linked:not(.vertical) > entry + button.combo arrow { color: $disabled_fg_color; }
+
+// The focus ring goes round the whole field, button included. Its colour is the usual ring's but solid: two
+// see-through shadows would mark the corners where they overlap.
+$editable_ring: unquote("mix(#{if($variant == 'light', #ffffff, #1c1c1c)},#{$selected_bg_color},#{if($variant == 'light', 0.5, 0.65)})");
+
+combobox > box.linked:not(.vertical):not(.path-bar) > entry#{$field_focus}:not(:only-child) {
+  box-shadow: inset 3px 3px 0 $editable_ring, inset 0 -3px 0 $editable_ring;
+}
+
+combobox > box.linked:not(.vertical) > entry#{$field_focus} + button.combo {
+  box-shadow: inset -3px 3px 0 $editable_ring, inset 0 -3px 0 $editable_ring;
+}
