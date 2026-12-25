@@ -44,7 +44,8 @@ Last updated: 2026-12-25.
 | Inactive windows | **applied** | text at full strength, grey instead of the accent, [D-39](design-decisions.md#d-39), [GG-064](issues.md#gg-064); Qt Quick apps and Dolphin's sidebar keep the accent, [GG-065](issues.md#gg-065) |
 | Progress bars, combo boxes, spin boxes | **applied** | 6 px bars, chevrons, stacked stepper, [D-40](design-decisions.md#d-40), [GG-066](issues.md#gg-066) to [GG-069](issues.md#gg-069); the busy spinner is done ([D-20](design-decisions.md)) |
 | Pop-ups: tray, notifications, volume, tooltips, calendar | **applied** | floating, 75% / 65% fill, small tooltips, [D-41](design-decisions.md#d-41), [GG-070](issues.md#gg-070), [GG-071](issues.md#gg-071) |
-| Window buttons, menu bar in a window, dialogs, group boxes, header bars | not reviewed | |
+| Window buttons | **applied** | Golden Gate colours, grey behind, dark symbols, 32 px title bar, [D-42](design-decisions.md#d-42), [GG-072](issues.md#gg-072), [GG-073](issues.md#gg-073) |
+| Menu bar in a window, dialogs, group boxes, header bars | not reviewed | |
 | Launcher, splash, GTK window frame, fallback window buttons, colours, status icons | not reviewed | |
 
 ## What has been measured in macOS
@@ -88,6 +89,8 @@ Measured from 2x captures; "pt" is a logical pixel. Accurate to about 1 pt.
 | Scrollbar, default | shown while scrolling, thinner (about 7 pt); not measured from a capture |
 | Window behind: content text | unchanged (14.5 : 1 in Light, 9.9 : 1 in Dark) |
 | Window behind: title and toolbar | faded to about 2 : 1 (Light) and 2 to 3 : 1 (Dark); window buttons grey |
+| Window buttons | 14 pt, 23 pt apart, centre 16 pt from the corner (26 with a toolbar); title bar 32 pt; softly shaded, thin darker rim |
+| Window button colours | Light red #f87a71, yellow #fdc632, green #7ed356; Dark red #f25a50, yellow #fdbd01; behind #d1d0cc (Light), #4f4e4e (Dark) |
 | Notification (Light) | about 48% of the background shows through, blurred by about 24 px at 2x (fitted against the same desktop without it) |
 | Tooltip | small, one line, corners about 5 pt, nearly opaque (Apple’s macOS 26 art) |
 | Progress bar | 6 pt (Apple’s macOS 26 art), 8 pt in the Golden Gate copy window; solid blue; the busy bar fades towards its tail |
@@ -326,3 +329,20 @@ tint would be closest. In Light, "middle" matches, though macOS tints grey rathe
 ## How comparisons are made
 
 See [testing.md](testing.md#comparing-with-macos-golden-gate).
+
+## Window buttons
+
+Applied 2026-12-25 ([D-42](design-decisions.md#d-42)): the user took the suggestion with the taller title bar. The
+right-hand side stays ([D-11](design-decisions.md)).
+
+| | Before | Now | macOS |
+| --- | --- | --- | --- |
+| Size / spacing (pt) | 15 / 23 | the same | 14 / 23 |
+| Qt: red, yellow, green | #ff5f57 #febc2e #28c840 | #f56a61 #fdc11a #5ecb42, darker rim | see the table above |
+| Behind, Light / Dark (contrast with the title bar) | 1.16 / 1.2 : 1 | 1.5 / 1.8 : 1 | 1.4 / 1.7 : 1 |
+| Symbols under the pointer | black in Light, white in Dark | dark shade of the button | dark shade (not captured) |
+| Title bar; centre from top / side | 26; 14 / 18 | 32; 17 / 16 | 32; 16 / 16 |
+
+- Klassy has one set of colours for Light and Dark and cannot shade a button, so GTK stays flat too.
+- GTK draws its buttons from pictures (`tools/make-window-buttons.py`), now in the same colours as Qt apps.
+- The Aurorae fallback is its own item.

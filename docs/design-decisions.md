@@ -100,7 +100,8 @@ preset, the Aurorae `Darkrc`/`Lightrc`, and, for GTK and Chromium, the one-time 
 
 **Decided.** `IconSize=Small`, title bar margins 4, button spacing 7: circles about 28 px instead of 36 px.
 **Why.** The user found the original buttons "way too big". `ScaleBackgroundPercent` was tried and has no
-visible effect. `IconSize=Tiny` was too small to click ([GG-014](issues.md#gg-014)).
+visible effect. `IconSize=Tiny` was too small to click ([GG-014](issues.md#gg-014)). The margins became 7 and 8 in
+[D-42](#d-42); the circles kept their size.
 
 ## D-13 Readable text: 4.5:1 (2026-12-18)
 
@@ -539,3 +540,21 @@ fallback were not part of this round.
   - Control Center tiles, the notification layout, the volume card and an accent circle on today's date are Plasma's
     to decide, not a theme's.
   - GTK app tooltips keep their 12 px corners.
+
+<a id="d-42"></a>
+## D-42 Window buttons: Golden Gate colours, a clear grey behind, a 32 px title bar (user decision, 2026-12-25)
+
+- **Decision:** close, minimize and maximize are #f56a61, #fdc11a and #5ecb42 with a darker outline of each colour; in a
+  window behind they are a clear grey; under the pointer the symbol is a dark shade of the button, in Light and Dark;
+  the title bar is 32 px high (it was 26) with 8 px at each side. The GTK theme draws the same buttons.
+- **Why:** macOS Golden Gate's buttons are softer than the old colours and stay visible in a window behind, where ours
+  were 1.2 : 1 against the title bar. At 26 px the buttons sat 14 px from the top and 18 from the side; at 32 they are
+  17 and 16, close to Apple's 16 and 16. The user chose this over keeping the shorter bar.
+- **Where:** `klassy/GoldenGate.klpw` (colours, margins), `tools/make-window-buttons.py` (the GTK pictures, which reads
+  its colours from the preset).
+- **Limits:**
+  - Klassy has one set of colours for Light and Dark, so ours sit between Apple's two.
+  - Klassy fills a button flat; Apple's are softly shaded. GTK stays flat to match.
+  - GTK apps keep their own header bar height.
+  - The Aurorae fallback is unchanged.
+- **Related:** [D-11](#d-11-window-buttons-on-the-right-user-decision-2026-12-18), [D-12](#d-12-smaller-window-buttons-user-decision-2026-12-18): the button size is unchanged.

@@ -22,8 +22,9 @@ apps look like one system.
 - **A slim menu bar.** A top panel has the dock's shape and light edge with a stronger shade, so its text stays
   readable on any wallpaper. The theme's desktop layout makes it 32 px high.
 - **Rounded windows with traffic lights.** A Klassy preset gives rounded corners on all four sides and
-  macOS-coloured close, minimize and maximize buttons, on the right. Dolphin gets a Kvantum-only look
-  with a glass sidebar and toolbar over an opaque file area.
+  close, minimize and maximize buttons in Golden Gate's colours, on the right, grey in a window you are not
+  using. GTK apps get the same buttons. Dolphin gets a Kvantum-only look with a glass sidebar and toolbar over
+  an opaque file area.
 - **Consistent controls.** Switches, progress bars, sliders, checkboxes and radio buttons share one
   design in Plasma popups, Kvantum apps and System Settings. MacTahoe had three different switches. Sliders
   have macOS sizes, dot tick marks and white squircle handles that turn into a clear glass lens while you drag

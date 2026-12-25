@@ -81,6 +81,8 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 | [GG-069](#gg-069) | GTK | A switched-off progress bar looked like a working one | fixed |
 | [GG-070](#gg-070) | Plasma | A stripe ran across the highlight of the open menu bar item | fixed |
 | [GG-071](#gg-071) | contrast | Pop-up and tooltip text was hard to read over a white window | fixed |
+| [GG-072](#gg-072) | decoration | Window buttons almost vanished in a window behind | fixed |
+| [GG-073](#gg-073) | decoration | White symbols on the window buttons in Dark | fixed |
 | [DEV-01](#dev-01) | testing | A scratch HOME alone still reaches the real session | fixed (rule) |
 | [DEV-02](#dev-02) | testing | plasmashell black desktop, 0 panels | fixed |
 | [DEV-03](#dev-03) | testing | Screen size and scale ignored | fixed |
@@ -1059,3 +1061,25 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
   4.0.
 - **Verified:** renders over plain white and black with the blur off.
 - **Related:** [D-13](design-decisions.md#d-13-readable-text-451-2026-12-18), [D-41](design-decisions.md#d-41).
+
+<a id="gg-072"></a>
+### GG-072 Window buttons almost vanished in a window behind
+
+- **Found:** 2026-12-25, the window button review.
+- **Symptom:** in a window behind, the buttons of Qt and KDE apps were 1.16 : 1 against a Light title bar and 1.2 : 1
+  against a Dark one.
+- **Cause:** the preset filled them with 8% of the title text colour.
+- **Fix:** 21%, with a 5% outline on top ([D-42](design-decisions.md#d-42)): 1.5 : 1 in Light, 1.8 : 1 in Dark.
+- **Verified:** renders with a window behind, Dark and Light.
+- **Related:** [D-39](design-decisions.md#d-39).
+
+<a id="gg-073"></a>
+### GG-073 White symbols on the window buttons in Dark
+
+- **Found:** 2026-12-25, the window button review.
+- **Symptom:** under the pointer, the close, minimize and maximize symbols of Qt and KDE apps were white in Dark and
+  near black in Light. macOS uses a dark shade of the button's colour in both, as the GTK theme did.
+- **Cause:** the preset gave the symbols no colour, so Klassy used the title text colour.
+- **Fix:** `IconNormal`, `IconHover` and `IconPress` for each button in the preset.
+- **Verified:** renders with the symbols switched on (the test desktop has no pointer).
+- **Related:** [D-42](design-decisions.md#d-42).

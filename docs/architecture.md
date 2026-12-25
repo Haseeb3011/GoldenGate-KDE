@@ -32,6 +32,7 @@ qml/                       the Qt Quick style org.goldengate.controls and a logi
 bin/goldengate-sync        the accent/GTK/button sync script (extras)
 tools/make-slider-handles.py       draws the slider handles for Kvantum, the Plasma style and GTK (re-runnable)
 tools/make-corners.py      draws the continuous corners of the Plasma pop-ups and panels, the pop-up and tooltip fill and the tooltip shape (re-runnable)
+tools/make-window-buttons.py  draws the GTK window buttons in the colours of the Klassy preset (re-runnable, needs Pillow)
 tools/make-controls.py     draws buttons, fields, tool buttons, checkboxes, radios, switches, menus, list rows and tree chevrons, scrollbars, slider tracks, tabs, the drawings of a window behind, progress bars, pop-up and stepper arrows, and the GTK tab images (re-runnable)
 tools/make-menubar.py      draws the Plasma top panel from the panel drawing, with a stronger tint (re-runnable)
 tools/make-wallpapers.py   draws the wallpapers and the splash and login backgrounds (re-runnable)
@@ -77,8 +78,9 @@ look: glass sidebar and toolbar over an opaque file area.
 Klassy does the rounded corners on all four sides and the traffic-light buttons. An Aurorae decoration
 cannot clip a window's contents, so with the Aurorae fallback the bottom corners of most windows stay
 square ([GG-002](issues.md#gg-002)). The preset is `klassy/GoldenGate.klpw`; the installer imports it and
-applies it. Button size: `IconSize=Small`, title bar margins 4, button spacing 7
-([GG-014](issues.md#gg-014)).
+applies it. Button size: `IconSize=Small`, button spacing 7 ([GG-014](issues.md#gg-014)); title bar margins 7
+(32 px) and 8 at each side ([D-42](design-decisions.md#d-42)). GTK apps draw their own buttons from
+`gtk/assets/titlebutton`, made by `tools/make-window-buttons.py` from the preset's colours.
 
 ### Qt Quick style `org.goldengate.controls` (extra)
 
