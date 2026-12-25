@@ -52,7 +52,7 @@ Check these in **both Dark and Light** after any visual change:
 - Dolphin: glass sidebar and toolbar over an opaque file area, rounded on all four corners, buttons on the
   right and about 28 px;
 - sliders (same handle shape everywhere, clear lens when held, disabled) and right-click menus and tooltips next to
-  a pop-up (same tint and edge, [GG-030](issues.md#gg-030));
+  a pop-up (same edge; each has its own fill, [D-41](design-decisions.md#d-41));
 - System Settings: switches, sliders, checkboxes, progress bars and menus match the Kvantum ones;
 - the system-tray popup: built-in icons present (see [DEV-11](issues.md#dev-11) for opening it);
 - text contrast: secondary text, disabled text and links readable in dark mode;

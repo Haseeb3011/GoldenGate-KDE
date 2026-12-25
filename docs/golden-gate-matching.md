@@ -43,7 +43,7 @@ Last updated: 2026-12-25.
 | Scrollbars | **applied** | a grey pill, 7 px at rest and 11 px under the pointer, [D-38](design-decisions.md#d-38), [GG-063](issues.md#gg-063) |
 | Inactive windows | **applied** | text at full strength, grey instead of the accent, [D-39](design-decisions.md#d-39), [GG-064](issues.md#gg-064); Qt Quick apps and Dolphin's sidebar keep the accent, [GG-065](issues.md#gg-065) |
 | Progress bars, combo boxes, spin boxes | **applied** | 6 px bars, chevrons, stacked stepper, [D-40](design-decisions.md#d-40), [GG-066](issues.md#gg-066) to [GG-069](issues.md#gg-069); the busy spinner is done ([D-20](design-decisions.md)) |
-| Pop-ups: tray, notifications, volume, tooltips, calendar | not reviewed | corners are done |
+| Pop-ups: tray, notifications, volume, tooltips, calendar | **applied** | floating, 75% / 65% fill, small tooltips, [D-41](design-decisions.md#d-41), [GG-070](issues.md#gg-070), [GG-071](issues.md#gg-071) |
 | Window buttons, menu bar in a window, dialogs, group boxes, header bars | not reviewed | |
 | Launcher, splash, GTK window frame, fallback window buttons, colours, status icons | not reviewed | |
 
@@ -88,6 +88,8 @@ Measured from 2x captures; "pt" is a logical pixel. Accurate to about 1 pt.
 | Scrollbar, default | shown while scrolling, thinner (about 7 pt); not measured from a capture |
 | Window behind: content text | unchanged (14.5 : 1 in Light, 9.9 : 1 in Dark) |
 | Window behind: title and toolbar | faded to about 2 : 1 (Light) and 2 to 3 : 1 (Dark); window buttons grey |
+| Notification (Light) | about 48% of the background shows through, blurred by about 24 px at 2x (fitted against the same desktop without it) |
+| Tooltip | small, one line, corners about 5 pt, nearly opaque (Apple’s macOS 26 art) |
 | Progress bar | 6 pt (Apple’s macOS 26 art), 8 pt in the Golden Gate copy window; solid blue; the busy bar fades towards its tail |
 | Pop-up button | 24 pt, radius about 7, grey fill, chevrons up and down about 7.5 by 10.5 pt, 10 pt from the end; in settings lists a 20 pt grey disc |
 | Editable drop-down | a field with a small grey button (23 by 17 pt) holding a down chevron |
@@ -130,6 +132,30 @@ What the toolkits allow ([D-40](design-decisions.md#d-40)):
 - **GTK** and **Plasma** spin boxes cannot stack their buttons in a theme.
 - **Plasma** drop-downs share their arrow with every down arrow in the shell.
 
+## Pop-ups
+
+Applied 2026-12-25 ([D-41](design-decisions.md#d-41)). The user chose a fill between macOS and the most readable one.
+
+| | Before | Now | macOS |
+| --- | --- | --- | --- |
+| Light: background that shows through | 45% (fill 55%) | 35% (65%) | about 48% |
+| Dark fill | 50% | 75% | no capture to measure |
+| Under the menu bar | attached | floating, four round corners | floating |
+| Tooltip corners / space around the text (px) | about 22 / 12 | 10 / 8 | about 5, tight |
+| Line under the title | yes | no | no |
+
+| Worst contrast, no blur | Before | Now |
+| --- | --- | --- |
+| Dark over white, main text | 2.4 to 2.8 : 1 | 5.5 to 6.4 : 1 |
+| Light over black, main text | 4.6 to 6.2 : 1 | 6.3 to 8.5 : 1 |
+| Small grey text, and the highlighted tray row | 2.0 to 3.4 : 1 | 3.8 to 4.6 : 1 |
+
+A blur effect does not change the worst case: a plain white or black stays plain. Over a busy picture with blur 3, the
+new fill takes notification text from 4.1 to 7.5 : 1 (Dark) and 5.0 to 6.7 (Light).
+
+What Plasma allows: no Control Center tiles, its own notification layout and volume pop-up, and one drawing for today's
+date and every hovered row.
+
 ## What KWin can do
 
 - **Blur strength is one setting for every surface.** The dock cannot be lightly blurred while menus are
@@ -142,6 +168,8 @@ What the toolkits allow ([D-40](design-decisions.md#d-40)):
 | Sigma | 3 | 5.5 | 12.5 | 19.5 | 29.5 |
 
   Strength 1 equals the macOS dock on a 200% screen, and is stronger than it on a 100% screen.
+- From 2026-12-25 the user runs strength 3 (and may try 4), and pop-up comparisons are drawn with their settings. The
+  macOS notification's blur is nearer strength 4.
 - **Better Blur DX 2.6.0 refraction** has two modes. "Concave (Lens)" shifts what is behind sideways, more towards the
   ends of a wide surface (20 to over 100 px at strength 14). "Basic (Bulge)" stays at the edge. A negative strength
   does nothing.

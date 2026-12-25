@@ -17,8 +17,8 @@ apps look like one system.
 
 ## How it differs from MacTahoe KDE
 
-- **One glass material.** Popups, tooltips and windows share one tint and outline. The dock is clearer, with a
-  light rim along its top and bottom like the macOS dock. The dark black outlines of the original are gone.
+- **One glass material.** Popups, tooltips and windows share one outline and see-through look. The dock is clearer,
+  with a light rim along its top and bottom like the macOS dock. The dark black outlines of the original are gone.
 - **A slim menu bar.** A top panel has the dock's shape and light edge with a stronger shade, so its text stays
   readable on any wallpaper. The theme's desktop layout makes it 32 px high.
 - **Rounded windows with traffic lights.** A Klassy preset gives rounded corners on all four sides and
@@ -27,11 +27,13 @@ apps look like one system.
 - **Consistent controls.** Switches, progress bars, sliders, checkboxes and radio buttons share one
   design in Plasma popups, Kvantum apps and System Settings. MacTahoe had three different switches. Sliders
   have macOS sizes, dot tick marks and white squircle handles that turn into a clear glass lens while you drag
-  them, and right-click menus and tooltips use the same glass tint as the dock.
+  them.
 - **One button and field design.** Buttons and text fields are the same height and shape in Qt apps, GTK apps
   and Plasma widgets, with white (in Dark: dark) bordered fields and a soft focus ring.
 - **macOS-style menus.** A solid accent highlight with rounded corners, a tick for what is on, a thin arrow for
   submenus, and a menu fill that stays readable over white or black windows.
+- **macOS-style pop-ups.** Those of the menu bar float below it with four rounded corners; tooltips are small; text
+  stays readable over white or black windows.
 - **Toolbar buttons in capsules.** As on macOS, neighbouring toolbar buttons in Qt and GTK apps share one
   round-ended shape, and the selected one is marked in grey.
 - **Tabs like macOS.** The tabs of a Qt or GTK app sit in one grey capsule that ends with them, with a round pill

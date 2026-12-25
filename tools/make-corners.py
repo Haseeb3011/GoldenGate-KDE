@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Draw the continuous corners of the Plasma style: pop-ups and panels (with the dock).
+"""Draw the surfaces of the Plasma style: pop-ups, tooltips and panels (with the dock).
 
 macOS corners are not circle arcs: the curve starts earlier and bends more gently. A superellipse does the
 same (see docs/design-decisions.md, D-25). "n" is its exponent: 2 is a circle, higher is squarer. Only the
 corner paths are rewritten, found by element id; colours, rim opacity and transforms stay as they are.
+
+Pop-ups and tooltips also get their fill here (D-41), tooltips a small plain round corner and less space
+around the text, and the line under a pop-up's title is hidden.
 
 Windows and menus are not drawn here: KWin and GTK only round with circle arcs (klassy/GoldenGate.klpw,
 gtk/sass/_variables.scss), and Kvantum takes the menu corner from its frame size (the kvconfig files).
@@ -18,6 +21,11 @@ from pathlib import Path
 
 POPUP_N = 2.4   # as round as a 20 px circle, the radius of a macOS notification
 DOCK_N = 2.3    # about 18 px on the dock: the macOS dock's proportion of radius to height
+
+# between macOS (about half the background shows through) and text that stays readable without a blur
+POPUP_FILL = {"Dark": ("#1c1c1c", 0.75), "Light": ("#ffffff", 0.65)}
+TOOLTIP_RADIUS = 5      # drawing units; the corner pieces are scaled by 2, so 10 px
+TOOLTIP_MARGIN = 8      # px between a tooltip's edge and its content
 
 Y = 910.36216   # where the drawings of the corner elements start
 
@@ -85,6 +93,63 @@ def panel_paths():
     return ids
 
 
+def tooltip_paths():
+    """A circle arc of TOOLTIP_RADIUS in each corner piece, which keeps its size of 12 drawing units."""
+    r = TOOLTIP_RADIUS
+
+    def arc(x, y, radius):
+        """From the right end of the top edge, round the corner at (x, y), down to the left edge."""
+        return f"H {x + radius:g} A {radius:g},{radius:g} 0 0 0 {x:g},{y + radius:.5f}"
+
+    left, top = -16.54202, 938.36215                            # where the shadow's cut-out starts
+    return {
+        "topleft": [f"M 25,{Y} {arc(13, Y, r)} V {Y + 12:.5f} H 25 Z",
+                    f"M 25,{Y} {arc(13, Y, r)} V {Y + 12:.5f} H 13.5 V {Y + r:.5f} "
+                    f"A {r - 0.5:g},{r - 0.5:g} 0 0 1 {13 + r:g},{Y + 0.5:.5f} H 25 Z"],
+        "mask-topleft": [f"M 25,{Y + 0.5:.5f} {arc(13.5, Y + 0.5, r)} V {Y + 12:.5f} H 25 Z", None],
+        "shadow-topleft": [
+            f"M {left - 12:.5f},{top - 12} V {top + 12} H {left} V {top + r} A {r},{r} 0 0 1 {left + r:.5f},{top} "
+            f"H {left + 12:.5f} V {top - 12} Z",
+            f"M {left + 12:.5f},{top - 0.5} H {left + r:.5f} A {r + 0.5},{r + 0.5} 0 0 0 {left - 0.5:.5f},{top + r} "
+            f"V {top + 12} H {left} V {top + r} A {r},{r} 0 0 1 {left + r:.5f},{top} H {left + 12:.5f} Z"],
+    }
+
+
+def edit(path, change):
+    """Apply "change" to the text of a drawing, compressed or not, and write it only if it differs."""
+    raw = path.read_bytes()
+    packed = raw[:2] == b"\x1f\x8b"
+    svg = (gzip.decompress(raw) if packed else raw).decode()
+    new = change(svg)
+    if new != svg:
+        data = new.encode()
+        path.write_bytes(gzip.compress(data, mtime=0) if packed else data)
+
+
+def set_fill(path, colour, opacity):
+    """Set the opacity of the surface of a pop-up or tooltip, not of its edge lines or shadow."""
+    def change(svg):
+        svg, done = re.subn(rf"(?<![-\w])opacity:[\d.]+(?=;fill:{colour};fill-opacity:1)", f"opacity:{opacity:g}", svg)
+        if not done:
+            sys.exit(f"{path}: no surface of colour {colour}")
+        return svg
+
+    edit(path, change)
+
+
+def margins(path):
+    """The long side of each margin hint of a tooltip is the margin."""
+    def resize(match):
+        return re.sub(rf'(?<![\w-])(width|height)="(?:12|{TOOLTIP_MARGIN})"', rf'\1="{TOOLTIP_MARGIN}"', match[0])
+
+    edit(path, lambda svg: re.sub(r'<rect\b[^<>]*?\sid="hint-(?:top|bottom|left|right)-margin"[^<>]*>', resize, svg))
+
+
+def hide_title_line(path):
+    """macOS draws no line under the title of a pop-up."""
+    edit(path, lambda svg: re.sub(r"(fill:#(?:ffffff|000000);opacity:)[\d.]+", r"\g<1>0", svg))
+
+
 def rewrite(path, elements):
     raw = path.read_bytes()
     packed = raw[:2] == b"\x1f\x8b"
@@ -117,10 +182,17 @@ def main():
     for theme in themes:
         for folder in (theme, theme / "solid"):
             for name, elements in (("dialogs/background.svgz", popup_paths()),
-                                   ("widgets/panel-background.svgz", panel_paths())):
+                                   ("widgets/panel-background.svgz", panel_paths()),
+                                   ("widgets/tooltip.svgz", tooltip_paths())):
                 path = folder / name
                 if path.exists():
                     print(f"{rewrite(path, elements):2d} corner elements  {path.relative_to(root)}")
+            if (folder / "widgets/tooltip.svgz").exists():
+                margins(folder / "widgets/tooltip.svgz")
+        colour, opacity = POPUP_FILL[theme.name.rsplit("-", 1)[1]]
+        for name in ("dialogs/background.svgz", "widgets/tooltip.svgz"):    # "solid" stays opaque
+            set_fill(theme / name, colour, opacity)
+        hide_title_line(theme / "widgets/plasmoidheading.svgz")
 
 
 if __name__ == "__main__":

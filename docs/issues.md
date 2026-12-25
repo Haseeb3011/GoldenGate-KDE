@@ -79,6 +79,8 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 | [GG-067](#gg-067) | Qt Quick | The number in a spin box touched the edge of the field | fixed |
 | [GG-068](#gg-068) | contrast | Dark: the empty part of a Plasma progress bar was invisible | fixed |
 | [GG-069](#gg-069) | GTK | A switched-off progress bar looked like a working one | fixed |
+| [GG-070](#gg-070) | Plasma | A stripe ran across the highlight of the open menu bar item | fixed |
+| [GG-071](#gg-071) | contrast | Pop-up and tooltip text was hard to read over a white window | fixed |
 | [DEV-01](#dev-01) | testing | A scratch HOME alone still reaches the real session | fixed (rule) |
 | [DEV-02](#dev-02) | testing | plasmashell black desktop, 0 panels | fixed |
 | [DEV-03](#dev-03) | testing | Screen size and scale ignored | fixed |
@@ -1033,3 +1035,27 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 
 - **Seen:** GTK apps drew it in the full accent.
 - **Fix:** grey, in `gtk/sass/gtk/_pickers.scss`.
+
+<a id="gg-070"></a>
+### GG-070 A stripe ran across the highlight of the open menu bar item
+
+- **Found:** 2026-12-25, the pop-up review.
+- **Symptom:** while a pop-up was open, the highlight behind its panel item had a darker band through the middle.
+- **Cause:** the selection pill of the tabs change ([D-35](design-decisions.md#d-35)) was built from 19 px pieces, so it
+  needs 38 px of height. Plasma marks the open panel item with the same drawing, and the menu bar is 32 px: the top and
+  bottom pieces overlapped.
+- **Fix:** `PLASMA_TAB_RADIUS` is 16 in `tools/make-controls.py`. Plasma's tab pills are slightly less round.
+- **Verified:** renders with the pop-ups open, Dark and Light.
+- **Related:** [D-35](design-decisions.md#d-35), [D-41](design-decisions.md#d-41).
+
+<a id="gg-071"></a>
+### GG-071 Pop-up and tooltip text was hard to read over a white window
+
+- **Found:** 2026-12-25, the pop-up review.
+- **Symptom:** with no blur, Dark pop-ups and tooltips over a white window turned mid grey: text at 2.0 to 2.8 : 1. In
+  Light over black, small grey text was 3.1 : 1.
+- **Cause:** the fill was 50% (Dark) and 55% (Light).
+- **Fix:** 75% and 65% ([D-41](design-decisions.md#d-41)). Main text is now 5.5 : 1 or better; small grey text 3.9 to
+  4.0.
+- **Verified:** renders over plain white and black with the blur off.
+- **Related:** [D-13](design-decisions.md#d-13-readable-text-451-2026-12-18), [D-41](design-decisions.md#d-41).

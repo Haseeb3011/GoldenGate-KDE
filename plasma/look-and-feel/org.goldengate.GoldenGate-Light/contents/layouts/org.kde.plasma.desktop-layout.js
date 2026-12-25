@@ -10,6 +10,8 @@ var panelScreen = panel.screen
 panel.height = 2 * Math.round(gridUnit * 5 / 6)
 panel.location = "top"
 panel.floating = false
+// Pop-ups float below the bar, as on macOS. A Plasma without this setting just keeps them attached.
+try { panel.floatingApplets = true } catch (e) {}
 
 // Restrict horizontal panel to a maximum size of a 21:9 monitor
 const maximumAspectRatio = 21/9;

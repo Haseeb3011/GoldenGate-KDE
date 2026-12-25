@@ -516,3 +516,26 @@ fallback were not part of this round.
   - A switched-off bar is grey in Qt apps in Light and in GTK apps, a faded accent elsewhere.
   - Qt Quick apps fill the bar with the colour scheme's selection colour, which Plasma makes softer than an accent
     chosen in System Settings. So do their switches, as before.
+
+<a id="d-41"></a>
+## D-41 Pop-ups and tooltips: a middle fill, floating, small tooltips (user decision, 2026-12-25)
+
+- **Decision:** Plasma pop-ups and tooltips are filled 75% in Dark and 65% in Light (they were 50% and 55%); the pop-ups
+  of the theme's menu bar float below it with four round corners; tooltip corners are 10 px with 8 px around the text;
+  there is no line under a pop-up's title.
+- **Why:** over a white window with no blur, Dark pop-up text was 2.0 to 2.8 : 1. A first suggestion of 80% and 75%
+  reached 4.5 : 1 for nearly all text, but the user found it too solid. macOS lets about half the background through its
+  Light notification (measured), and the old fill was close to that. The middle keeps main text at 5.5 : 1 or better in
+  the worst case and more of the glass.
+- **Where:** `tools/make-corners.py` (fill, tooltip shape, title line), `panel.floatingApplets` in both layout scripts.
+- **Limits:**
+  - Small grey text and the highlighted row are 3.8 to 4.6 : 1 over plain white or black. A blur effect cannot help
+    there.
+  - This ends the one shared tint of [D-16](#d-16-one-tint-for-every-glass-surface-menus-and-tooltips-included-2026-12-18)
+    for pop-ups and tooltips: menus are 80% ([D-33](#d-33-menus-macos-rows-and-highlight-on-a-fill-that-stays-readable-user-decision-2026-12-23))
+    and the dock is clearer ([D-28](#d-28)).
+  - The app launcher uses the same drawing, so it changes too.
+  - Floating reaches a desktop only with the theme's panel layout; otherwise it is a panel setting.
+  - Control Center tiles, the notification layout, the volume card and an accent circle on today's date are Plasma's
+    to decide, not a theme's.
+  - GTK app tooltips keep their 12 px corners.

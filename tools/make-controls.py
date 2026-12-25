@@ -65,7 +65,7 @@ INACTIVE_FILL = 0.34    # of black in Light, of white in Dark
 # round. The two curves leave a notch unless the overlap is nearly the height: hence the 20 px sides in [Tab].
 TAB_RADIUS = 12     # half the height, and half of frame.expansion in [Tab]
 TAB_INSET = 3       # from the edge of the capsule to the pill
-PLASMA_TAB_RADIUS = 19
+PLASMA_TAB_RADIUS = 16
 # GTK cannot make a tab strip as wide as its tabs, so each tab paints its own part of the capsule, and where there is a
 # round pill it is an image cut in nine: 36 px with 17 px corners, written at twice the size so that it stays sharp.
 GTK_TAB = 36
