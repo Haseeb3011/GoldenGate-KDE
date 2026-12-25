@@ -2,7 +2,7 @@
 """Draw the controls of the Kvantum theme and the Plasma style: buttons and text fields (D-27), tool buttons
 (D-30), checkboxes, radio buttons and switches (D-32), menus (D-33), the track and tick marks of sliders
 (D-34; the handles are make-slider-handles.py), tabs (D-35), and the selection, tree arrows and Light table
-header of lists (D-36), and scrollbars (D-38). The GTK tick, radio dot and tab images are written too.
+header of lists (D-36), scrollbars (D-38) and the look of a window behind (D-39). The GTK tick, radio dot and tab images are written too.
 
 Only those elements are replaced, found by id; everything else in the drawings stays as it is. Heights and
 margins are not set here: see [PanelButtonCommand], [PanelButtonTool], [ToolbarButton], [LineEdit], [CheckBox],
@@ -54,6 +54,10 @@ SCROLL_TRACK = 0.06
 KVANTUM_SCROLL = 7      # half of scroll_width in the kvconfig files: the pieces have to fill it
 PLASMA_SCROLL = 6       # half of a 12 px bar; 1.5 px more on each side make the 15 px of macOS
 
+# A window behind: the selected row turns grey, and so do the filled parts of sliders and progress bars.
+INACTIVE_SELECTION = {"Light": "#dcdcdc", "Dark": "#464646"}
+INACTIVE_FILL = 0.34    # of black in Light, of white in Dark
+
 # Tabs: a solid capsule around them and a pill on the selected one, 24 px high with round ends. Kvantum slides the
 # neighbours of the selected tab under it (active_tab_overlap, never more than frame.left in [Tab]) and ends them
 # round. The two curves leave a notch unless the overlap is nearly the height: hence the 20 px sides in [Tab].
@@ -82,7 +86,7 @@ def kvantum_shapes(mode):
         "button-focused": [(None, ink, hover)],
         "button-pressed": [(None, ink, pressed)],
         "button-toggled": [(None, "#195edc", 1)],
-        "button-toggled-inactive": [(None, "#195edc", 0.45)],
+        "button-toggled-inactive": [(None, ink, pressed)],      # no accent in a window behind (D-39)
         # drawn over the button and under its text, which stays dark in Light: a tint there, solid in Dark
         "button-default": [(1.5, accent, 0.9), (None, accent, 0.22)] if light else [(None, accent, 1)],
         "button-default-inactive": [(None, ink, normal)],
@@ -345,10 +349,15 @@ def kvantum_checks(mode):
         "checkbox-checked-normal": [box(accent, 1), tick],
         "checkbox-tristate-normal": [box(accent, 1), dash],
         "radio-checked-normal": [disc(accent, 1), dot],
-        "checkbox-checked-normal-inactive": [box(ink, 0.2), tick],
-        "checkbox-tristate-normal-inactive": [box(ink, 0.2), dash],
-        "radio-checked-normal-inactive": [disc(ink, 0.2), dot],
     }
+    # in a window behind: a grey box with a dark mark, as on macOS (D-39)
+    grey_dot = rounded(8 - DOT / 2, 8 - DOT / 2, DOT, DOT, DOT / 2, paint(ink, 1))
+    for kind, on, parts in (("checkbox", "checked", [box(ink, 0.12), stroke(TICK, 2, ink)]),
+                            ("checkbox", "tristate", [box(ink, 0.12), rounded(4, 7, 8, 2, 1, paint(ink, 1))]),
+                            ("radio", "checked", [disc(ink, 0.12), grey_dot])):
+        shapes[f"{kind}-{on}-normal-inactive"] = parts
+        if kind == "checkbox":      # the boxes in lists and trees have names of their own
+            shapes[f"item-{kind}-{on}-normal-inactive"] = parts
     # in menus, a choice of one (radio) is marked like any other item that is on
     for kind in ("checkbox", "radio"):
         shapes[f"menu-{kind}-normal"] = []
@@ -363,6 +372,10 @@ def draw_kvantum_checks(path, mode):
     for column, (name, parts) in enumerate(kvantum_checks(mode).items()):
         elements[name] = (f'<g id="{name}" transform="matrix(2,0,0,2,{1000 + 40 * column},2200)">'
                           f'<rect width="16" height="16" style="fill:#000000;fill-opacity:0"/>{"".join(parts)}</g>')
+    svg = path.read_text()      # redraw() replaces in place, so a new name needs somewhere to go
+    missing = "".join(f'<g id="{name}"/>' for name in elements if f'id="{name}"' not in svg)
+    end = svg.rindex("</svg>")
+    path.write_text(svg[:end] + missing + svg[end:])
     redraw(path, elements)
 
 
@@ -410,7 +423,9 @@ def draw_kvantum_lists(path, mode):
     accent = "#0860f2" if light else "#315bef"
     ink = BLACK if light else WHITE
 
-    states = {"toggled": (accent, 1), "pressed": (accent, 1), "focused": (ink, 0.06)}
+    grey = INACTIVE_SELECTION[mode]
+    states = {"toggled": (accent, 1), "pressed": (accent, 1), "focused": (ink, 0.06),
+              "toggled-inactive": (grey, 1), "pressed-inactive": (grey, 1)}
     elements = []
     for row, (state, (colour, opacity)) in enumerate(states.items()):
         elements += frame(f"itemview-{state}", [(None, colour, opacity)], LIST_RADIUS, 1000 + 80 * row, 3200, "")
@@ -451,6 +466,17 @@ def pill(width, size, look, extra=""):
     edge = f'<rect {extra}x="0" y="{inset}" width="{EDGE}" height="{radius}" {look}/>'
     middle = f'<rect {extra}width="{EDGE}" height="{EDGE}" {look}/>'
     return [corner], [edge], [middle]
+
+
+def grey_kvantum_progress(path, mode):
+    """The fill of a progress bar in a window behind: the drawing stays, its colour turns grey."""
+    ink = BLACK if mode == "Light" else WHITE
+    svg = path.read_text()
+    for name in re.findall(r'id="(progress-pattern-normal-inactive(?:-[a-z]+)?)"', svg):
+        start, end = span(svg, name)
+        look = paint(ink, INACTIVE_FILL)
+        svg = svg[:start] + re.sub(r'style="[^"]*"', look, svg[start:end]) + svg[end:]
+    path.write_text(svg)
 
 
 def draw_kvantum_scrollbars(path, mode):
@@ -495,7 +521,7 @@ def draw_kvantum_sliders(path, mode):
     tracks = {
         "slider-normal": [(None, ink, 0.13 if light else 0.14)],
         "slider-toggled": [(None, "#0860f2" if light else "#315bef", 1)],
-        "slider-toggled-inactive": [(None, "#0852ce", 1) if light else (None, "#315bef", 0.5)],
+        "slider-toggled-inactive": [(None, ink, INACTIVE_FILL)],
     }
     elements = []
     for row, (name, layers) in enumerate(tracks.items()):
@@ -692,6 +718,7 @@ def main():
         draw_kvantum_sliders(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
         draw_kvantum_tabs(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
         draw_kvantum_lists(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
+        grey_kvantum_progress(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
         draw_kvantum_scrollbars(root / "Kvantum" / "GoldenGate" / f"{name}.svg", mode)
         draw_plasma_scrollbars(widgets / "scrollbar.svgz")
         draw_plasma_tabs(widgets / "tabbar.svgz", mode)

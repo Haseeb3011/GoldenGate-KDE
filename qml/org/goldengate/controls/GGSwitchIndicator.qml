@@ -24,8 +24,10 @@ Item {
     Rectangle { // track
         anchors.fill: parent
         radius: height / 2
-        color: indicator.control.checked ? Kirigami.Theme.highlightColor
-                                         : Qt.alpha(Kirigami.Theme.textColor, 0.22)
+        // grey in a window behind, as in macOS (D-39)
+        color: !indicator.control.checked ? Qt.alpha(Kirigami.Theme.textColor, 0.22)
+             : indicator.Window.active ? Kirigami.Theme.highlightColor
+             : Qt.alpha(Kirigami.Theme.textColor, 0.34)
         Behavior on color { ColorAnimation { duration: Kirigami.Units.shortDuration } }
     }
 

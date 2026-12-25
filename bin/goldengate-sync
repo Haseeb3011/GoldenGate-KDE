@@ -36,10 +36,11 @@ KVANTUM_BASE = {f'{NAME}': (0x08, 0x60, 0xf2), f'{NAME}Dark': (0x31, 0x5b, 0xef)
 IMPORT_LINE = "@import 'goldengate.css';"
 
 # Kvantum text that sits on the accent: the keys of each kvconfig section
+# The "inactive" keys are not listed where a window behind shows grey instead of the accent (D-39).
 ON_ACCENT = {
-    'GeneralColors': ('highlight.text.color', 'inactive.highlight.text.color', 'progress.indicator.text.color'),
-    'PanelButtonCommand': ('text.toggle.color', 'text.toggle.inactive.color'),
-    'ItemView': ('highlight.text.color', 'text.press.color', 'text.toggle.color', 'text.toggle.inactive.color'),
+    'GeneralColors': ('highlight.text.color', 'progress.indicator.text.color'),
+    'PanelButtonCommand': ('text.toggle.color',),
+    'ItemView': ('highlight.text.color', 'text.press.color', 'text.toggle.color'),
     'MenuItem': ('highlight.text.color', 'text.focus.color', 'text.press.color', 'text.toggle.color',
                  'text.toggle.inactive.color'),       # Kvantum calls the highlighted item toggled
 }

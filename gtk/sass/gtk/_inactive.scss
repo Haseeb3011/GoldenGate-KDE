@@ -1,0 +1,60 @@
+// A window behind (D-39), as in macOS: text keeps its strength, what was filled with the accent turns grey and
+// the title fades to a grey that still reads. The same for GTK 3 and 4; a selector one of them does not know is
+// simply never matched. Imported last, so that it wins over the accent rules of equal weight.
+
+$inactive_selection: if($variant == 'light', #dcdcdc, #464646);
+$inactive_fill: gtkalpha($fg_color, 0.34);
+$inactive_title: if($variant == 'light', #6e6e6e, #8f8f8f);
+
+headerbar:backdrop .title,
+.titlebar:backdrop .title { color: $inactive_title; }
+
+row:selected:backdrop,
+.sidebar row:selected:backdrop,
+row.activatable:selected:backdrop,
+.view:selected:backdrop,
+treeview.view:selected:backdrop,
+iconview:selected:backdrop,
+flowboxchild:selected:backdrop,
+gridview > child:selected:backdrop,
+columnview row:selected:backdrop,
+calendar:selected:backdrop {
+  background-color: $inactive_selection;
+  background-image: none;
+  color: $fg_color;
+
+  label, image { color: $fg_color; }
+}
+
+selection:backdrop {
+  background-color: $inactive_selection;
+  color: $fg_color;
+}
+
+check:checked:backdrop,
+radio:checked:backdrop,
+check:indeterminate:backdrop,
+radio:indeterminate:backdrop {
+  background-color: gtkalpha($fg_color, 0.12);
+  background-image: none;
+  color: $fg_color;
+}
+
+scale highlight:backdrop,
+progressbar > trough > progress:backdrop {
+  background-color: $inactive_fill;
+  background-image: none;
+  border-color: transparent;
+}
+
+button.suggested-action:backdrop,
+.background button.suggested-action:backdrop,
+headerbar button.suggested-action:backdrop {
+  background-color: $button_bg;
+  background-image: none;
+  border-color: transparent;
+  box-shadow: none;
+  color: $fg_color;
+
+  label, image { color: $fg_color; }
+}

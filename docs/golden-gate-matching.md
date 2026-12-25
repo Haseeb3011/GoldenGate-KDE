@@ -41,7 +41,7 @@ Last updated: 2026-12-24.
 | Tabs | **applied** | a round pill in a 24 px capsule with round ends in Qt apps, normal label colour in GTK apps, [D-35](design-decisions.md#d-35), [GG-059](issues.md#gg-059), [GG-060](issues.md#gg-060); in GTK apps the capsule ends with the tabs |
 | Lists, trees and sidebars | **applied** | accent on the selected row in Qt and GTK apps, chevrons in trees, [D-36](design-decisions.md#d-36), [D-37](design-decisions.md#d-37), [GG-061](issues.md#gg-061), [GG-062](issues.md#gg-062) |
 | Scrollbars | **applied** | a grey pill, 7 px at rest and 11 px under the pointer, [D-38](design-decisions.md#d-38), [GG-063](issues.md#gg-063) |
-| Inactive windows | **next** | includes pale text in inactive Qt windows in Light |
+| Inactive windows | **applied** | text at full strength, grey instead of the accent, [D-39](design-decisions.md#d-39), [GG-064](issues.md#gg-064); Qt Quick apps and Dolphin's sidebar keep the accent, [GG-065](issues.md#gg-065) |
 | Progress bars, combo boxes, spin boxes | not reviewed | the busy spinner is done ([D-20](design-decisions.md)) |
 | Pop-ups: tray, notifications, volume, tooltips, calendar | not reviewed | corners are done |
 | Window buttons, menu bar in a window, dialogs, group boxes, header bars | not reviewed | |
@@ -86,6 +86,25 @@ Measured from 2x captures; "pt" is a logical pixel. Accurate to about 1 pt.
 | Trees | thin chevrons, no branch lines |
 | Scrollbar, always shown (macOS 26, Light) | 11 pt round thumb #7a7a7a in a 15 pt track with an #f3f3f3 pill; Apple gives 15 pt, or 11 pt small |
 | Scrollbar, default | shown while scrolling, thinner (about 7 pt); not measured from a capture |
+| Window behind: content text | unchanged (14.5 : 1 in Light, 9.9 : 1 in Dark) |
+| Window behind: title and toolbar | faded to about 2 : 1 (Light) and 2 to 3 : 1 (Dark); window buttons grey |
+
+## Inactive windows
+
+Applied 2026-12-24 ([D-39](design-decisions.md#d-39), [GG-064](issues.md#gg-064), [GG-065](issues.md#gg-065)). The
+user chose grey, as in macOS, over keeping the accent.
+
+| In a window behind | Before | Now | macOS |
+| --- | --- | --- | --- |
+| Text in Qt apps (Light) | 2.4 to 2.6 : 1 | 10 : 1 or better | unchanged |
+| Selected row, checkboxes, sliders (Qt, GTK) | accent or mixed | grey | grey |
+| Title, GTK apps (Light) | 3.3 : 1 | 4.6 : 1 | about 2 : 1 |
+| Title, Qt apps | full strength | full strength | about 2 : 1 |
+| Qt Quick apps: selection, checkboxes, sliders | accent | accent (not reachable) | grey |
+
+The colour schemes give the inactive title a faded colour, but `plasma-apply-colorscheme` writes the active one into
+`kdeglobals`, so Qt window titles stay at full strength. `[ColorEffects:Inactive]` was tried for Qt Quick selections
+and made no difference.
 
 ## What KWin can do
 

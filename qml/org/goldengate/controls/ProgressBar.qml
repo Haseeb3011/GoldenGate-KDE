@@ -30,7 +30,8 @@ T.ProgressBar {
                 id: fill
                 height: parent.height
                 radius: parent.radius
-                color: Kirigami.Theme.highlightColor
+                // grey in a window behind, as in macOS (D-39)
+                color: control.Window.active ? Kirigami.Theme.highlightColor : Qt.alpha(Kirigami.Theme.textColor, 0.34)
                 width: control.indeterminate ? track.width * 0.3
                                              : Math.max(control.position > 0 ? height : 0, track.width * control.position)
                 x: control.indeterminate ? busy.at * (track.width - width)

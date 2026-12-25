@@ -472,3 +472,22 @@ fallback were not part of this round.
   - A dark thumb over dark content in Light, such as a photo, is hard to see. macOS switches its colour there.
   - The Plasma bar is 15 px wide instead of 12, so lists in pop-ups are 3 px narrower.
   - Browsers and Electron apps draw their own.
+
+<a id="d-39"></a>
+## D-39 A window behind: full-strength text, grey instead of the accent (user decision, 2026-12-24)
+
+- **Decision:** in a window without focus, text keeps the colour it has in the window in use. What was filled with the
+  accent turns grey: selected rows, text selection, checkboxes, radio buttons, switches, sliders, progress bars, checked
+  buttons and the default button. GTK titles fade to a grey that still reads.
+- **Why:** macOS fades the window buttons, title and toolbar and leaves the content's text alone, while Qt apps here drew
+  their text at about 2.5 : 1 ([GG-064](issues.md#gg-064)). The user chose grey over keeping the accent.
+- **Where:** `inactive.*` in both `.kvconfig` files; `tools/make-controls.py` (the `-inactive` drawings,
+  `INACTIVE_SELECTION`, `INACTIVE_FILL`); `gtk/sass/gtk/_inactive.scss`; `GGSwitchIndicator.qml` and `ProgressBar.qml`;
+  `ON_ACCENT` in `bin/goldengate-sync`, which no longer writes black text on a selection that is grey.
+- **Limits:** a theme cannot reach these, and they keep the accent in a window behind.
+  - Qt Quick apps (System Settings): selection, checkboxes, radio buttons and sliders. Kvantum is given no widget
+    there, so it cannot tell that the window is not in use. Switches and progress bars are our own and do turn grey.
+  - Dolphin's Places sidebar, for the same reason ([GG-065](issues.md#gg-065)).
+  - Qt's default button: Kvantum has no inactive drawing for it.
+  - Qt window titles keep full strength: `plasma-apply-colorscheme` writes the active title colour over the faded one
+    in the scheme. Toolbar icons in Qt apps do not fade either.

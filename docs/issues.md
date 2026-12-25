@@ -73,6 +73,8 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 | [GG-061](#gg-061) | contrast | Light: selected rows in Qt apps could not be read | fixed |
 | [GG-062](#gg-062) | contrast | White text on a light accent could not be read | fixed |
 | [GG-063](#gg-063) | contrast | The scrollbar thumb in Qt apps was almost invisible | fixed |
+| [GG-064](#gg-064) | contrast | Qt apps drew their text very pale in a window behind | fixed |
+| [GG-065](#gg-065) | contrast | Light: Dolphin's sidebar has dark text on the accent in a window behind | not a theme bug |
 | [DEV-01](#dev-01) | testing | A scratch HOME alone still reaches the real session | fixed (rule) |
 | [DEV-02](#dev-02) | testing | plasmashell black desktop, 0 panels | fixed |
 | [DEV-03](#dev-03) | testing | Screen size and scale ignored | fixed |
@@ -978,3 +980,23 @@ which will bite the next person who tests. Status: **fixed**, **open**, or **not
 - **Cause:** a full test install puts `gtk-4.0/gtk.css` in the scratch home, and a user stylesheet overrides
   `GTK_THEME`.
 - **Fix:** `tools/preview/gtk-slider.sh` draws with an empty config folder.
+
+<a id="gg-064"></a>
+### GG-064 Qt apps drew their text very pale in a window behind
+
+- **Seen:** lists, checkboxes, tabs, tool bars and menu bars at 2.4 to 2.6 : 1 in Light once the window lost focus; the
+  Dark menu bar at 3.6 : 1.
+- **Cause:** `text.normal.inactive.color` and `text.toggle.inactive.color` in the `.kvconfig` files were the text
+  colours at 45 to 60% opacity.
+- **Fix:** they are the normal text colours now ([D-39](design-decisions.md#d-39)); 9.4 : 1 or better in the test window.
+
+<a id="gg-065"></a>
+### GG-065 Light: Dolphin's sidebar has dark text on the accent in a window behind
+
+- **Seen:** the selected place stays filled with the accent and its label turns dark: 2.3 : 1 in Light on the default
+  blue (4.0 : 1 in Dark). Older than D-39, which did not change it.
+- **Cause:** the Places delegate in KIO (`kfileplacesview.cpp`) calls `drawPrimitive(PE_PanelItemViewItem, &opt,
+  painter)` without the widget. Kvantum (1.1.9) picks its `-inactive` drawings only when it has one, so it draws the
+  same selection, while the delegate, which reads `State_Active`, switches to the plain text colour.
+- **Why not fixed here:** no setting or drawing of a theme is told apart between the two cases. Either KIO would pass
+  `opt.widget`, or Kvantum would read `State_Active` when it has no widget.
